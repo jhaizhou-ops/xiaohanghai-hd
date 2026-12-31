@@ -1,0 +1,403 @@
+[
+  {
+    "key": "ams",
+    "name": "Amsterdam",
+    "original": [
+      5,
+      6,
+      null
+    ],
+    "art": [
+      "quay",
+      "canal",
+      "yards",
+      "market"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [
+      2
+    ],
+    "counters": [
+      253,
+      648,
+      1025
+    ]
+  },
+  {
+    "key": "sto",
+    "name": "Stockholm",
+    "original": [
+      9,
+      10,
+      null
+    ],
+    "art": [
+      "roadstead",
+      "spire",
+      "guild",
+      "market"
+    ],
+    "alternate_on": 12,
+    "alternate_facilities": [
+      4,
+      5,
+      7
+    ],
+    "counters": [
+      359,
+      950
+    ]
+  },
+  {
+    "key": "eng",
+    "name": "London",
+    "original": [
+      3,
+      4,
+      null
+    ],
+    "art": [
+      "thames",
+      "strand",
+      "estuary",
+      "market"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [
+      2
+    ],
+    "counters": [
+      248,
+      682,
+      1089
+    ],
+    "market": "P00",
+    "stores": [
+      "香辣料店",
+      "食品店",
+      "纤维店"
+    ],
+    "shelf": [
+      728,
+      727,
+      727
+    ],
+    "baseline": 662,
+    "feet": 807
+  },
+  {
+    "key": "coast",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      45
+    ],
+    "art": [
+      "../eng/estuary",
+      "../eng/estuary",
+      "../eng/estuary",
+      "north2"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      338,
+      914
+    ]
+  },
+  {
+    "key": "guinea",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      46
+    ],
+    "art": [
+      "twin",
+      "twin",
+      "twin",
+      "cape1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "levant",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      47
+    ],
+    "art": [
+      "jetty",
+      "jetty",
+      "jetty",
+      "souk1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "monsoon",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      48
+    ],
+    "art": [
+      "monsoon",
+      "monsoon",
+      "monsoon",
+      "konkan1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "indies",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      51
+    ],
+    "art": [
+      "roadstead",
+      "roadstead",
+      "roadstead",
+      "indies1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "fujian",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      49
+    ],
+    "art": [
+      "karst",
+      "karst",
+      "karst",
+      "min1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "japan",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      50
+    ],
+    "art": [
+      "pine",
+      "pine",
+      "pine",
+      "wa1"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "belfry",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      52
+    ],
+    "art": [
+      "belfry",
+      "belfry",
+      "belfry",
+      "belfry"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "sienna",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      54
+    ],
+    "art": [
+      "sienna",
+      "sienna",
+      "sienna",
+      "sienna"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "willow",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      56
+    ],
+    "art": [
+      "willow",
+      "willow",
+      "willow",
+      "willow"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "cove",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      58
+    ],
+    "art": [
+      "cove",
+      "cove",
+      "cove",
+      "cove"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "steeple",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      53
+    ],
+    "art": [
+      "steeple",
+      "steeple",
+      "steeple",
+      "steeple"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "watchtower",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      55
+    ],
+    "art": [
+      "watchtower",
+      "watchtower",
+      "watchtower",
+      "watchtower"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "stonebridge",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      57
+    ],
+    "art": [
+      "stonebridge",
+      "stonebridge",
+      "stonebridge",
+      "stonebridge"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  },
+  {
+    "key": "ridge",
+    "name": "Coast",
+    "original": [
+      null,
+      null,
+      59
+    ],
+    "art": [
+      "ridge",
+      "ridge",
+      "ridge",
+      "ridge"
+    ],
+    "alternate_on": 11,
+    "alternate_facilities": [],
+    "counters": [
+      700
+    ],
+    "dir": "coast"
+  }
+]

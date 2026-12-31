@@ -1,0 +1,46 @@
+{
+ "code": 5,
+ "slot": 5,
+ "title": "Brisa",
+ "deckGuns": {
+  "bow": {
+   "x": 15.88,
+   "beam": 1.48,
+   "height": 1.06,
+   "slope": 0.055,
+   "extension": 0.78,
+   "railBreak": [
+    14.74,
+    17.45
+   ],
+   "seat": "shoulder"
+  },
+  "stern": {
+   "x": -16.91,
+   "beam": 1.06,
+   "height": 0.904,
+   "slope": 0.2,
+   "extension": 0.78,
+   "seat": "rail"
+  }
+ },
+ "boom": [
+  [
+   21.35,
+   7.82
+  ],
+  [
+   25.68,
+   9.74
+  ]
+ ],
+ "pilot": [
+  -14.32,
+  0
+ ],
+ "lamp": [
+  -17.4,
+  8.3,
+  1.87
+ ]
+}

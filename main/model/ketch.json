@@ -1,0 +1,373 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  21828,
+  -1
+ ],
+ [
+  "Caravel 01b • Working decks",
+  31,
+  21828,
+  324,
+  -1
+ ],
+ [
+  "Caravel 02 • Sheer, cap rails and gun strakes",
+  31,
+  22152,
+  16800,
+  -1
+ ],
+ [
+  "Caravel 03 • Stern house and quarter lanterns",
+  31,
+  38952,
+  3438,
+  -1
+ ],
+ [
+  "Caravel 04 • Stem joinery, ground tackle and rudder",
+  31,
+  42390,
+  5706,
+  -1
+ ],
+ [
+  "Caravel Bowsprit • heel, gammoning and martingale",
+  31,
+  48096,
+  546,
+  -1
+ ],
+ [
+  "Caravel Standing gear 0",
+  31,
+  48642,
+  1176,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 0",
+  31,
+  49818,
+  408,
+  -1
+ ],
+ [
+  "Caravel Course 0.0",
+  31,
+  50226,
+  6960,
+  -1
+ ],
+ [
+  "Caravel Haul 0.0",
+  31,
+  57186,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  57402,
+  2928,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  60330,
+  0,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  60330,
+  3306,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  63636,
+  0,
+  -1
+ ],
+ [
+  "Caravel Standing gear 1",
+  31,
+  63636,
+  1176,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 1",
+  31,
+  64812,
+  408,
+  -1
+ ],
+ [
+  "Caravel Course 1.0",
+  31,
+  65220,
+  6960,
+  -1
+ ],
+ [
+  "Caravel Haul 1.0",
+  31,
+  72180,
+  216,
+  -1
+ ],
+ [
+  "Caravel 07 • Hatch coamings, tiller and grating",
+  31,
+  72396,
+  1764,
+  -1
+ ],
+ [
+  "Caravel Cargo 1",
+  31,
+  74160,
+  792,
+  -1
+ ],
+ [
+  "Caravel Cargo 2",
+  31,
+  74952,
+  792,
+  -1
+ ],
+ [
+  "Caravel 08 • Standard pair of light guns",
+  31,
+  75744,
+  4176,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  79920,
+  2088,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  82008,
+  2088,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  84096,
+  180,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  84276,
+  12600,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  96876,
+  61308,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  158184,
+  18000,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  176184,
+  12600,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  188784,
+  64908,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  253692,
+  50040,
+  -1
+ ],
+ [
+  "Caravel Flank • knees and mouldings",
+  31,
+  303732,
+  28500,
+  -1
+ ],
+ [
+  "Caravel Flank • stem cheek and gammoning",
+  31,
+  332232,
+  11856,
+  -1
+ ],
+ [
+  "Caravel Deck • working hardware and cargo lashings",
+  31,
+  344088,
+  32832,
+  -1
+ ],
+ [
+  "Caravel Counter • brass lights, rising knees and cap rail",
+  31,
+  376920,
+  7500,
+  -1
+ ],
+ [
+  "Caravel Weather deck • boat chocks, pin racks, arm chests and skids",
+  31,
+  384420,
+  4326,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  388746,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  388746,
+  8388,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  397134,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  432270,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  434862,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  437886,
+  8388,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  446274,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  481410,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  484002,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  487026,
+  8388,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  495414,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  530550,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  533142,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  536166,
+  8388,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  544554,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  579690,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  582282,
+  3024,
+  -1
+ ]
+]

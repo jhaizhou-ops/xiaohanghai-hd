@@ -1,0 +1,282 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  23700,
+  -1
+ ],
+ [
+  "Caravel 01b • raised forecastle and double sterncastle",
+  31,
+  23700,
+  3558,
+  -1
+ ],
+ [
+  "Caravel 02 • gilded castle faces",
+  31,
+  27258,
+  35784,
+  -1
+ ],
+ [
+  "Caravel 03 • rig and guard ropes",
+  31,
+  63042,
+  9156,
+  -1
+ ],
+ [
+  "Caravel rig 0 • course",
+  31,
+  72198,
+  7692,
+  -1
+ ],
+ [
+  "Caravel 05 • Mizzen lateen",
+  31,
+  79890,
+  15186,
+  -1
+ ],
+ [
+  "Caravel rig 2 • course",
+  31,
+  95076,
+  7692,
+  -1
+ ],
+ [
+  "Caravel rig 3 • upper",
+  31,
+  102768,
+  6180,
+  -1
+ ],
+ [
+  "Caravel 07 • merchant hatchways, companion ladders and windlass",
+  31,
+  108948,
+  7008,
+  -1
+ ],
+ [
+  "Caravel 09 • foredeck safety line",
+  31,
+  115956,
+  384,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  116340,
+  2088,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  118428,
+  2088,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  120516,
+  144,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  120660,
+  12600,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  133260,
+  84264,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  217524,
+  18000,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  235524,
+  12600,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  248124,
+  85128,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  333252,
+  54900,
+  -1
+ ],
+ [
+  "Caravel Flank • knees and mouldings",
+  31,
+  388152,
+  38544,
+  -1
+ ],
+ [
+  "Caravel Flank • stem cheek and gammoning",
+  31,
+  426696,
+  15732,
+  -1
+ ],
+ [
+  "Caravel Deck • working hardware and cargo lashings",
+  31,
+  442428,
+  31068,
+  -1
+ ],
+ [
+  "Caravel Counter • brass lights, rising knees and cap rail",
+  31,
+  473496,
+  20988,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  494484,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  494484,
+  8388,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  502872,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  538008,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  540600,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  543624,
+  8388,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  552012,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  587148,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  589740,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  592764,
+  8388,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  601152,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  636288,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  638880,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  641904,
+  8388,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  650292,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  685428,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  688020,
+  3024,
+  -1
+ ]
+]

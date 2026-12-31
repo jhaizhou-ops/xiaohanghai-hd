@@ -1,0 +1,96 @@
+{
+  "hull": "06 · 大型西班牙方形帆船",
+  "guns": [
+    "霰弹",
+    "曲射",
+    "加农曲射",
+    "加农",
+    "重加农",
+    "连射"
+  ],
+  "presets": [
+    {
+      "name": "标准",
+      "fore": "square+top",
+      "main": "square+top",
+      "mizzen": "lateen",
+      "bow": "sprit",
+      "stern": "gun",
+      "armor": 0,
+      "battery": [
+        0,
+        1
+      ],
+      "gun": 3,
+      "holds": 3,
+      "marines": 2,
+      "extraHands": 0
+    },
+    {
+      "name": "快帆",
+      "fore": "square+top+stay",
+      "main": "square+top+stay",
+      "mizzen": "lateen+top",
+      "bow": "sprit",
+      "stern": "sail",
+      "armor": 0,
+      "battery": [],
+      "gun": 3,
+      "holds": 2,
+      "marines": 2,
+      "extraHands": 6
+    },
+    {
+      "name": "商贸",
+      "fore": "square+top",
+      "main": "square+top",
+      "mizzen": "lateen",
+      "bow": "sprit",
+      "stern": "sail",
+      "armor": 0,
+      "battery": [],
+      "gun": 2,
+      "holds": 5,
+      "marines": 0,
+      "extraHands": 0
+    },
+    {
+      "name": "战斗",
+      "fore": "square+top",
+      "main": "square+top",
+      "mizzen": "lateen",
+      "bow": "gun",
+      "stern": "gun",
+      "armor": 1,
+      "battery": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gun": 3,
+      "holds": 0,
+      "marines": 3,
+      "extraHands": 0
+    },
+    {
+      "name": "重装",
+      "fore": "square+top",
+      "main": "square+top",
+      "mizzen": "lateen",
+      "bow": "gun",
+      "stern": "gun",
+      "armor": 2,
+      "battery": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gun": 4,
+      "holds": 0,
+      "marines": 3,
+      "extraHands": 0
+    }
+  ]
+}

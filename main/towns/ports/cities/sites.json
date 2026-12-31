@@ -1,0 +1,393 @@
+{
+  "P05": {
+    "key": "hamburg",
+    "name": "Hamburg",
+    "plates": [
+      7,
+      8,
+      null
+    ],
+    "views": [
+      "../ams/yards",
+      "../sto/guild"
+    ],
+    "template": "north3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1160,
+      693,
+      1.165
+    ]
+  },
+  "P13": {
+    "key": "seville",
+    "name": "Seville",
+    "plates": [
+      13,
+      14,
+      null
+    ],
+    "views": [
+      "alcazar",
+      "giralda"
+    ],
+    "template": "../cities/patio4",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1067,
+      821,
+      1.24
+    ]
+  },
+  "P15": {
+    "key": "genoa",
+    "name": "Genoa",
+    "plates": [
+      15,
+      16,
+      null
+    ],
+    "views": [
+      "lanterna",
+      "loggia"
+    ],
+    "template": "south3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1283,
+      752,
+      1.27
+    ]
+  },
+  "P19": {
+    "key": "athens",
+    "name": "Athens",
+    "plates": [
+      17,
+      18,
+      null
+    ],
+    "views": [
+      "piraeus",
+      "acropolis"
+    ],
+    "template": "south2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1350,
+      803,
+      1.31
+    ]
+  },
+  "P22": {
+    "key": "istanbul",
+    "name": "Istanbul",
+    "plates": [
+      19,
+      20,
+      null
+    ],
+    "views": [
+      "bosphorus",
+      "bazaar"
+    ],
+    "template": "../cities/arasta4",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      280,
+      772,
+      1.24
+    ]
+  },
+  "P25": {
+    "key": "alexandria",
+    "name": "Alexandria",
+    "plates": [
+      21,
+      22,
+      null
+    ],
+    "views": [
+      "pharos",
+      "minaret"
+    ],
+    "template": "souk3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1426,
+      822,
+      1.24
+    ]
+  },
+  "P29": {
+    "key": "elmina",
+    "name": "Elmina",
+    "plates": [
+      23,
+      24,
+      null
+    ],
+    "views": [
+      "guinea",
+      "earthlane"
+    ],
+    "template": "../cities/raffia1",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      734,
+      696,
+      1.23
+    ]
+  },
+  "P34": {
+    "key": "sofala",
+    "name": "Sofala",
+    "plates": [
+      25,
+      26,
+      null
+    ],
+    "views": [
+      "sofala",
+      "palms"
+    ],
+    "template": "../cities/mangrove2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      997,
+      711,
+      1.18
+    ]
+  },
+  "P38": {
+    "key": "basra",
+    "name": "Basra",
+    "plates": [
+      27,
+      28,
+      null
+    ],
+    "views": [
+      "shatt",
+      "datecourt"
+    ],
+    "template": "souk3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1280,
+      722,
+      1.26
+    ]
+  },
+  "P42": {
+    "key": "calicut",
+    "name": "Calicut",
+    "plates": [
+      29,
+      30,
+      null
+    ],
+    "views": [
+      "malabar",
+      "spiceroad"
+    ],
+    "template": "konkan3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      605,
+      851,
+      1.235
+    ]
+  },
+  "P47": {
+    "key": "malacca",
+    "name": "Malacca",
+    "plates": [
+      31,
+      32,
+      null
+    ],
+    "views": [
+      "strait",
+      "rattan"
+    ],
+    "template": "../cities/nipa3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      950,
+      482,
+      1.28
+    ]
+  },
+  "P50": {
+    "key": "jakarta",
+    "name": "Jakarta",
+    "plates": [
+      33,
+      34,
+      null
+    ],
+    "views": [
+      "lagoon",
+      "areca"
+    ],
+    "template": "strait2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1330,
+      637,
+      1.195
+    ]
+  },
+  "P54": {
+    "key": "hangzhou",
+    "name": "Hangzhou",
+    "plates": [
+      35,
+      36,
+      null
+    ],
+    "views": [
+      "qianjiang",
+      "wulin"
+    ],
+    "template": "min3",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1334,
+      739,
+      1.245
+    ]
+  },
+  "P57": {
+    "key": "hanseong",
+    "name": "Hanseong",
+    "plates": [
+      37,
+      38,
+      null
+    ],
+    "views": [
+      "hangang",
+      "hanok"
+    ],
+    "template": "../cities/giwa2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1553,
+      610,
+      1.26
+    ]
+  },
+  "P59": {
+    "key": "osaka",
+    "name": "Osaka",
+    "plates": [
+      39,
+      40,
+      null
+    ],
+    "views": [
+      "naniwa",
+      "machiya"
+    ],
+    "template": "wa2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1197,
+      745,
+      1.26
+    ]
+  },
+  "P61": {
+    "key": "havana",
+    "name": "Havana",
+    "plates": [
+      41,
+      42,
+      null
+    ],
+    "views": [
+      "morro",
+      "cabildo"
+    ],
+    "template": "indies1",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      1628,
+      810,
+      1.245
+    ]
+  },
+  "P65": {
+    "key": "veracruz",
+    "name": "Veracruz",
+    "plates": [
+      43,
+      44,
+      null
+    ],
+    "views": [
+      "ulua",
+      "alameda"
+    ],
+    "template": "../cities/portales2",
+    "primary": 11,
+    "facilities": [
+      2
+    ],
+    "shipyard_focus": [
+      191,
+      518,
+      1.26
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+1 ICON "sail.ico"
+1 24 "game.manifest"
+// 右键“属性”里看得见的版本。编的时候先占好位，打包那一刻 game.py 的 stamped() 照提交号等长填进去：编和打包之间常隔着几笔
+1 VERSIONINFO
+FILEVERSION 0,1,48879,51966
+PRODUCTVERSION 0,1,48879,51966
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "080404b0"
+  BEGIN
+   VALUE "ProductName", "小航海时代"
+   VALUE "FileDescription", "小航海时代"
+   VALUE "FileVersion", "@版号@@@@@@@@@@@@@@@@@@@@@@@@"
+   VALUE "ProductVersion", "@版号@@@@@@@@@@@@@@@@@@@@@@@@"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x804, 1200
+ END
+END

@@ -1,0 +1,23 @@
+{
+ "catalogue": 13,
+ "name": "小型护航艇",
+ "metres": 0.815,
+ "reference": 0,
+ "supplies": 1,
+ "trade": 1,
+ "batteries": 1,
+ "marines": 0,
+ "extra": 0,
+ "tiers": [[0.14, 2.67, -12, 12, "ABNSCA"]],
+ "access": [-6.0],
+ "slot": 28,
+ "deck": 2.67,
+ "keel": -3.0,
+ "stern_x": -16.03,
+ "rake": 0.35,
+ "sheer": [0.524, 0.5, 0.052, 12],
+ "breaks": [-13.6, -11.0, 12.3],
+ "decks": [2.67, 2.67, 2.67, 2.98],
+ "banks": [1, 4],
+ "guns": [[6.0, 1.21], [-6.0, 1.21]]
+}

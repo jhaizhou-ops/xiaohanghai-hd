@@ -1,0 +1,21 @@
+{
+  "id": "P12",
+  "triangles": 60221,
+  "trees": 8384,
+  "casters": 61262,
+  "mirror": 22641,
+  "vertices": 113867,
+  "people": 84,
+  "boats": 13,
+  "dem": [
+    "11-993-804.png",
+    "11-993-805.png"
+  ],
+  "counts": {
+    "piers": 5,
+    "trees": 1292,
+    "houses": 758,
+    "people": 84,
+    "walkers": 0
+  }
+}

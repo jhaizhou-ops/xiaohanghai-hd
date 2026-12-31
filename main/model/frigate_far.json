@@ -1,0 +1,695 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  9708,
+  -1
+ ],
+ [
+  "Caravel 01b • Working decks",
+  31,
+  9708,
+  594,
+  -1
+ ],
+ [
+  "Caravel 02 • Sheer, cap rails and gun strakes",
+  31,
+  10302,
+  11208,
+  -1
+ ],
+ [
+  "Caravel Removable bow rail",
+  31,
+  21510,
+  600,
+  -1
+ ],
+ [
+  "Caravel Cap to stem",
+  31,
+  22110,
+  264,
+  -1
+ ],
+ [
+  "Caravel 03 • Stern house and quarter lanterns",
+  31,
+  22374,
+  12756,
+  -1
+ ],
+ [
+  "Caravel Removable stern rail",
+  31,
+  35130,
+  864,
+  -1
+ ],
+ [
+  "Caravel 04 • Stem joinery, ground tackle and rudder",
+  31,
+  35994,
+  2196,
+  -1
+ ],
+ [
+  "Caravel 14 • Launch, decklights and winding gear",
+  31,
+  38190,
+  18636,
+  -1
+ ],
+ [
+  "Caravel 14 Rudder",
+  31,
+  56826,
+  1008,
+  -1
+ ],
+ [
+  "Caravel 14 • Flying jibboom and gammoning",
+  31,
+  57834,
+  1044,
+  -1
+ ],
+ [
+  "Caravel 14 • Swallow, cheeks and cutwater",
+  31,
+  58878,
+  882,
+  -1
+ ],
+ [
+  "Caravel Figure native",
+  31,
+  59760,
+  624,
+  -1
+ ],
+ [
+  "Caravel Figure rose",
+  31,
+  60384,
+  1008,
+  -1
+ ],
+ [
+  "Caravel Standing gear 0",
+  31,
+  61392,
+  1236,
+  -1
+ ],
+ [
+  "Caravel Standing gear starboard 0",
+  31,
+  62628,
+  432,
+  -1
+ ],
+ [
+  "Caravel Standing gear stays 0",
+  31,
+  63060,
+  336,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 0",
+  31,
+  63396,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 0.0",
+  31,
+  63588,
+  1272,
+  -1
+ ],
+ [
+  "Caravel Haul 0.0",
+  31,
+  64860,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  65004,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  65772,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 0.2",
+  31,
+  65916,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 0.2",
+  31,
+  66684,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  66828,
+  858,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  67686,
+  36,
+  -1
+ ],
+ [
+  "Caravel Course 0.4",
+  31,
+  67722,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Haul 0.4",
+  31,
+  69018,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 0.5",
+  31,
+  69090,
+  858,
+  -1
+ ],
+ [
+  "Caravel Haul 0.5",
+  31,
+  69948,
+  36,
+  -1
+ ],
+ [
+  "Caravel Upper 0.6",
+  31,
+  69984,
+  840,
+  -1
+ ],
+ [
+  "Caravel Haul 0.6",
+  31,
+  70824,
+  144,
+  -1
+ ],
+ [
+  "Caravel Standing gear 1",
+  31,
+  70968,
+  1236,
+  -1
+ ],
+ [
+  "Caravel Standing gear starboard 1",
+  31,
+  72204,
+  432,
+  -1
+ ],
+ [
+  "Caravel Standing gear stays 1",
+  31,
+  72636,
+  516,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 1",
+  31,
+  73152,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 1.0",
+  31,
+  73344,
+  1272,
+  -1
+ ],
+ [
+  "Caravel Haul 1.0",
+  31,
+  74616,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  74760,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  75528,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 1.2",
+  31,
+  75672,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 1.2",
+  31,
+  76440,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 1.3",
+  31,
+  76584,
+  840,
+  -1
+ ],
+ [
+  "Caravel Haul 1.3",
+  31,
+  77424,
+  36,
+  -1
+ ],
+ [
+  "Caravel Course 1.4",
+  31,
+  77460,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Haul 1.4",
+  31,
+  78756,
+  72,
+  -1
+ ],
+ [
+  "Caravel Standing gear 2",
+  31,
+  78828,
+  1098,
+  -1
+ ],
+ [
+  "Caravel Standing gear stays 2",
+  31,
+  79926,
+  324,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 2",
+  31,
+  80250,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 2.0",
+  31,
+  80442,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Haul 2.0",
+  31,
+  81738,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  81810,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  82578,
+  144,
+  -1
+ ],
+ [
+  "Caravel Upper 2.3",
+  31,
+  82722,
+  840,
+  -1
+ ],
+ [
+  "Caravel Haul 2.3",
+  31,
+  83562,
+  36,
+  -1
+ ],
+ [
+  "Caravel Course 2.4",
+  31,
+  83598,
+  1272,
+  -1
+ ],
+ [
+  "Caravel Haul 2.4",
+  31,
+  84870,
+  144,
+  -1
+ ],
+ [
+  "Caravel 07 • Hatch coamings, tiller and grating",
+  31,
+  85014,
+  756,
+  -1
+ ],
+ [
+  "Caravel Cargo 1",
+  31,
+  85770,
+  504,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  86274,
+  5280,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  91554,
+  30792,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  122346,
+  5760,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  128106,
+  5280,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  133386,
+  29448,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  162834,
+  16848,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  179682,
+  96,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  179778,
+  4740,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  184518,
+  2700,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  187218,
+  6912,
+  -1
+ ],
+ [
+  "Caravel Clad 1 fixed -1",
+  31,
+  194130,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 fixed -1",
+  31,
+  196722,
+  3888,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  200610,
+  1008,
+  -1
+ ],
+ [
+  "Caravel Shutter 0",
+  31,
+  201618,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Clad 1 blank 0",
+  31,
+  203274,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 blank 0",
+  31,
+  204138,
+  1296,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  205434,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  212310,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  213174,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  214470,
+  1008,
+  -1
+ ],
+ [
+  "Caravel Shutter 1",
+  31,
+  215478,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Clad 1 blank 1",
+  31,
+  217134,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 blank 1",
+  31,
+  217998,
+  1296,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  219294,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  226170,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  227034,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  228330,
+  1008,
+  -1
+ ],
+ [
+  "Caravel Shutter 2",
+  31,
+  229338,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Clad 1 blank 2",
+  31,
+  230994,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 blank 2",
+  31,
+  231858,
+  1296,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  233154,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  240030,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  240894,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  242190,
+  1008,
+  -1
+ ],
+ [
+  "Caravel Shutter 3",
+  31,
+  243198,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Clad 1 blank 3",
+  31,
+  244854,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 blank 3",
+  31,
+  245718,
+  1296,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  247014,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  253890,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  254754,
+  1296,
+  -1
+ ]
+]

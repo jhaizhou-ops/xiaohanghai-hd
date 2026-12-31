@@ -1,0 +1,275 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  4596,
+  -1
+ ],
+ [
+  "Caravel 01b • Scarfed green strakes",
+  31,
+  4596,
+  3024,
+  -1
+ ],
+ [
+  "Caravel 02 • Corsia",
+  31,
+  7620,
+  936,
+  -1
+ ],
+ [
+  "Caravel 03 • Flush end platforms",
+  31,
+  8556,
+  3912,
+  -1
+ ],
+ [
+  "Caravel 04 • Raked sternpost",
+  31,
+  12468,
+  1008,
+  -1
+ ],
+ [
+  "Caravel 05 • Short beak and twin swivel pieces",
+  31,
+  13476,
+  828,
+  -1
+ ],
+ [
+  "Caravel 06 • Open tiller deck",
+  31,
+  14304,
+  480,
+  -1
+ ],
+ [
+  "Caravel Flags • travelling masthead and stern staff",
+  31,
+  14784,
+  864,
+  -1
+ ],
+ [
+  "Caravel Main • mast and shrouds",
+  31,
+  15648,
+  252,
+  -1
+ ],
+ [
+  "Caravel Main • parrel and spliced antenna",
+  31,
+  15900,
+  288,
+  -1
+ ],
+ [
+  "Caravel Main • cut lateen sail",
+  31,
+  16188,
+  2001,
+  -1
+ ],
+ [
+  "Caravel Main • tack and sheet",
+  31,
+  18189,
+  216,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  18405,
+  1200,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  19605,
+  1200,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  20805,
+  72,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  20877,
+  5544,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  26421,
+  18072,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  44493,
+  4536,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  49029,
+  5544,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  54573,
+  19032,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  73605,
+  11088,
+  -1
+ ],
+ [
+  "Caravel Flank • end cabinets",
+  31,
+  84693,
+  9264,
+  -1
+ ],
+ [
+  "Armor 1 Gun flats",
+  31,
+  93957,
+  3168,
+  -1
+ ],
+ [
+  "Armor 2 Gun flats",
+  31,
+  97125,
+  3288,
+  -1
+ ],
+ [
+  "Caravel Flank • cant ends and shutters",
+  31,
+  100413,
+  13296,
+  -1
+ ],
+ [
+  "Armor 1 End wraps",
+  31,
+  113709,
+  8112,
+  -1
+ ],
+ [
+  "Armor 2 End wraps",
+  31,
+  121821,
+  9264,
+  -1
+ ],
+ [
+  "Caravel Arsenal • deck grates and tackle",
+  31,
+  131085,
+  5388,
+  -1
+ ],
+ [
+  "Caravel Arsenal • stem armour and beak",
+  31,
+  136473,
+  4128,
+  -1
+ ],
+ [
+  "Caravel Arsenal • carved quarter and awning ribs",
+  31,
+  140601,
+  3312,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  143913,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  143913,
+  2088,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  146001,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  152877,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  153741,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  155037,
+  2088,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  157125,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  164001,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  164865,
+  1296,
+  -1
+ ]
+]

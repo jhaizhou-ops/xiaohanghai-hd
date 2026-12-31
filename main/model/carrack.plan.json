@@ -1,0 +1,5 @@
+{
+ "catalogue":4, "name":"卡瑞克", "metres":1.16, "reference":2, "supplies":5, "trade":4, "batteries":1, "marines":1, "extra":2,
+ "tiers":[[-1.72,0.46,-12,12,"SCSSCS"],[0.46,2.54,-13,13,"XBSAACX"],[2.54,4.70,-13,13,"NACADMV"],[4.70,6.93,-16,-7.6,"HDV"]],
+ "access":[-5.30,-2.96,2.65,6.48]
+}

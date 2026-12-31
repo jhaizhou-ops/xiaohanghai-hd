@@ -1,0 +1,46 @@
+{
+ "code": 6,
+ "slot": 0,
+ "title": "Castilla",
+ "deckGuns": {
+  "bow": {
+   "x": 15.94,
+   "beam": 1.86,
+   "height": 1.15,
+   "slope": 0.083,
+   "extension": 0.78,
+   "railBreak": [
+    14.74,
+    17.45
+   ],
+   "seat": "shoulder"
+  },
+  "stern": {
+   "x": -17.22,
+   "beam": 1.59,
+   "height": 0.991,
+   "slope": 0.18,
+   "extension": 0.78,
+   "seat": "rail"
+  }
+ },
+ "boom": [
+  [
+   21.64,
+   9.04
+  ],
+  [
+   25.68,
+   10.74
+  ]
+ ],
+ "pilot": [
+  -9.0,
+  0
+ ],
+ "lamp": [
+  -17.63,
+  10.86,
+  2.78
+ ]
+}

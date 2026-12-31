@@ -1,0 +1,3 @@
+#!/bin/zsh
+# 崩溃地址换成函数名和行：sym.sh 553c41 …
+cd "${0:A:h:h:h}"; S=$(ls -d port/dl/mingw/*/bin)/llvm-symbolizer; for a in $@; do $S --obj=port/gen/gpu/game/小航海时代.exe --relative-address 0x$a | head -1 | cut -c1-170; done

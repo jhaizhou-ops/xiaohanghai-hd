@@ -1,0 +1,415 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  11727,
+  -1
+ ],
+ [
+  "Caravel 02 • Raised central gangway",
+  31,
+  11727,
+  1152,
+  -1
+ ],
+ [
+  "Caravel 04 • Raked sternpost",
+  31,
+  12879,
+  1008,
+  -1
+ ],
+ [
+  "Caravel 23 • Command pennant and stern standard",
+  31,
+  13887,
+  1920,
+  -1
+ ],
+ [
+  "Caravel 23 • Great mast",
+  31,
+  15807,
+  252,
+  -1
+ ],
+ [
+  "Caravel 23 • Great parrel and antenna",
+  31,
+  16059,
+  288,
+  -1
+ ],
+ [
+  "Caravel 23 • Great running leads",
+  31,
+  16347,
+  216,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore mast",
+  31,
+  16563,
+  252,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore parrel and antenna",
+  31,
+  16815,
+  288,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore running leads",
+  31,
+  17103,
+  216,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen mast",
+  31,
+  17319,
+  252,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen parrel and antenna",
+  31,
+  17571,
+  288,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen running leads",
+  31,
+  17859,
+  216,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  18075,
+  5040,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  23115,
+  2016,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  25131,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  25131,
+  2088,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  27219,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  34095,
+  2088,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  36183,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 0",
+  31,
+  43059,
+  5064,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 0",
+  31,
+  48123,
+  4989,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 1",
+  31,
+  53112,
+  1704,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 1",
+  31,
+  54816,
+  1824,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 2",
+  31,
+  56640,
+  1872,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 2",
+  31,
+  58512,
+  1896,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  60408,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  61200,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  61272,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  62016,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 0.4",
+  31,
+  62088,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 0.4",
+  31,
+  63336,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  63408,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  64200,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 1.3",
+  31,
+  64272,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 1.3",
+  31,
+  65016,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 1.4",
+  31,
+  65088,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 1.4",
+  31,
+  66336,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  66408,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  67200,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.3",
+  31,
+  67272,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 2.3",
+  31,
+  68016,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 2.4",
+  31,
+  68088,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 2.4",
+  31,
+  69336,
+  72,
+  -1
+ ],
+ [
+  "Caravel 23 • Great lateen panels",
+  31,
+  69408,
+  2850,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore lateen panels",
+  31,
+  72258,
+  1863,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen lateen panels",
+  31,
+  74121,
+  1662,
+  -1
+ ],
+ [
+  "Caravel Legend topsides",
+  31,
+  75783,
+  3903,
+  -1
+ ],
+ [
+  "Caravel Legend wings",
+  31,
+  79686,
+  288,
+  -1
+ ],
+ [
+  "Caravel Legend platforms",
+  31,
+  79974,
+  1491,
+  -1
+ ],
+ [
+  "Caravel Legend forecastle",
+  31,
+  81465,
+  3993,
+  -1
+ ],
+ [
+  "Caravel Legend great guns",
+  31,
+  85458,
+  2400,
+  -1
+ ],
+ [
+  "Caravel Legend stem legs",
+  31,
+  87858,
+  1932,
+  -1
+ ],
+ [
+  "Caravel Legend stern castle",
+  31,
+  89790,
+  2427,
+  -1
+ ],
+ [
+  "Caravel Legend stern gallery",
+  31,
+  92217,
+  4863,
+  -1
+ ],
+ [
+  "Caravel Legend golden roofs",
+  31,
+  97080,
+  7353,
+  -1
+ ],
+ [
+  "Caravel Legend stern lanterns",
+  31,
+  104433,
+  900,
+  -1
+ ],
+ [
+  "Caravel Legend spears",
+  31,
+  105333,
+  360,
+  -1
+ ],
+ [
+  "Caravel Legend figure 0",
+  31,
+  105693,
+  4200,
+  -1
+ ]
+]

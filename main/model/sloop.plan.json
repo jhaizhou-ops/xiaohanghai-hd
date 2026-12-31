@@ -1,0 +1,23 @@
+{
+ "catalogue": 9,
+ "name": "小型英国方形帆船",
+ "metres": 0.72,
+ "reference": 0,
+ "supplies": 1,
+ "trade": 2,
+ "batteries": 0,
+ "marines": 0,
+ "extra": 0,
+ "tiers": [[0.14, 2.39, -12, 12, "ACNSCA"]],
+ "access": [6.0, -6.0],
+ "slot": 24,
+ "deck": 2.39,
+ "keel": -2.86,
+ "stern_x": -15.63,
+ "rake": 0.487,
+ "sheer": [0.6, 1.1, 0.091, 12],
+ "breaks": [-13.6, -10.6, 11.9],
+ "decks": [2.78, 2.78, 2.39, 2.39],
+ "banks": [1, 4],
+ "guns": [[6.0, 1.21], [-6.0, 1.21]]
+}

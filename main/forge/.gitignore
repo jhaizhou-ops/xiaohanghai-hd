@@ -1,0 +1,6 @@
+/bin/
+/gen/
+/ios/bin/
+__pycache__/
+*.ipa
+.wrangler/

@@ -1,0 +1,6 @@
+{
+ "catalogue":28, "name":"中型中国帆船", "metres":0.98, "reference":7,
+ "supplies":3, "trade":3, "batteries":0, "marines":1, "extra":1,
+ "tiers":[[-0.74,1.41,-12,12,"SCSANA"],[1.41,3.55,-13,13,"AMCCSXD"],[3.55,5.74,-15,-8.8,"HDV"]],
+ "access":[-5.3,1.1,6.43]
+}

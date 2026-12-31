@@ -1,0 +1,338 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  20148,
+  -1
+ ],
+ [
+  "Caravel 01b • Indigo topsides and rubbing strakes",
+  31,
+  20148,
+  11214,
+  -1
+ ],
+ [
+  "Caravel 02 • Raised central gangway",
+  31,
+  31362,
+  1440,
+  -1
+ ],
+ [
+  "Caravel 03 • Raised flats with flared knees",
+  31,
+  32802,
+  7128,
+  -1
+ ],
+ [
+  "Caravel 04 • Raked sternpost",
+  31,
+  39930,
+  3192,
+  -1
+ ],
+ [
+  "Caravel 05 • Stem and beak",
+  31,
+  43122,
+  396,
+  -1
+ ],
+ [
+  "Caravel 06 • Rounded forward barbette",
+  31,
+  43518,
+  8478,
+  -1
+ ],
+ [
+  "Caravel 07 • High stern lodges with carved arcades",
+  31,
+  51996,
+  13116,
+  -1
+ ],
+ [
+  "Caravel 23 • Command pennant and stern standard",
+  31,
+  65112,
+  4092,
+  -1
+ ],
+ [
+  "Caravel 23 • Great mast",
+  31,
+  69204,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Great parrel and antenna",
+  31,
+  70302,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Great lateen panels",
+  31,
+  71628,
+  9921,
+  -1
+ ],
+ [
+  "Caravel 23 • Great running leads",
+  31,
+  81549,
+  576,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore mast",
+  31,
+  82125,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore parrel and antenna",
+  31,
+  83223,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore lateen panels",
+  31,
+  84549,
+  6555,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore running leads",
+  31,
+  91104,
+  576,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen mast",
+  31,
+  91680,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen parrel and antenna",
+  31,
+  92778,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen lateen panels",
+  31,
+  94104,
+  6186,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen running leads",
+  31,
+  100290,
+  576,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  100866,
+  9480,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  110346,
+  3408,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  113754,
+  126,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  113880,
+  13272,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  127152,
+  42756,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  169908,
+  14220,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  184128,
+  13272,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  197400,
+  45636,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  243036,
+  37080,
+  -1
+ ],
+ [
+  "Caravel Flank • end cabinets",
+  31,
+  280116,
+  10032,
+  -1
+ ],
+ [
+  "Armor 1 Gun flats",
+  31,
+  290148,
+  3840,
+  -1
+ ],
+ [
+  "Armor 2 Gun flats",
+  31,
+  293988,
+  3960,
+  -1
+ ],
+ [
+  "Caravel Flank • cant ends and shutters",
+  31,
+  297948,
+  21072,
+  -1
+ ],
+ [
+  "Armor 1 End wraps",
+  31,
+  319020,
+  12432,
+  -1
+ ],
+ [
+  "Armor 2 End wraps",
+  31,
+  331452,
+  14016,
+  -1
+ ],
+ [
+  "Caravel Arsenal • deck grates and tackle",
+  31,
+  345468,
+  12204,
+  -1
+ ],
+ [
+  "Caravel Arsenal • stem armour and beak",
+  31,
+  357672,
+  13848,
+  -1
+ ],
+ [
+  "Caravel Arsenal • carved quarter and awning ribs",
+  31,
+  371520,
+  7368,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  378888,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  378888,
+  2232,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  381120,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  416256,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  418848,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  421872,
+  2232,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  424104,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  459240,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  461832,
+  3024,
+  -1
+ ]
+]

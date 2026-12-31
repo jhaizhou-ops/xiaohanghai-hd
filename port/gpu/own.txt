@@ -1,0 +1,246 @@
+north 0 11
+north 0 12
+north 0 13
+north 1 11
+north 1 12
+north 1 13
+north 2 11
+north 2 12
+north 2 13
+north 13 11
+north 13 12
+north 13 13
+north 15 11
+north 15 12
+north 15 13
+north 17 11
+north 17 12
+north 17 13
+north 19 11
+north 19 12
+north 19 13
+north 21 11
+north 21 12
+north 21 13
+north 23 11
+north 23 12
+north 23 13
+north 25 11
+north 25 12
+north 25 13
+north 27 11
+north 27 12
+north 27 13
+north 29 11
+north 29 12
+north 29 13
+north 31 11
+north 31 12
+north 31 13
+north 33 11
+north 33 12
+north 33 13
+north 35 11
+north 35 12
+north 35 13
+north 37 11
+north 37 12
+north 37 13
+north 39 11
+north 39 12
+north 39 13
+north 41 11
+north 41 12
+north 41 13
+north 43 11
+north 43 12
+north 43 13
+north 45 13
+north 46 13
+north 47 13
+north 48 13
+north 49 13
+north 50 13
+north 51 13
+plaza 1 0 0 3 0
+plaza 2 0 0 2 0
+plaza 3 0 0 3 1
+plaza 4 1 0 1 1
+plaza 4 2 0 2 1
+plaza 4 3 0 3 1
+north 52 13
+plaza 0 0 0 0 0
+plaza 4 10 0 2 1
+plaza 4 11 0 3 1
+plaza 4 12 0 1 1
+plaza 4 13 0 2 1
+plaza 4 14 0 3 1
+plaza 4 16 0 2 1
+plaza 4 17 0 1 1
+plaza 4 18 0 1 1
+plaza 4 22 0 1 1
+plaza 4 23 0 2 1
+plaza 4 24 0 4 1
+plaza 4 25 0 4 1
+plaza 4 27 0 2 1
+plaza 4 30 0 2 1
+plaza 4 4 0 1 1
+plaza 4 5 0 2 1
+plaza 4 6 0 3 1
+plaza 4 7 0 1 1
+plaza 4 8 0 1 1
+plaza 4 9 0 1 1
+plaza 0 0 1 1 1
+plaza 0 0 1 2 1
+plaza 0 0 1 3 1
+plaza 0 0 1 4 1
+plaza 0 0 1 5 1
+plaza 4 1 0 2 1
+plaza 4 1 0 3 1
+plaza 4 1 0 4 1
+plaza 4 1 0 5 1
+plaza 4 2 0 1 1
+plaza 4 2 0 3 1
+plaza 4 2 0 4 1
+plaza 4 2 0 5 1
+plaza 4 3 0 1 1
+plaza 4 3 0 2 1
+plaza 4 3 0 4 1
+plaza 4 3 0 5 1
+plaza 4 4 0 2 1
+plaza 4 4 0 3 1
+plaza 4 4 0 4 1
+plaza 4 4 0 5 1
+plaza 4 5 0 1 1
+plaza 4 5 0 3 1
+plaza 4 5 0 4 1
+plaza 4 5 0 5 1
+plaza 4 6 0 1 1
+plaza 4 6 0 2 1
+plaza 4 6 0 4 1
+plaza 4 6 0 5 1
+plaza 4 7 0 2 1
+plaza 4 7 0 3 1
+plaza 4 7 0 4 1
+plaza 4 7 0 5 1
+plaza 4 8 0 2 1
+plaza 4 8 0 3 1
+plaza 4 8 0 4 1
+plaza 4 8 0 5 1
+plaza 4 9 0 2 1
+plaza 4 9 0 3 1
+plaza 4 9 0 4 1
+plaza 4 9 0 5 1
+plaza 4 10 0 1 1
+plaza 4 10 0 3 1
+plaza 4 10 0 4 1
+plaza 4 10 0 5 1
+plaza 4 11 0 1 1
+plaza 4 11 0 2 1
+plaza 4 11 0 4 1
+plaza 4 11 0 5 1
+plaza 4 12 0 2 1
+plaza 4 12 0 3 1
+plaza 4 12 0 4 1
+plaza 4 12 0 5 1
+plaza 4 13 0 1 1
+plaza 4 13 0 3 1
+plaza 4 13 0 4 1
+plaza 4 13 0 5 1
+plaza 4 14 0 1 1
+plaza 4 14 0 2 1
+plaza 4 14 0 4 1
+plaza 4 14 0 5 1
+plaza 4 15 0 1 1
+plaza 4 15 0 2 1
+plaza 4 15 0 3 1
+plaza 4 15 0 4 1
+plaza 4 15 0 5 1
+plaza 4 16 0 1 1
+plaza 4 16 0 3 1
+plaza 4 16 0 4 1
+plaza 4 16 0 5 1
+plaza 4 17 0 2 1
+plaza 4 17 0 3 1
+plaza 4 17 0 4 1
+plaza 4 17 0 5 1
+plaza 4 18 0 2 1
+plaza 4 18 0 3 1
+plaza 4 18 0 4 1
+plaza 4 18 0 5 1
+plaza 4 19 0 1 1
+plaza 4 19 0 2 1
+plaza 4 19 0 3 1
+plaza 4 19 0 4 1
+plaza 4 19 0 5 1
+plaza 4 20 0 1 1
+plaza 4 20 0 2 1
+plaza 4 20 0 3 1
+plaza 4 20 0 4 1
+plaza 4 20 0 5 1
+plaza 4 21 0 1 1
+plaza 4 21 0 2 1
+plaza 4 21 0 3 1
+plaza 4 21 0 4 1
+plaza 4 21 0 5 1
+plaza 4 22 0 2 1
+plaza 4 22 0 3 1
+plaza 4 22 0 4 1
+plaza 4 22 0 5 1
+plaza 4 23 0 1 1
+plaza 4 23 0 3 1
+plaza 4 23 0 4 1
+plaza 4 23 0 5 1
+plaza 4 24 0 1 1
+plaza 4 24 0 2 1
+plaza 4 24 0 3 1
+plaza 4 24 0 5 1
+plaza 4 25 0 1 1
+plaza 4 25 0 2 1
+plaza 4 25 0 3 1
+plaza 4 25 0 5 1
+plaza 4 26 0 1 1
+plaza 4 26 0 2 1
+plaza 4 26 0 3 1
+plaza 4 26 0 4 1
+plaza 4 26 0 5 1
+plaza 4 27 0 1 1
+plaza 4 27 0 3 1
+plaza 4 27 0 4 1
+plaza 4 27 0 5 1
+plaza 4 28 0 1 1
+plaza 4 28 0 2 1
+plaza 4 28 0 3 1
+plaza 4 28 0 4 1
+plaza 4 28 0 5 1
+plaza 4 29 0 1 1
+plaza 4 29 0 2 1
+plaza 4 29 0 3 1
+plaza 4 29 0 4 1
+plaza 4 29 0 5 1
+plaza 4 30 0 1 1
+plaza 4 30 0 3 1
+plaza 4 30 0 4 1
+plaza 4 30 0 5 1
+plaza 4 3 2 1 1
+plaza 4 3 2 2 1
+plaza 4 3 2 3 1
+plaza 4 3 2 4 1
+plaza 4 3 2 5 1
+plaza 4 2 3 1 1
+plaza 4 2 3 2 1
+plaza 4 2 3 3 1
+plaza 4 2 3 4 1
+plaza 4 2 3 5 1
+plaza 4 3 4 1 1
+plaza 4 3 4 2 1
+plaza 4 3 4 3 1
+plaza 4 3 4 4 1
+plaza 4 3 4 5 1
+north 53 13
+north 54 13
+north 55 13
+north 56 13
+north 57 13
+north 58 13
+north 59 13

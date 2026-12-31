@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 游戏模式：铺满屏幕时系统把后台活让开。GC 那个给 iOS 18、macOS 14 起，LS 那个给 26 起。手机版打包时并进 Info.plist（ios/build.py），Mac 版包成“海路.app”时并进去（coasts/sailing/build.py） -->
+<plist version="1.0"><dict>
+<key>LSApplicationCategoryType</key><string>public.app-category.games</string>
+<key>GCSupportsGameMode</key><true/>
+<key>LSSupportsGameMode</key><true/>
+</dict></plist>

@@ -1,0 +1,212 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  7548,
+  -1
+ ],
+ [
+  "Caravel 01b • Upper works",
+  31,
+  7548,
+  138,
+  -1
+ ],
+ [
+  "Caravel 02 • quarter lights and wales",
+  31,
+  7686,
+  14196,
+  -1
+ ],
+ [
+  "Caravel 03 • rig and guard ropes",
+  31,
+  21882,
+  2100,
+  -1
+ ],
+ [
+  "Caravel 04 • foresail",
+  31,
+  23982,
+  2436,
+  -1
+ ],
+ [
+  "Caravel 05 • Mizzen lateen",
+  31,
+  26418,
+  2748,
+  -1
+ ],
+ [
+  "Caravel 07 • cargo and deck gear",
+  31,
+  29166,
+  2196,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  31362,
+  1200,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  32562,
+  1200,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  33762,
+  72,
+  -1
+ ],
+ [
+  "Caravel 09 • foredeck safety line",
+  31,
+  33834,
+  288,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  34122,
+  5280,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  39402,
+  25632,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  65034,
+  5760,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  70794,
+  5280,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  76074,
+  24288,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  100362,
+  19632,
+  -1
+ ],
+ [
+  "Caravel Flank • knees and mouldings",
+  31,
+  119994,
+  17424,
+  -1
+ ],
+ [
+  "Caravel Flank • stem cheek and gammoning",
+  31,
+  137418,
+  8076,
+  -1
+ ],
+ [
+  "Caravel Deck • working hardware and cargo lashings",
+  31,
+  145494,
+  8928,
+  -1
+ ],
+ [
+  "Caravel Counter • brass lights, rising knees and cap rail",
+  31,
+  154422,
+  9468,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  163890,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  163890,
+  1008,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  164898,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  171774,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  172638,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  173934,
+  1008,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  174942,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  181818,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  182682,
+  1296,
+  -1
+ ]
+]

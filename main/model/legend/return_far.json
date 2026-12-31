@@ -1,0 +1,345 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  10998,
+  -1
+ ],
+ [
+  "Caravel 01b • Upper works",
+  31,
+  10998,
+  414,
+  -1
+ ],
+ [
+  "Caravel 02 Unplated 1 1",
+  31,
+  11412,
+  1056,
+  -1
+ ],
+ [
+  "Caravel 02 Unplated 1 2",
+  31,
+  12468,
+  1056,
+  -1
+ ],
+ [
+  "Caravel 02 • gilded rubbing bands and rails",
+  31,
+  13524,
+  2454,
+  -1
+ ],
+ [
+  "Caravel 03 • perforated sliding rudder",
+  31,
+  15978,
+  1776,
+  -1
+ ],
+ [
+  "Caravel Screen walls and load paths",
+  31,
+  17754,
+  14082,
+  -1
+ ],
+ [
+  "Caravel Sheet lead posts",
+  31,
+  31836,
+  1380,
+  -1
+ ],
+ [
+  "Caravel 07 • bulkheads, grilles and windlass",
+  31,
+  33216,
+  4080,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  37296,
+  1350,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  38646,
+  1350,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  39996,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  39996,
+  1008,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  41004,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  47880,
+  1008,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  48888,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  55764,
+  1008,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  56772,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  63648,
+  1008,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  64656,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Shutter 3 0",
+  31,
+  71532,
+  240,
+  -1
+ ],
+ [
+  "Caravel Shutter 2 0",
+  31,
+  71772,
+  300,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 0",
+  31,
+  72072,
+  210,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 0",
+  31,
+  72282,
+  180,
+  -1
+ ],
+ [
+  "Caravel Shutter 3 1",
+  31,
+  72462,
+  798,
+  -1
+ ],
+ [
+  "Caravel Shutter 2 1",
+  31,
+  73260,
+  792,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 1",
+  31,
+  74052,
+  774,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 1",
+  31,
+  74826,
+  774,
+  -1
+ ],
+ [
+  "Caravel Shutter 3 2",
+  31,
+  75600,
+  798,
+  -1
+ ],
+ [
+  "Caravel Shutter 2 2",
+  31,
+  76398,
+  792,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 2",
+  31,
+  77190,
+  774,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 2",
+  31,
+  77964,
+  774,
+  -1
+ ],
+ [
+  "Caravel Standing timber 0",
+  31,
+  78738,
+  2088,
+  -1
+ ],
+ [
+  "Caravel Standing timber 1",
+  31,
+  80826,
+  2088,
+  -1
+ ],
+ [
+  "Caravel Standing timber 2",
+  31,
+  82914,
+  2088,
+  -1
+ ],
+ [
+  "Caravel Bamboo 0",
+  31,
+  85002,
+  2376,
+  -1
+ ],
+ [
+  "Caravel Bamboo 1",
+  31,
+  87378,
+  1944,
+  -1
+ ],
+ [
+  "Caravel Bamboo 2",
+  31,
+  89322,
+  1512,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 0",
+  31,
+  90834,
+  3600,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 1",
+  31,
+  94434,
+  2880,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 2",
+  31,
+  97314,
+  2160,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 0",
+  31,
+  99474,
+  1134,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 1",
+  31,
+  100608,
+  1026,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 2",
+  31,
+  101634,
+  918,
+  -1
+ ],
+ [
+  "Caravel Legend dragon",
+  31,
+  102552,
+  3108,
+  -1
+ ],
+ [
+  "Caravel Legend dragon knee",
+  31,
+  105660,
+  636,
+  -1
+ ],
+ [
+  "Caravel Legend clouds and sea border",
+  31,
+  106296,
+  11691,
+  -1
+ ],
+ [
+  "Caravel Legend palace",
+  31,
+  117987,
+  16689,
+  -1
+ ],
+ [
+  "Caravel Legend figure 0",
+  31,
+  134676,
+  7122,
+  -1
+ ]
+]

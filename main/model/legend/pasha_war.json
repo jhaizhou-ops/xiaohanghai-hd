@@ -1,0 +1,331 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  13980,
+  -1
+ ],
+ [
+  "Caravel 02 • Raised corsia",
+  31,
+  13980,
+  1440,
+  -1
+ ],
+ [
+  "Caravel 04 • Raked sternpost",
+  31,
+  15420,
+  3192,
+  -1
+ ],
+ [
+  "Caravel Flags • travelling masthead and stern staff",
+  31,
+  18612,
+  2160,
+  -1
+ ],
+ [
+  "Caravel Main • mast and shrouds",
+  31,
+  20772,
+  960,
+  -1
+ ],
+ [
+  "Caravel Main • parrel and spliced antenna",
+  31,
+  21732,
+  1326,
+  -1
+ ],
+ [
+  "Caravel Main • tack and sheet",
+  31,
+  23058,
+  576,
+  -1
+ ],
+ [
+  "Caravel Mizzen • mast and shrouds",
+  31,
+  23634,
+  960,
+  -1
+ ],
+ [
+  "Caravel Mizzen • parrel and spliced antenna",
+  31,
+  24594,
+  1326,
+  -1
+ ],
+ [
+  "Caravel Mizzen • tack and sheet",
+  31,
+  25920,
+  576,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  26496,
+  5184,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  31680,
+  1728,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  33408,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  33408,
+  2232,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  35640,
+  30096,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  65736,
+  2232,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  67968,
+  30096,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 0",
+  31,
+  98064,
+  5262,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 0",
+  31,
+  103326,
+  5226,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 1",
+  31,
+  108552,
+  678,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 1",
+  31,
+  109230,
+  678,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 2",
+  31,
+  109908,
+  756,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 2",
+  31,
+  110664,
+  756,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  111420,
+  3300,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  114720,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  114936,
+  3222,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  118158,
+  216,
+  -1
+ ],
+ [
+  "Caravel Course 0.4",
+  31,
+  118374,
+  5910,
+  -1
+ ],
+ [
+  "Caravel Haul 0.4",
+  31,
+  124284,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  124500,
+  3300,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  127800,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 1.3",
+  31,
+  128016,
+  3222,
+  -1
+ ],
+ [
+  "Caravel Haul 1.3",
+  31,
+  131238,
+  216,
+  -1
+ ],
+ [
+  "Caravel Course 1.4",
+  31,
+  131454,
+  5910,
+  -1
+ ],
+ [
+  "Caravel Haul 1.4",
+  31,
+  137364,
+  216,
+  -1
+ ],
+ [
+  "Caravel Main • cut lateen sail",
+  31,
+  137580,
+  15801,
+  -1
+ ],
+ [
+  "Caravel Mizzen • cut lateen sail",
+  31,
+  153381,
+  9954,
+  -1
+ ],
+ [
+  "Caravel Legend topsides",
+  31,
+  163335,
+  17346,
+  -1
+ ],
+ [
+  "Caravel Legend platforms",
+  31,
+  180681,
+  5610,
+  -1
+ ],
+ [
+  "Caravel Legend bow bulwark",
+  31,
+  186291,
+  4827,
+  -1
+ ],
+ [
+  "Caravel Legend spur",
+  31,
+  191118,
+  18435,
+  -1
+ ],
+ [
+  "Caravel Legend stem head",
+  31,
+  209553,
+  507,
+  -1
+ ],
+ [
+  "Caravel Legend quarterdeck",
+  31,
+  210060,
+  6237,
+  -1
+ ],
+ [
+  "Caravel Legend stern cabin",
+  31,
+  216297,
+  10818,
+  -1
+ ],
+ [
+  "Caravel Legend pavilion",
+  31,
+  227115,
+  37113,
+  -1
+ ],
+ [
+  "Caravel Legend stern lanterns",
+  31,
+  264228,
+  7884,
+  -1
+ ],
+ [
+  "Caravel Legend horsetails",
+  31,
+  272112,
+  1476,
+  -1
+ ]
+]

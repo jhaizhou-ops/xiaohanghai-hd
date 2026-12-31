@@ -1,0 +1,6 @@
+#!/bin/zsh
+# 源码或素材变过就重编；没变时不到一秒。
+set -euo pipefail
+cd "${0:A:h}/../.."
+
+../.venv/bin/python -B coasts/sailing/build.py

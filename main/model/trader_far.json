@@ -1,0 +1,352 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  9708,
+  -1
+ ],
+ [
+  "Caravel 01b • Upper works",
+  31,
+  9708,
+  414,
+  -1
+ ],
+ [
+  "Caravel 02 Unplated 1 1",
+  31,
+  10122,
+  1056,
+  -1
+ ],
+ [
+  "Caravel 02 Unplated 1 2",
+  31,
+  11178,
+  1056,
+  -1
+ ],
+ [
+  "Caravel 02 • gilded rubbing bands and rails",
+  31,
+  12234,
+  2412,
+  -1
+ ],
+ [
+  "Caravel 03 • perforated sliding rudder",
+  31,
+  14646,
+  1776,
+  -1
+ ],
+ [
+  "Caravel 04 • two-storey gallery",
+  31,
+  16422,
+  26430,
+  -1
+ ],
+ [
+  "Caravel Pilot canopy 29",
+  31,
+  42852,
+  7428,
+  -1
+ ],
+ [
+  "Caravel 05 • painted eyes and crossed prow",
+  31,
+  50280,
+  1716,
+  -1
+ ],
+ [
+  "Caravel Standing timber 0",
+  31,
+  51996,
+  696,
+  -1
+ ],
+ [
+  "Caravel Bamboo 0",
+  31,
+  52692,
+  5496,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 0",
+  31,
+  58188,
+  2880,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 0",
+  31,
+  61068,
+  378,
+  -1
+ ],
+ [
+  "Caravel Standing timber 1",
+  31,
+  61446,
+  696,
+  -1
+ ],
+ [
+  "Caravel Bamboo 1",
+  31,
+  62142,
+  4536,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 1",
+  31,
+  66678,
+  2304,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 1",
+  31,
+  68982,
+  342,
+  -1
+ ],
+ [
+  "Caravel Standing timber 2",
+  31,
+  69324,
+  696,
+  -1
+ ],
+ [
+  "Caravel Bamboo 2",
+  31,
+  70020,
+  3576,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 2",
+  31,
+  73596,
+  1728,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 2",
+  31,
+  75324,
+  306,
+  -1
+ ],
+ [
+  "Caravel Screen walls and load paths",
+  31,
+  75630,
+  14082,
+  -1
+ ],
+ [
+  "Caravel Sheet lead posts",
+  31,
+  89712,
+  1380,
+  -1
+ ],
+ [
+  "Caravel 07 • bulkheads, grilles and windlass",
+  31,
+  91092,
+  4080,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  95172,
+  9900,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  105072,
+  29928,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  135000,
+  37296,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  172296,
+  9900,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  182196,
+  28392,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  210588,
+  59040,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  269628,
+  72,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  269700,
+  1350,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  271050,
+  1350,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  272400,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  272400,
+  1008,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  273408,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  280284,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  281148,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  282444,
+  1008,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  283452,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  290328,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  291192,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  292488,
+  1008,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  293496,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  300372,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  301236,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  302532,
+  1008,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  303540,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  310416,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  311280,
+  1296,
+  -1
+ ]
+]

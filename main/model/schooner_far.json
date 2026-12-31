@@ -1,0 +1,408 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  9348,
+  -1
+ ],
+ [
+  "Caravel 01b • Working decks",
+  31,
+  9348,
+  270,
+  -1
+ ],
+ [
+  "Caravel 02 • Sheer, cap rails and gun strakes",
+  31,
+  9618,
+  8388,
+  -1
+ ],
+ [
+  "Caravel 03 • Stern house and quarter lanterns",
+  31,
+  18006,
+  2370,
+  -1
+ ],
+ [
+  "Caravel 04 • Stem joinery, ground tackle and rudder",
+  31,
+  20376,
+  2844,
+  -1
+ ],
+ [
+  "Caravel Bowsprit • heel, gammoning and martingale",
+  31,
+  23220,
+  372,
+  -1
+ ],
+ [
+  "Caravel Standing gear 0",
+  31,
+  23592,
+  816,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 0",
+  31,
+  24408,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 0.0",
+  31,
+  24600,
+  1320,
+  -1
+ ],
+ [
+  "Caravel Haul 0.0",
+  31,
+  25920,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  25992,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  26760,
+  0,
+  -1
+ ],
+ [
+  "Caravel Standing gear 1",
+  31,
+  26760,
+  816,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 1",
+  31,
+  27576,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 1.0",
+  31,
+  27768,
+  1320,
+  -1
+ ],
+ [
+  "Caravel Haul 1.0",
+  31,
+  29088,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  29160,
+  720,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  29880,
+  0,
+  -1
+ ],
+ [
+  "Caravel Standing gear 2",
+  31,
+  29880,
+  816,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 2",
+  31,
+  30696,
+  192,
+  -1
+ ],
+ [
+  "Caravel Course 2.0",
+  31,
+  30888,
+  1320,
+  -1
+ ],
+ [
+  "Caravel Haul 2.0",
+  31,
+  32208,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  32280,
+  720,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  33000,
+  0,
+  -1
+ ],
+ [
+  "Caravel 07 • Hatch coamings, tiller and grating",
+  31,
+  33000,
+  756,
+  -1
+ ],
+ [
+  "Caravel Cargo 1",
+  31,
+  33756,
+  504,
+  -1
+ ],
+ [
+  "Caravel Cargo 2",
+  31,
+  34260,
+  504,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  34764,
+  1200,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  35964,
+  1200,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  37164,
+  96,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  37260,
+  5280,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  42540,
+  23520,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  66060,
+  5760,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  71820,
+  5280,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  77100,
+  24480,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  101580,
+  20568,
+  -1
+ ],
+ [
+  "Caravel Flank • knees and mouldings",
+  31,
+  122148,
+  21408,
+  -1
+ ],
+ [
+  "Caravel Flank • stem cheek and gammoning",
+  31,
+  143556,
+  8544,
+  -1
+ ],
+ [
+  "Caravel Deck • working hardware and cargo lashings",
+  31,
+  152100,
+  11136,
+  -1
+ ],
+ [
+  "Caravel Counter • brass lights, rising knees and cap rail",
+  31,
+  163236,
+  948,
+  -1
+ ],
+ [
+  "Caravel Weather deck • boat chocks, pin racks, arm chests and skids",
+  31,
+  164184,
+  2898,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  167082,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  167082,
+  1008,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  168090,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  174966,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  175830,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  177126,
+  1008,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  178134,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  185010,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  185874,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  187170,
+  1008,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  188178,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  195054,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  195918,
+  1296,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  197214,
+  1008,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  198222,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  205098,
+  864,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  205962,
+  1296,
+  -1
+ ]
+]

@@ -1,0 +1,6 @@
+#!/bin/zsh
+set -euo pipefail
+cd "${0:A:h}"
+export SHIP_CODE=${SHIP_CODE:-14} PORT_SCENE=1 OCEAN_CAPE=1 INSIGNIA=1 HOUR=${HOUR:-14.25} SHOT=3 SEA=${SEA:-1}
+./rebuild
+exec bin/海路.app/Contents/MacOS/world "$@"      # 包成应用才开得了游戏模式

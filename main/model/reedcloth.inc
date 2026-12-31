@@ -1,0 +1,24 @@
+// model/reedcloth.py 从船模里读的，别手改
+struct ReedCloth{float4 cloth,patch,cane;};
+constant ReedCloth reedCloths[]={
+{float4(0.722,0.531,0.289,0),float4(0.892,0.769,0.537,0.34),float4(0.541,0.333,0.157,0)}, // naval34/coasterOpen
+{float4(0.753,0.409,0.215,0),float4(0.837,0.583,0.323,0.34),float4(0.541,0.333,0.157,0)}, // naval34/junkOpen
+{float4(0.639,0.260,0.147,0),float4(0.806,0.442,0.248,0.34),float4(0.541,0.333,0.157,0)}, // naval34/traderOpen
+{float4(0.753,0.540,0.327,0),float4(0.796,0.584,0.365,0.25),float4(0.541,0.333,0.157,0)}, // naval34/sue
+{float4(0.639,0.260,0.147,0),float4(0.806,0.442,0.248,0.34),float4(0.282,0.196,0.125,0)}, // legend/return
+{float4(0),float4(0),float4(0)}, // legend/dutch
+{float4(0),float4(0),float4(0)}, // legend/king
+{float4(0.755,0.615,0.413,0),float4(0.814,0.690,0.501,0.34),float4(0.541,0.333,0.157,0)}, // legend/turtle
+{float4(0.623,0.483,0.299,0),float4(0.698,0.561,0.367,0.34),float4(0.541,0.333,0.157,0)}, // legend/panok
+{float4(0.539,0.176,0.105,0),float4(0.714,0.378,0.170,0.22),float4(0.541,0.333,0.157,0)}, // legend/guang
+{float4(0.790,0.675,0.457,0),float4(0.863,0.738,0.499,0.34),float4(0.541,0.396,0.220,0)}, // legend/jong
+{float4(0),float4(0),float4(0)}, // legend/jose
+{float4(0),float4(0),float4(0)}, // legend/mughal
+{float4(0),float4(0),float4(0)}, // legend/tudor
+{float4(0),float4(0),float4(0)}, // legend/nau
+{float4(0),float4(0),float4(0)}, // legend/aceh
+{float4(0),float4(0),float4(0)}, // legend/pasha
+{float4(0),float4(0),float4(0)}, // legend/kidd
+{float4(0),float4(0),float4(0)}, // legend/ghurab
+{float4(0),float4(0),float4(0)}, // legend/armada
+};

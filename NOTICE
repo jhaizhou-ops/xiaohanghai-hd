@@ -1,0 +1,17 @@
+小航海时代 2+4 HD
+Copyright (c) 2026 jhaizhou，MIT 许可，全文见 LICENSE。
+
+宿主层 main/kernel（让原版程序在别的系统上直接跑的那一层）源自作者自己的 d2r-mobile
+（https://github.com/jhaizhou-ops/d2r-mobile，MIT，Copyright (c) 2026 jhaizhou）。
+
+里头用到别人的东西，各按各的许可，原文在 main/licenses/，随游戏包一起发：
+
+  main/kernel/gfx/nvn/include/nvn.h MIT         Copyright (c) 2020 h1k421
+  main/kernel/third_party/dav1d    BSD 2 条     原文在它自己的 COPYING；只有安卓版读图用
+  字体 霞鹜文楷、马善政             SIL OFL 1.1  原文在 main/towns/navigation/fonts/
+
+安卓版、Windows 版另外用到（源码不在这里，port/ 里的脚本各自取原包来编，许可证由打包脚本放进成品的“许可”夹子）：
+Skia（BSD 3 条）、SkiaSharp（MIT）、HarfBuzz（MIT）、libavif（BSD 2 条，里头的 libyuv 是 BSD 3 条，原文在它的 LICENSE 里）、dav1d（BSD 2 条）、FFmpeg（LGPL 2.1，动态库，可替换）、
+libobjc2（MIT）、robin-map（MIT）、astc-encoder（Apache 2.0）、lzfse（BSD 3 条）、LLVM 运行库、MinGW-w64、winpthreads、字体 Baskervville（OFL）、SPIRV-Tools（Apache 2.0）。
+
+《大航海时代 IV》的程序、图文、音乐和商标归光荣特库摩所有，不在本许可范围内，也不在这个仓库里。

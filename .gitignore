@@ -1,0 +1,75 @@
+*
+!*/
+!*.py
+!*.sh
+!*.md
+!*.mm
+!*.m
+!*.c
+!*.cpp
+!*.h
+!*.hpp
+!*.inc
+!*.metal
+!*.msl
+!*.swift
+!*.command
+!*.json
+!*.tsv
+!*.csv
+!*.plist
+!*.js
+!*.patch
+!*.mk
+!*.diff
+!*.java
+!*.S
+!Makefile
+!COPYING*
+!LICENSE*
+!NOTICE*
+!/main/kernel/gfx/nvn/names.txt
+!/port/gpu/game.rc
+!/port/gpu/game.manifest
+!/port/gpu/own.txt
+!/port/gpu/font/OFL.txt
+!/main/licenses/*.txt
+!/main/towns/navigation/fonts/*-OFL.txt
+!AndroidManifest.xml
+!main-build
+!.gitignore
+# 根目录只要这几块
+/*/
+!/main/
+!/port/
+!/main/towns/**/*.html
+/main/towns/layers/
+/main/coasts/reference/atlas/heights.js
+/main/towns/rig/paint/lisbon/*.tsv
+# 生成物、存档、整份副本
+__pycache__/
+/main/save/
+/main/bin/
+/main/films/
+/main/coasts/sailing/build/
+# 旧宿主层的整份拷贝：2026-12-25 起不用了，老工作区盘上还躺着，留这行免得被收进来
+/main/towns/host/dm/
+/main/kernel/host/gen/
+/main/kernel/host/town.o
+/main/kernel/host/bench
+/main/qa/boarding/solo/fray/build/
+# 走查跑出来的东西
+/main/qa/出/
+/main/towns/host/run/
+/main/towns/**/run/
+.claude/
+.DS_Store
+/main/towns/host/baked/
+# 手机版打出来的应用
+/main/app/bin/
+# 启动用的两个脚本没有后缀，单独收
+!/main/coasts/sailing/run
+!/main/coasts/sailing/rebuild
+# 随编译用零件来的，里头是原版台词
+/main/talk119.inc
+/main/roster105.h

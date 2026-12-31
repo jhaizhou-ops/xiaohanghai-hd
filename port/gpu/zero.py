@@ -1,0 +1,7 @@
+"""出好的压缩包在 Windows 上从零走一遍：zero.py 压缩包 资源包名（uw4-gpu 底下的）。约 3 分钟。G=Intel 指定显卡"""
+import sys,subprocess as sp;from pathlib import Path
+HERE=Path(__file__).resolve().parent;sys.path[:0]=[str(HERE)];import game,win
+Z=Path(sys.argv[1]);R=sys.argv[2];B='内测试';game.push=lambda:None;game.FAR=game.BOX=B;import zipfile;N=len(zipfile.ZipFile(Z).namelist())      # 对着个数等齐：机器忙时解压会停顿，见两秒没动就挪走，后半截会解到别处
+print(win.ps(f'Remove-Item {B},{B}x -Recurse -Force -EA 0;mkdir {B}x|Out-Null;(Test-Path {B})')[1].strip());sp.run(['scp','-q',*win.SSH,str(Z),f'{win.HOST}:{win.FAR}/{B}x/'],check=True)
+print(win.ps(f'''$z="$pwd\\{B}x\\{Z.name}";(Get-FileHash $z).Hash.ToLower();Set-Content -LiteralPath $z -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3";$s=New-Object -ComObject Shell.Application;$s.NameSpace("$pwd\\{B}x").CopyHere($s.NameSpace($z).Items(),0x14);$n=-1;while($true){{Start-Sleep 2;$m=@([IO.Directory]::EnumerateFiles("$pwd\\{B}x",'*','AllDirectories')).Count;$n=$m;if($m -gt {N}){{Start-Sleep 2;break}};if($g++ -gt 120){{"没解全";break}}}};"解出 $($n-1) 个";[IO.Directory]::Move("$pwd\\{B}x\\小航海时代","$pwd\\{B}");New-Item -ItemType HardLink -Path "{B}\\{R}" -Target "$pwd\\{R}"|Out-Null;"资源包 $((Get-Item "{B}\\{R}").Length)"''',300)[1])
+sp.run(['scp','-q',*win.SSH,str(HERE/'zerowin.py'),f'{win.HOST}:{win.FAR}/{B}/'],check=True);import os;print(game.walk(sys.argv[3:],os.environ.get('G',''),{},280,'zerowin.py'))

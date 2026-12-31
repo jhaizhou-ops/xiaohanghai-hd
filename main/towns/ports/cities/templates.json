@@ -1,0 +1,97 @@
+{
+  "../cities/patio4": {
+    "layout": [
+      [
+        160,
+        411,
+        657,
+        897
+      ],
+      685,
+      515,
+      778,
+      69
+    ],
+    "wardrobe": ""
+  },
+  "../cities/arasta4": {
+    "layout": [
+      [
+        162,
+        421,
+        678,
+        929
+      ],
+      678,
+      502,
+      772,
+      68
+    ],
+    "wardrobe": "souk"
+  },
+  "../cities/raffia1": {
+    "layout": [
+      [
+        608
+      ],
+      660,
+      491,
+      755,
+      173
+    ],
+    "wardrobe": "cape"
+  },
+  "../cities/mangrove2": {
+    "layout": [
+      [
+        296,
+        808
+      ],
+      672,
+      486,
+      765,
+      118
+    ],
+    "wardrobe": "cape"
+  },
+  "../cities/nipa3": {
+    "layout": [
+      [
+        211,
+        559,
+        906
+      ],
+      672,
+      493,
+      768,
+      78
+    ],
+    "wardrobe": "strait"
+  },
+  "../cities/giwa2": {
+    "layout": [
+      [
+        292,
+        794
+      ],
+      665,
+      487,
+      761,
+      119
+    ],
+    "wardrobe": "han"
+  },
+  "../cities/portales2": {
+    "layout": [
+      [
+        293,
+        791
+      ],
+      666,
+      478,
+      762,
+      119
+    ],
+    "wardrobe": "indies"
+  }
+}

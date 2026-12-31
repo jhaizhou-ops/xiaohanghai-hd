@@ -1,0 +1,6 @@
+{
+ "catalogue":29,"name":"大型中国帆船","metres":1.30,"reference":2,
+ "supplies":3,"trade":4,"batteries":1,"marines":3,"extra":2,
+ "tiers":[[-1.42,0.58,-12,12,"SCSACS"],[0.58,2.58,-13,13,"XCAMACX"],[2.58,4.60,-13,13,"NBMAAMV"],[4.60,6.68,-16,-7.8,"HDV"]],
+ "access":[-4.92,-2.10,2.70,6.55]
+}

@@ -1,0 +1,408 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  21204,
+  -1
+ ],
+ [
+  "Caravel 01b • Working decks",
+  31,
+  21204,
+  306,
+  -1
+ ],
+ [
+  "Caravel 02 • Sheer, cap rails and gun strakes",
+  31,
+  21510,
+  17340,
+  -1
+ ],
+ [
+  "Caravel 03 • Stern house and quarter lanterns",
+  31,
+  38850,
+  3306,
+  -1
+ ],
+ [
+  "Caravel 04 • Stem joinery, ground tackle and rudder",
+  31,
+  42156,
+  5670,
+  -1
+ ],
+ [
+  "Caravel Bowsprit • heel, gammoning and martingale",
+  31,
+  47826,
+  546,
+  -1
+ ],
+ [
+  "Caravel Standing gear 0",
+  31,
+  48372,
+  1176,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 0",
+  31,
+  49548,
+  408,
+  -1
+ ],
+ [
+  "Caravel Course 0.0",
+  31,
+  49956,
+  6960,
+  -1
+ ],
+ [
+  "Caravel Haul 0.0",
+  31,
+  56916,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  57132,
+  3306,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  60438,
+  0,
+  -1
+ ],
+ [
+  "Caravel Standing gear 1",
+  31,
+  60438,
+  1176,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 1",
+  31,
+  61614,
+  408,
+  -1
+ ],
+ [
+  "Caravel Course 1.0",
+  31,
+  62022,
+  6960,
+  -1
+ ],
+ [
+  "Caravel Haul 1.0",
+  31,
+  68982,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  69198,
+  2928,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  72126,
+  0,
+  -1
+ ],
+ [
+  "Caravel Standing gear 2",
+  31,
+  72126,
+  1176,
+  -1
+ ],
+ [
+  "Caravel Truck pennant 2",
+  31,
+  73302,
+  408,
+  -1
+ ],
+ [
+  "Caravel Course 2.0",
+  31,
+  73710,
+  6960,
+  -1
+ ],
+ [
+  "Caravel Haul 2.0",
+  31,
+  80670,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  80886,
+  2928,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  83814,
+  0,
+  -1
+ ],
+ [
+  "Caravel 07 • Hatch coamings, tiller and grating",
+  31,
+  83814,
+  1872,
+  -1
+ ],
+ [
+  "Caravel Cargo 1",
+  31,
+  85686,
+  792,
+  -1
+ ],
+ [
+  "Caravel Cargo 2",
+  31,
+  86478,
+  792,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  87270,
+  2088,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  89358,
+  2088,
+  -1
+ ],
+ [
+  "Ports 2",
+  31,
+  91446,
+  180,
+  -1
+ ],
+ [
+  "Armor 1",
+  31,
+  91626,
+  12600,
+  -1
+ ],
+ [
+  "Armor 1 Plates",
+  31,
+  104226,
+  53328,
+  -1
+ ],
+ [
+  "Armor 1 Bindings",
+  31,
+  157554,
+  18000,
+  -1
+ ],
+ [
+  "Armor 2",
+  31,
+  175554,
+  12600,
+  -1
+ ],
+ [
+  "Armor 2 Plates",
+  31,
+  188154,
+  54192,
+  -1
+ ],
+ [
+  "Armor 2 Bindings",
+  31,
+  242346,
+  50040,
+  -1
+ ],
+ [
+  "Caravel Flank • knees and mouldings",
+  31,
+  292386,
+  35412,
+  -1
+ ],
+ [
+  "Caravel Flank • stem cheek and gammoning",
+  31,
+  327798,
+  11856,
+  -1
+ ],
+ [
+  "Caravel Deck • working hardware and cargo lashings",
+  31,
+  339654,
+  37644,
+  -1
+ ],
+ [
+  "Caravel Counter • brass lights, rising knees and cap rail",
+  31,
+  377298,
+  2196,
+  -1
+ ],
+ [
+  "Caravel Weather deck • boat chocks, pin racks, arm chests and skids",
+  31,
+  379494,
+  3630,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  383124,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  383124,
+  8388,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  391512,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 0",
+  31,
+  426648,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 0",
+  31,
+  429240,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  432264,
+  8388,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  440652,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 1",
+  31,
+  475788,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 1",
+  31,
+  478380,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 2",
+  31,
+  481404,
+  8388,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  489792,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 2",
+  31,
+  524928,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 2",
+  31,
+  527520,
+  3024,
+  -1
+ ],
+ [
+  "Caravel Rebates 3",
+  31,
+  530544,
+  8388,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  538932,
+  35136,
+  -1
+ ],
+ [
+  "Caravel Clad 1 moving 3",
+  31,
+  574068,
+  2592,
+  -1
+ ],
+ [
+  "Caravel Clad 2 moving 3",
+  31,
+  576660,
+  3024,
+  -1
+ ]
+]

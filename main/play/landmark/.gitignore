@@ -1,0 +1,3 @@
+.bake.dylib
+__pycache__/
+*.pack

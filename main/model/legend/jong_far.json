@@ -1,0 +1,506 @@
+[
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  0,
+  0,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  0,
+  6876,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  6876,
+  6876,
+  -1
+ ],
+ [
+  "Battery 2",
+  31,
+  13752,
+  6876,
+  -1
+ ],
+ [
+  "Battery 3",
+  31,
+  20628,
+  6876,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  27504,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  28296,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  28368,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  29112,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 0.4",
+  31,
+  29184,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 0.4",
+  31,
+  30432,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 0.6",
+  31,
+  30504,
+  768,
+  -1
+ ],
+ [
+  "Caravel Haul 0.6",
+  31,
+  31272,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  31344,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  32136,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 1.3",
+  31,
+  32208,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 1.3",
+  31,
+  32952,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 1.4",
+  31,
+  33024,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 1.4",
+  31,
+  34272,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  34344,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  35136,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.3",
+  31,
+  35208,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 2.3",
+  31,
+  35952,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 2.4",
+  31,
+  36024,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 2.4",
+  31,
+  37272,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.6",
+  31,
+  37344,
+  816,
+  -1
+ ],
+ [
+  "Caravel Haul 2.6",
+  31,
+  38160,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  38232,
+  792,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  39024,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.3",
+  31,
+  39096,
+  744,
+  -1
+ ],
+ [
+  "Caravel Haul 2.3",
+  31,
+  39840,
+  72,
+  -1
+ ],
+ [
+  "Caravel Course 2.4",
+  31,
+  39912,
+  1248,
+  -1
+ ],
+ [
+  "Caravel Haul 2.4",
+  31,
+  41160,
+  72,
+  -1
+ ],
+ [
+  "Caravel Upper 2.6",
+  31,
+  41232,
+  816,
+  -1
+ ],
+ [
+  "Caravel Haul 2.6",
+  31,
+  42048,
+  72,
+  -1
+ ],
+ [
+  "Caravel Standing timber 2",
+  31,
+  42120,
+  630,
+  -1
+ ],
+ [
+  "Caravel Bamboo 2",
+  31,
+  42750,
+  1116,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 2",
+  31,
+  43866,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 2",
+  31,
+  45522,
+  234,
+  -1
+ ],
+ [
+  "Caravel Legend shell",
+  31,
+  45756,
+  2928,
+  -1
+ ],
+ [
+  "Caravel Legend keel",
+  31,
+  48684,
+  84,
+  -1
+ ],
+ [
+  "Caravel Legend stem",
+  31,
+  48768,
+  588,
+  -1
+ ],
+ [
+  "Caravel Legend sternpost",
+  31,
+  49356,
+  576,
+  -1
+ ],
+ [
+  "Caravel Legend knee",
+  31,
+  49932,
+  150,
+  -1
+ ],
+ [
+  "Caravel Legend gunports",
+  31,
+  50082,
+  504,
+  -1
+ ],
+ [
+  "Caravel Legend gunwale",
+  31,
+  50586,
+  1560,
+  -1
+ ],
+ [
+  "Caravel Legend paint",
+  31,
+  52146,
+  324,
+  -1
+ ],
+ [
+  "Caravel Legend deck",
+  31,
+  52470,
+  828,
+  -1
+ ],
+ [
+  "Caravel Legend hut 1",
+  31,
+  53298,
+  228,
+  -1
+ ],
+ [
+  "Caravel Legend hut 2",
+  31,
+  53526,
+  228,
+  -1
+ ],
+ [
+  "Caravel Legend poop",
+  31,
+  53754,
+  462,
+  -1
+ ],
+ [
+  "Caravel Legend steering",
+  31,
+  54216,
+  1050,
+  -1
+ ],
+ [
+  "Caravel Legend bow",
+  31,
+  55266,
+  156,
+  -1
+ ],
+ [
+  "Caravel Legend ropes",
+  31,
+  55422,
+  72,
+  -1
+ ],
+ [
+  "Caravel Legend anchors",
+  31,
+  55494,
+  186,
+  -1
+ ],
+ [
+  "Caravel Legend cargo",
+  31,
+  55680,
+  570,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 0",
+  31,
+  56250,
+  468,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 0",
+  31,
+  56718,
+  468,
+  -1
+ ],
+ [
+  "Caravel Shutter 2 0",
+  31,
+  57186,
+  468,
+  -1
+ ],
+ [
+  "Caravel Shutter 3 0",
+  31,
+  57654,
+  468,
+  -1
+ ],
+ [
+  "Caravel Standing timber 0",
+  31,
+  58122,
+  630,
+  -1
+ ],
+ [
+  "Caravel Bamboo 0",
+  31,
+  58752,
+  1128,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 0",
+  31,
+  59880,
+  2760,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 0",
+  31,
+  62640,
+  234,
+  -1
+ ],
+ [
+  "Caravel Standing timber 1",
+  31,
+  62874,
+  774,
+  -1
+ ],
+ [
+  "Caravel Bamboo 1",
+  31,
+  63648,
+  1116,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 1",
+  31,
+  64764,
+  2208,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 1",
+  31,
+  66972,
+  234,
+  -1
+ ],
+ [
+  "Caravel Standing timber 2",
+  31,
+  67206,
+  630,
+  -1
+ ],
+ [
+  "Caravel Bamboo 2",
+  31,
+  67836,
+  1116,
+  -1
+ ],
+ [
+  "Caravel Battened canvas 2",
+  31,
+  68952,
+  1656,
+  -1
+ ],
+ [
+  "Caravel Sheet spans 2",
+  31,
+  70608,
+  234,
+  -1
+ ]
+]

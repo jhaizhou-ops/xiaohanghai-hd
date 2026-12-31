@@ -1,0 +1,415 @@
+[
+ [
+  "Caravel 01 • oak shell",
+  31,
+  0,
+  20484,
+  -1
+ ],
+ [
+  "Caravel 02 • Raised central gangway",
+  31,
+  20484,
+  1440,
+  -1
+ ],
+ [
+  "Caravel 04 • Raked sternpost",
+  31,
+  21924,
+  3192,
+  -1
+ ],
+ [
+  "Caravel 23 • Command pennant and stern standard",
+  31,
+  25116,
+  4092,
+  -1
+ ],
+ [
+  "Caravel 23 • Great mast",
+  31,
+  29208,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Great parrel and antenna",
+  31,
+  30306,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Great running leads",
+  31,
+  31632,
+  576,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore mast",
+  31,
+  32208,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore parrel and antenna",
+  31,
+  33306,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore running leads",
+  31,
+  34632,
+  576,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen mast",
+  31,
+  35208,
+  1098,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen parrel and antenna",
+  31,
+  36306,
+  1326,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen running leads",
+  31,
+  37632,
+  576,
+  -1
+ ],
+ [
+  "Ports 0",
+  31,
+  38208,
+  9480,
+  -1
+ ],
+ [
+  "Ports 1",
+  31,
+  47688,
+  3408,
+  -1
+ ],
+ [
+  "Caravel Gun deck • oak reveals",
+  31,
+  51096,
+  0,
+  -1
+ ],
+ [
+  "Caravel Rebates 0",
+  31,
+  51096,
+  2232,
+  -1
+ ],
+ [
+  "Battery 0",
+  31,
+  53328,
+  32256,
+  -1
+ ],
+ [
+  "Caravel Rebates 1",
+  31,
+  85584,
+  2232,
+  -1
+ ],
+ [
+  "Battery 1",
+  31,
+  87816,
+  32256,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 0",
+  31,
+  120072,
+  6459,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 0",
+  31,
+  126531,
+  6195,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 1",
+  31,
+  132726,
+  3090,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 1",
+  31,
+  135816,
+  3162,
+  -1
+ ],
+ [
+  "Caravel Shutter 1 2",
+  31,
+  138978,
+  3186,
+  -1
+ ],
+ [
+  "Caravel Shutter 0 2",
+  31,
+  142164,
+  3234,
+  -1
+ ],
+ [
+  "Caravel Upper 0.1",
+  31,
+  145398,
+  3300,
+  -1
+ ],
+ [
+  "Caravel Haul 0.1",
+  31,
+  148698,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 0.3",
+  31,
+  148914,
+  3222,
+  -1
+ ],
+ [
+  "Caravel Haul 0.3",
+  31,
+  152136,
+  216,
+  -1
+ ],
+ [
+  "Caravel Course 0.4",
+  31,
+  152352,
+  5910,
+  -1
+ ],
+ [
+  "Caravel Haul 0.4",
+  31,
+  158262,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 1.1",
+  31,
+  158478,
+  3300,
+  -1
+ ],
+ [
+  "Caravel Haul 1.1",
+  31,
+  161778,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 1.3",
+  31,
+  161994,
+  3222,
+  -1
+ ],
+ [
+  "Caravel Haul 1.3",
+  31,
+  165216,
+  216,
+  -1
+ ],
+ [
+  "Caravel Course 1.4",
+  31,
+  165432,
+  5910,
+  -1
+ ],
+ [
+  "Caravel Haul 1.4",
+  31,
+  171342,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 2.1",
+  31,
+  171558,
+  3300,
+  -1
+ ],
+ [
+  "Caravel Haul 2.1",
+  31,
+  174858,
+  216,
+  -1
+ ],
+ [
+  "Caravel Upper 2.3",
+  31,
+  175074,
+  3222,
+  -1
+ ],
+ [
+  "Caravel Haul 2.3",
+  31,
+  178296,
+  216,
+  -1
+ ],
+ [
+  "Caravel Course 2.4",
+  31,
+  178512,
+  5910,
+  -1
+ ],
+ [
+  "Caravel Haul 2.4",
+  31,
+  184422,
+  216,
+  -1
+ ],
+ [
+  "Caravel 23 • Great lateen panels",
+  31,
+  184638,
+  12981,
+  -1
+ ],
+ [
+  "Caravel 23 • Fore lateen panels",
+  31,
+  197619,
+  8235,
+  -1
+ ],
+ [
+  "Caravel 23 • Mizzen lateen panels",
+  31,
+  205854,
+  7818,
+  -1
+ ],
+ [
+  "Caravel Legend topsides",
+  31,
+  213672,
+  23946,
+  -1
+ ],
+ [
+  "Caravel Legend wings",
+  31,
+  237618,
+  2475,
+  -1
+ ],
+ [
+  "Caravel Legend platforms",
+  31,
+  240093,
+  7863,
+  -1
+ ],
+ [
+  "Caravel Legend forecastle",
+  31,
+  247956,
+  19503,
+  -1
+ ],
+ [
+  "Caravel Legend great guns",
+  31,
+  267459,
+  10845,
+  -1
+ ],
+ [
+  "Caravel Legend stem legs",
+  31,
+  278304,
+  7860,
+  -1
+ ],
+ [
+  "Caravel Legend stern castle",
+  31,
+  286164,
+  24558,
+  -1
+ ],
+ [
+  "Caravel Legend stern gallery",
+  31,
+  310722,
+  21081,
+  -1
+ ],
+ [
+  "Caravel Legend golden roofs",
+  31,
+  331803,
+  35196,
+  -1
+ ],
+ [
+  "Caravel Legend stern lanterns",
+  31,
+  366999,
+  1839,
+  -1
+ ],
+ [
+  "Caravel Legend spears",
+  31,
+  368838,
+  1224,
+  -1
+ ],
+ [
+  "Caravel Legend figure 0",
+  31,
+  370062,
+  26982,
+  -1
+ ]
+]
