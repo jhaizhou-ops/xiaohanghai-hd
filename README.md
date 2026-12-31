@@ -118,7 +118,7 @@ SIGN_CERT=证书的SHA-1 .venv/bin/python -B main/app/ios/install.py 手机的UD
 
 ## 编安卓版
 
-Windows、Mac、Linux 都行，不用 Gradle。要：
+脚本照 Windows、Mac、Linux 写的，不用 Gradle。2026-12-31 在 Mac 上照公开的代码从头走过，铺好以后编一回约 40 秒；Windows、Linux 上这次没有重走。先照上面把两包铺好，再备：
 
 - Python 3.12 以上，装好 `pillow`
 - JDK 21，设好 `JAVA_HOME`
@@ -128,7 +128,7 @@ Windows、Mac、Linux 都行，不用 Gradle。要：
 python3 -B port/android/apk.py 包
 ```
 
-出在 `port/gen/android/小航海时代.apk`，装上：
+出在 `port/gen/android/小航海时代.apk`，约 360 MB，用这台电脑自己的测试签名。装上：
 
 ```bash
 adb install -r port/gen/android/小航海时代.apk
@@ -140,7 +140,13 @@ adb install -r port/gen/android/小航海时代.apk
 python3 -B port/android/apk.py 资源 小航海时代-资源包-几.hailu
 ```
 
-手机要 ARM64、安卓 13 以上、Vulkan 1.3。骁龙 888 这一代玩不了。
+这条命令中途要多占一份，手机先空出约 6 GB。电脑上连着不止一台，或者不是默认那台模拟器，前头加 `EMU=设备号`（`adb devices` 里那一串）。
+
+手机上要是装着别人编的那份（包括作者放出去的安装包），签名不一样，装不上去，要先卸载。卸载会删掉应用里的存档，卸之前先在标题页点“导出存档”；手机“下载 › 小航海时代 › 存档备份”里自动留的那几份不会跟着删。
+
+手机要 ARM64、安卓 13 以上。显卡驱动 Vulkan 1.3 最好，低到 1.1、扩展齐的也能开。骁龙 888 这一代玩不了。
+
+放出去的最后一版是 0.1.5662，内测里骁龙 8 系、天玑的真手机都玩过。**这份代码比它新，新的部分只在模拟器上走过。** 已知没治好的：部分天玑、新款 Mali 显卡会中途停住，重开以后自己降一档画质；华为手机海上翻日志、看剧情看不见，代码里改了，没有真机验过。模拟器照不出手机显卡的毛病，改了画面要拿真手机看。
 
 着色器是在 Mac 上转好、放在零件里的。改了 `.metal` 或它引用的文件，要回 Mac 上转，脚本会提醒。
 

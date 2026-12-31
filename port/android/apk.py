@@ -57,6 +57,10 @@ def proof(a,trial):
     with zipfile.ZipFile(a) as z:N=[i.filename for i in z.infolist()];hit=[(n,m.group().decode()) for n in N if '/licenses/' not in n and not n.endswith('.pack') for m in [TRACE.search(z.read(n))] if m]      # 许可证上的署名是作者定的，不算
     assert not hit,('夹带了本机路径或人名',len(hit),hit[:8]);v=re.search(r"versionCode='(\d+)'.*?(?:minSdkVersion|sdkVersion):?'?(\d+)",w,re.S)
     print(f'查过 {len(N)} 个文件：调试关着，没有夹带。版本 {v[1]}，最低安卓接口 {v[2]}，签名人 {who}，指纹 {code[:16]}；整包 SHA-256 {hashlib.sha256(a.read_bytes()).hexdigest()}')
+def named(a,I):
+    """底包里的包名和代码里的是不是一个：不是的，清单指着别人的类，编得过、装得上，一点就崩（公开版换过包名，零件里带的底包还是老名字）"""
+    with zipfile.ZipFile(a) as z:t=z.read('AndroidManifest.xml')
+    return I.encode() in t or I.encode('utf-16le') in t
 def pack(formal=False,trial=False,hot=False):
     I=C.load('a_stamp',MAIN/'app/stamp.py').ID
     if APP!=I or f'package="{I}"' not in (HERE/'AndroidManifest.xml').read_text():sys.exit(f'不打：包名和 main/app/stamp.py 的 {I} 不一样')
@@ -65,7 +69,7 @@ def pack(formal=False,trial=False,hot=False):
     U.link();names,_=C.image();shutil.rmtree(O,ignore_errors=True);lib=O/'lib/arm64-v8a';lib.mkdir(parents=True);run=lambda *c,**k:sp.run(list(map(str,c)),check=True,**k)
     for s in [U.dice() if os.environ.get('DICE') else U.OUT/'libvoyage.so',*(C.GEN/'image').glob('*.so'),*(C.LIBS/'ff/lib').glob('*.so'),C.LIBS/'skia/libSkiaSharp.so']:run(C.NDK/f'llvm-strip{T.X}','--strip-unneeded',s,'-o',lib/s.name)
     if formal:base(O,HERE/'AndroidManifest.xml',O/'base.apk',False)
-    elif (GAPK:=C.GEN/'base.apk') and T.MAC and not BRING.is_dir() or not GAPK.exists():base(O,HERE/'AndroidManifest.xml',O/'base.apk');shutil.copy(O/'base.apk',C.GEN/'base.apk')
+    elif (GAPK:=C.GEN/'base.apk') and T.MAC and not BRING.is_dir() or not GAPK.exists() or not named(GAPK,I):base(O,HERE/'AndroidManifest.xml',O/'base.apk');shutil.copy(O/'base.apk',C.GEN/'base.apk')
     else:shutil.copy(GAPK,O/'base.apk')      # 图标和清单编好的样子，零件里带来的；要改它们就装 build-tools，删掉这个文件
     run(T.java('javac'),'-nowarn','-source','17','-target','17','-classpath',T.JAR,'-d',O/'cls',*(HERE/'java').rglob('*.java'),stderr=sp.DEVNULL);run(T.java('java'),'-cp',T.BT/'lib/d8.jar','com.android.tools.r8.D8','--release','--min-api',C.API,'--lib',T.JAR,'--output',O,*(O/'cls').rglob('*.class'))
     a=C.GEN/'小航海时代.apk';import struct
@@ -121,7 +125,8 @@ def bring(f):
     """资源包直接送到位。真机要测试包才进得去它的夹子（run-as），先过一道 /data/local/tmp"""
     f=Path(f);import zipfile as z
     with z.ZipFile(f) as b:s=hashlib.sha256(b.read('res.tsv')).hexdigest()[:16]
-    to=f'/data/local/tmp/{s}.hailu';adb('push',str(f),to);su(f'chmod 644 {to}');print(adb('shell',f'run-as {APP} sh -c "mkdir -p files/res && cp {to} files/res/{s}.hailu.new && mv files/res/{s}.hailu.new files/res/{s}.hailu && ls -l files/res"'),end='');su(f'rm {to}')
+    to=f'/data/local/tmp/{s}.hailu';adb('push',str(f),to);su(f'chmod 644 {to}');r=adb('shell',f'run-as {APP} sh -c "mkdir -p files/res && rm -f files/res/*.new && cp {to} files/res/{s}.hailu.new && mv files/res/{s}.hailu.new files/res/{s}.hailu && ls -l files/res || rm -f files/res/*.new"');su(f'rm -f {to}');print(r,end='')
+    if s+'.hailu' not in r:sys.exit('没送进去。先装上游戏、开过一回；手机要空出资源包的两倍大，约 6 GB')
 def install(a=None):      # 换了包名、签名的要先卸掉旧的
     a=a or C.GEN/'小航海时代.apk';r=sp.run([*ADB,'install','-r','-g','--no-incremental',str(a)],capture_output=True,text=True);print((r.stdout+r.stderr).strip());root();r.returncode and sys.exit(1)
 def start(env,nap=12):
