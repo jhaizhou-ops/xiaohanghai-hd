@@ -1,6 +1,8 @@
   if([str isEqualToString:@"m"]||[str isEqualToString:@"M"]){[self foldMap];return;}
   if(hud && hud->chart){
       if([str.lowercaseString isEqualToString:@"t"]&&[self logReady]){[self toggleMap];[self openPage:14];return;}      // 各家的地盘和舰队
+      if([str.lowercaseString isEqualToString:@"f"]){if(!ev.isARepeat)[hud fold:!hud->slim];return;}      // 右边那张纸收起、放出
+      if(hud->slim&&(ev.keyCode==36||ev.keyCode==76||[@[@"b",@"y"] containsObject:str.lowercaseString])){[hud unfold];hud.needsDisplay=YES;return;}      // 纸收着时按确定：先放出来看，不直接办
       if([str isEqualToString:@"g"]){[hud turn:hud->area!=7?7:hud->lastArea!=7?hud->lastArea:0];return;}if([@[@"q",@"e"] containsObject:str.lowercaseString]){[hud turn:sv_seaNext(hud->area,[str.lowercaseString isEqualToString:@"q"]?-1:1)];return;}      // 换海域，次序同城里那张势力图
       if(ev.keyCode==24||ev.keyCode==27){[hud grow:ev.keyCode==24?1.25:.8];return;}      // = 放大，- 缩小
       if([str.lowercaseString isEqualToString:@"c"]){[hud nextSail];return;}      // 一支支看图上的舰队
@@ -13,6 +15,7 @@
   }
   if([str.lowercaseString isEqualToString:@"j"]){if(!ev.isARepeat&&![self raidIt])[self encounter];return;}
   if([str.lowercaseString isEqualToString:@"l"]){if(!ev.isARepeat)[self openPage:8];return;}
+  if([str.lowercaseString isEqualToString:@"o"]&&hud->slow){if(!ev.isARepeat){display_fine_set(LOOK_OLD);fprintf(stderr,"[画质] 玩家点了换上老电脑\n");}return;}
   if([str.lowercaseString isEqualToString:@"k"]){if(!ev.isARepeat&&hud->probe)[self search];return;}      // 探索：够得着岸就一直认，旁边有没有船队、有没有港都一样
   if([str.lowercaseString isEqualToString:@"r"]){if(!ev.isARepeat&&sea->nav.foes>0&&sea->foe104.id>=0)[self openPage:15];return;}      // 望远镜：细看眼前那支船队
   if([str.lowercaseString isEqualToString:@"y"]&&[self leaps]){if(!ev.isARepeat)[self leapPick];return;}      // 纸条上的「瞬间移动」
@@ -25,6 +28,7 @@
       if(sea->trim120.live)[self trimBy:[str.lowercaseString isEqualToString:@"q"]?4:-4];else if(!sea->trim120.hand)[hud say:[NSString stringWithFormat:@"帆归水手管　按 %s 自己调",hand_word(ACT_TRIM)] at:CGPointMake(self.sheet.width/2,self.sheet.height*.36) mark:0 of:0];
       return;
   }
+  if(hud&&hud->held&&[str.lowercaseString isEqualToString:@"v"]){if(!ev.isARepeat)[self shiftGear];return;}      // 停着也能换档：只换，不接着走（内测 某位玩家）
   if(frozen){halted=frozen=NO;last=0;}
   if((ev.keyCode==123||ev.keyCode==124)&&[self roveDoor:ev.keyCode==123?-1:1])return;
   if((ev.keyCode==36||ev.keyCode==76||[str.lowercaseString isEqualToString:@"p"])&&!ev.isARepeat&&[self enterDoor])return;

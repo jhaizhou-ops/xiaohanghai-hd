@@ -42,7 +42,7 @@ static CGFloat deskK(void){return canvas.tap>0?1:1.3;}      // 电脑上坐得�
 static CGFloat pinLeft(CGFloat x){return MAX(x*Z,canvas.left);}      // 贴左边的板从画布哪里起
 static void unpin(void){CGContextRestoreGState(cx);}
 static int lowLine;                                        // 手机上日期和提示平时在页名底下（0）；那儿有要点的东西就挪到左下角（1）、右上角（2）、页名右边（3）
-static void lineAt(CGRect r){if(lowLine==3)pinTo(EDGE_TOP|EDGE_LEFT,r,Z,340,30);else if(lowLine==2)pinTo(EDGE_TOP|EDGE_RIGHT,r,Z,24,24);else if(lowLine)pinTo(EDGE_BOTTOM|EDGE_LEFT,r,Z,40,16);else pinTo(EDGE_TOP|EDGE_LEFT,r,Z,40,98);}
+static void lineAt(CGRect r){if(lowLine==3)pinTo(EDGE_TOP|EDGE_LEFT,r,Z,340,30);else if(lowLine==2)pinTo(EDGE_TOP|EDGE_RIGHT,r,Z,24,24);else if(lowLine)pinTo(EDGE_BOTTOM|EDGE_LEFT,r,Z,40,16);else pinTo(EDGE_TOP|EDGE_LEFT,r,Z,40,98+MAX(0,canvas.top/Z-20));}      // 页名那一行从 20 写起，屏顶有状态栏（iPhone Duo）就整个往下让，这条跟着让，不然压住页名下半截
 #define FOOTH 62                                           // 手机上按键条占的高度，设计单位
 static CGFloat footRoom(void){float r;return screen_nook(&canvas,&r)&EDGE_BOTTOM?MAX(FOOTH*Z,r):FOOTH*Z;}      // 靠右的纸底下空多高：右下角有开孔的（iPhone Duo 合着），整张收在孔上面，照旧贴着右边
 static CGFloat paperL=1172;                                // 纸的左边沿在画布上的哪里

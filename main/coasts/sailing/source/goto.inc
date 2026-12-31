@@ -114,7 +114,7 @@ static double moorSeen;
     auto &n=sea->nav;NSSize z=self.sheet;const double ax=u.x-c.x,ay=c.y-u.y,far=hypot(ax,ay),fit=self.bounds.size.width/z.width,size=300*sv_scale();
     helmOn=far>16*sv_scale();helmTo=NSMakePoint(ax/(size*.42),ay/(size*.42));if(!helmOn)[self helmDrop];
     if(helmOn){
-        if(n.riding()||n.swing)n.helm();else n.deeds++;n.grip();if(!n.moored)n.sail=1;[self helmStep];
+        if(n.guided())n.helm();else n.deeds++;n.grip();if(!n.moored)n.sail=1;[self helmStep];
     }
     CALayer *l=[self wheelLayer];if(!l)return;
     // 轮子跟着手转，推到边上正好打满

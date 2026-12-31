@@ -1,4 +1,4 @@
-"""装作素材读不出来：readfail.py 输出目录 [场,…]。海上（五条船）、打仗（五对五）各走一遍：平常、遮光头一回读不出、遮光三回都读不出、船模头一回、船模回回读不出。真窗口，不出声。
+"""装作素材读不出来：readfail.py 输出目录 [出海,打仗] [只走这几样,…]。海上（五条船）、打仗（五对五）各走一遍：平常、遮光头一回读不出、遮光三回都读不出、船模头一回、船模回回读不出。真窗口，不出声。
 过：能读回来的照走、一条红字没有；遮光读不出的照画、有那条红字、不退；船模读不出的存过档、说过人话、自己正常退"""
 import concurrent.futures as cf,os,re,shutil,sys,time;from pathlib import Path
 import runwin_;from runwin_ import townwalk as T
@@ -29,8 +29,8 @@ def 走(a):
     else:ok(not 活 and g.p.poll()==0 and any('存过档' in l or '造不成海' in l for l in 读) and any('读不到素材' in l for l in 读),f'{场} {说}：存档、说话、自己退，退出码 {g.p.poll()} {读} {r[-2:]}')
     if 活:g.p.kill()
     g.p.wait()
-样=(('平常',''),('遮光一','model/ao,1'),('遮光三','model/ao,3'),('船模一','Open.pack,1'),('船模断','Open.pack,99'),('材质断','craft.pack,99'),('徽记断','marco.r8,99'),('异象断','omen.bin,99'))
+样=(('平常',''),('遮光一','model/ao,1'),('遮光三','model/ao,3'),('船模一','Open.pack,1'),('船模断','Open.pack,99'),('材质断','craft.pack,99'),('徽记断','marco.r8,99'),('异象断','omen.bin,99'),('海图一','world.bin,1'),('海图断','world.bin,99'),('泥沙断','plumes.bin,99'),('着色一','metallib,1'),('着色断','metallib,99'))
 if __name__=='__main__':
     份=3 if 'NVIDIA' in os.environ.get('GPU','') else 2
-    with cf.ThreadPoolExecutor(份) as P:list(P.map(走,[(场,*x) for 场 in (sys.argv[2:] or ['出海','打仗']) for x in 样 if 场=='出海' or x[0]!='异象断']))      # 打仗不读异象那份
+    with cf.ThreadPoolExecutor(份) as P:list(P.map(走,[(场,*x) for 场 in (sys.argv[2].split(',') if len(sys.argv)>2 else ['出海','打仗']) for x in 样 if (场=='出海' or x[0]!='异象断') and (len(sys.argv)<4 or x[0] in sys.argv[3].split(','))]))      # 打仗不读异象那份
 print('不过',坏);print('走完')

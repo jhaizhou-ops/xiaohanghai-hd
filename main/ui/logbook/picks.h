@@ -1,14 +1,11 @@
 // 挑宝物、挑人、编组船队、分配货物：四张整页。规则都在 bridge.c 里照原函数算，这里只管摆和选。
 // ---- 挑宝物：上面分类，左边一格格大图，右边是手上这件 ----
 static LBGoods *gd;static int gdTab,gdAt,gdTop,gdN,gdList[LB_ITEMS];
-static int gdKind(int k){return k==2?1:k==3?2:k==4?3:k==1||k==5?4:k==0||k==7?5:6;}   // 照原窗口的分法
 static void gdFill(void){gdN=0;for(int i=0;i<gd->n;i++)if(!gdTab||gdKind(gd->item[i].kind)==gdTab)gdList[gdN++]=i;gdAt=MAX(0,MIN(gdAt,gdN-1));gdTop=0;}
 static void gdTurn(int d){int o=gdTab;do{gdTab=(gdTab+7+d)%7;gdFill();}while(!gdN&&gdTab!=o);if(o!=gdTab){gdAt=0;dirty=1;lb_sound(SE_PAGE);}}
 static void goodsNow(void){
-    static NSString *const T[7]={@"全部",@"武器",@"防具",@"装备品",@"航海用具",@"其他",@"地图和证"};
     lowLine=3;velvet(gdN,gdAt,&gdTop,^LBItem*(int i){return &gd->item[gdList[i]];},HIT_ROW);sceneTop(gd->mode==4?@"博物馆":gd->mode==3?@"宝物":gd->mode==1?@"买宝物":gd->mode==2?@"卖宝物":@"选一件宝物",gd->mode==4?-1:0);
-    CGFloat tx=420;if(phone)pinTo(EDGE_TOP|EDGE_LEFT,CGRectMake(420,42,620,56),Z,44,98);else pin(EDGE_TOP|EDGE_LEFT,CGRectMake(420,42,620,56));lift(1,6,.95);   // 手机上分类另起一行
-    for(int i=0;i<7;i++){int n=0;for(int k=0;k<gd->n;k++)n+=!i||gdKind(gd->item[k].kind)==i;int on=i==gdTab;CGFloat w=text(T[i],tx,78,KAI,24,on?GILT:n?HEX(0xf2e4c0,.92):fade(HEX(0xf2e4c0,1),.35),L_);if(on)rule(tx,90,tx+w,90,GILT,2.4);if(n)spot(CGRectMake(tx-10,42,w+20,56),HIT_TAB,i);tx+=w+26;}unpin();
+    sortRow(gd->item,gd->n,gdTab,0,420,42);
     onPaper(PG);    LBItem *q=&gd->item[gdList[gdAt]];CGFloat x=PA,x2=PB,y=itemSheet(q);
     y=itemFacts(q,x,x2,y);
     if(gd->mode!=1&&gd->mode!=4){entry(@"存放",q->owner>=0||*q->holder?zh(q->holder):@"仓库",x,x2,y,INK);y+=46;}
@@ -37,7 +34,7 @@ static void fkSort(void){int id=lb.people[sel[CREW]].id,k=fk->key;int o[LB_PEOPL
     static LBPerson t[LB_PEOPLE];static int r[LB_PEOPLE][12];for(int i=0;i<fk->n;i++){t[i]=lb.people[o[i]];memcpy(r[i],fk->rank[o[i]],sizeof r[i]);}memcpy(lb.people,t,fk->n*sizeof *t);memcpy(fk->rank,r,fk->n*sizeof *r);for(int i=0;i<fk->n;i++)if(lb.people[i].id==id)sel[CREW]=i;}
 int logbook_people(LBFolk *f){
     if(f->n<1)return -1;int om=mode,of=focus,os=sel[CREW],ot=top[CREW];fk=f;mode=focus=0;sel[CREW]=top[CREW]=0;fkSort();sel[CREW]=0;for(int i=0;i<f->n;i++)if(lb.people[i].id==f->at)sel[CREW]=i;glide[0]=sel[CREW];__block int got=-1;
-    page(^{rosterBy=fk->key;drawCrew();rosterBy=-1;sceneTop(@"选一个人",0);rail(1010);word(F(@"按%@从高到低坐，左右看人",fk->key==0?@"岗位":fk->key==1?@"等级":U(SKILL[fk->key-2])));CGFloat x=1868;KEY(@"B",@"不选了",B_)KEY(@"A",@"就这位",A_)KEY(@"R",@"换个排法",TR)if(fk->fire)KEY(@"X",@"撤下舰长",X_)if(fk->helm>=0&&lb.people[sel[CREW]].id==fk->helm)squadNote(596,700);folkNo();},
+    page(^{rosterBy=fk->key;{const LBPerson *p=&lb.people[sel[CREW]];int n=0;for(int k=0;k<5;k++)n+=p->item[k]!=NOITEM;const char *he=p->sex?"她":"他";crewNote=fk->lead&&n?F(@"%@身上的东西跟着%@走，解散舰队后才拿得回来",U(he),U(he)):nil;}drawCrew();crewNote=nil;rosterBy=-1;sceneTop(@"选一个人",0);rail(1010);word(F(@"按%@从高到低坐，左右看人",fk->key==0?@"岗位":fk->key==1?@"等级":U(SKILL[fk->key-2])));CGFloat x=1868;KEY(@"B",@"不选了",B_)KEY(@"A",@"就这位",A_)KEY(@"R",@"换个排法",TR)if(fk->fire)KEY(@"X",@"撤下舰长",X_)if(fk->helm>=0&&lb.people[sel[CREW]].id==fk->helm)squadNote(596,700);folkNo();},
         ^unsigned(unsigned b){if(b&B_){lb_sound(SE_BACK);return 1;}if(b&X_&&fk->fire){fk->fire=2;lb_sound(SE_OK);return 1;}if(b&A_){got=lb.people[sel[CREW]].id;lb_sound(SE_OK);return 1;}if(b&(TL|TR)){fk->key=(fk->key+(b&TR?1:11))%12;fkSort();dirty=1;lb_sound(SE_PAGE);}int d=b&LEFT?-1:b&RIGHT?1:b&UP?-4:b&DOWN?4:0;if(d)step(&sel[CREW],d,fk->n);return 0;},
         ^(int w,int a){if(w==HIT_ROW){sel[CREW]=a;lb_sound(SE_MOVE);}});
     mode=om;focus=of;sel[CREW]=os;top[CREW]=ot;return got;
@@ -46,16 +43,20 @@ int logbook_people(LBFolk *f){
 static LBSquad *sq;static int sqAt,sqTop,sqHeld;
 static LBShip *sqShip(int i){return &sq->ship[i<sq->n?sq->in[i]:sq->out[i-sq->n]];}
 static void sqShift(int d){int j=sqAt+d;if(sqAt>=sq->n||j<0||j>=sq->n)return;int t=sq->in[j];sq->in[j]=sq->in[sqAt];sq->in[sqAt]=t;sqAt=j;dirty=1;lb_sound(SE_MOVE);}
+static CGFloat yUnder(void);      // yard.h：页名、日期那两行的下沿，画布单位
 static void squadNow(void){                                // 船队在近处排开，停港的船在远处；编进来就是驶到近前
-    onStageIn(596,paperLeft(PG),1130,1);scene(@"bay");int all=sq->n+sq->m;static const short Y[5]={800,824,812,828,804};
+    const CGFloat under=yUnder();onStageIn(596,paperLeft(PG),1130,1);scene(@"bay");int all=sq->n+sq->m;static const short Y[5]={800,824,812,828,804};
+    if(stageL<0){CGContextTranslateCTM(cx,stageL,0);stageR-=stageL;stageL=0;stageIn=MAX(48,canvas.left/unitOf().a);}      // iPhone SE 这么窄的，海湾那张图要顶住屏幕右边，左边空出一截：图不动，船往左挪满。原先船队第四、第五个位子压在纸底下
+    const int more=sq->mode!=1&&sq->m>5;const CGFloat lo=stageIn-36,hi=stageR-12,gap=MIN(220,(hi-lo-(more?132:0))/5),mid=more?(lo+hi)/2:MAX(lo+gap*2.5,MIN(hi-gap*2.5,596));const int cramped=leastText/unitOf().a>30;      // 近处、远处两排一样排。停港的一屏摆不下，两头各留一格给翻页的箭头：右边那张纸占到哪儿，各种屏不一样。cramped：字已经缩到底还比名签高（iPhone SE），名签只写船名，几舱看右边的纸；“停在哪儿”挪到名签底下，上头让给日期
     if(sq->mode!=1){int k=sqAt-sq->n,rows=5;sqTop=keep(MAX(0,k),sqTop,sq->m,rows);
-        for(int i=sqTop;i<sq->m&&i<sqTop+rows;i++){LBShip *q=sqShip(sq->n+i);int on=sq->n+i==sqAt;CGFloat x=596+(i-sqTop-(MIN(rows,sq->m)-1)/2.)*220;if(on)pool(x,480,130,26,HEX(0xffe7a0,.95));moored(q->face,x,484,on?216:186,on?190:162,.7);tagOn(*q->name?zh(q->name):zh(q->typeName),phone?F(@"%d 舱",q->cargo):F(@"%@　%d 舱",zh(q->typeName),q->cargo),x,496,204,on);spot(CGRectMake(x-108,320,216,232),HIT_ROW,sq->n+i);}
-        const CGFloat l=stageIn,t=phone?230:206;slip(CGRectMake(l,t,292,40),0);fit(F(@"停在%@　%d 艘",zh(sq->town),sq->m),l+146,t+28,KAI,22,INK,C_,276);if(sq->m>rows)text(F(@"%d – %d",sqTop+1,MIN(sq->m,sqTop+rows)),l+308,t+29,NUM,20,SEPIA,L_);if(!sq->m)caption(@"没有别的船",596,470,28,C_);
-        for(int d=0;d<2;d++){const int to=d?sqTop+rows:sqTop-1;if(d?to>=sq->m:to<0)continue;const CGFloat x=d?596+2.5*220+34:596-2.5*220-34;const CGRect q=CGRectMake(x-26,380,52,66);slip(q,0);text(d?@"›":@"‹",x,428,NUM,44,WINE,C_);spot(CGRectInset(q,-10,-20),HIT_ROW,sq->n+to);}}      // 两头还有船：点箭头翻过去
-    for(int i=0;i<5;i++){CGFloat x=596+(i-2)*220,y=Y[i];
-        if(i<sq->n){LBShip *q=sqShip(i);int on=i==sqAt;CGFloat up=on&&sqHeld?26:0;if(on)pool(x,y-4,140,34,HEX(0xffe7a0,.95));moored(q->face,x,y-up,on?262:226,on?250:216,0);tagOn(*q->name?zh(q->name):zh(q->typeName),phone?F(@"%@%d 舱",i?@"":@"旗舰　",q->cargo):i?F(@"%@　%d 舱",zh(q->typeName),q->cargo):F(@"旗舰　%@　%d 舱",zh(q->typeName),q->cargo),x,846,212,on);rounded(F(@"%d",i+1),x-92,846,28);spot(CGRectMake(x-110,y-220,220,280),HIT_ROW,i);}
+        for(int i=sqTop;i<sq->m&&i<sqTop+rows;i++){LBShip *q=sqShip(sq->n+i);int on=sq->n+i==sqAt;CGFloat x=mid+(i-sqTop-(MIN(rows,sq->m)-1)/2.)*gap;if(on)pool(x,480,130,26,HEX(0xffe7a0,.95));moored(q->face,x,484,on?216:186,on?190:162,.7);tagOn(*q->name?zh(q->name):zh(q->typeName),cramped?nil:phone?F(@"%d 舱",q->cargo):F(@"%@　%d 舱",zh(q->typeName),q->cargo),x,496,gap-16,on);spot(CGRectMake(x-gap/2+2,320,gap-4,232),HIT_ROW,sq->n+i);}
+        const CGFloat l=stageIn,t=cramped?542:phone?MAX(230,under/unitOf().a+10):206;slip(CGRectMake(l,t,292,40),0);fit(F(@"停在%@　%d 艘",zh(sq->town),sq->m),l+146,t+28,KAI,22,INK,C_,276);if(sq->m>rows)text(F(@"%d – %d",sqTop+1,MIN(sq->m,sqTop+rows)),l+308,t+29,NUM,20,SEPIA,L_);if(!sq->m)caption(@"没有别的船",mid,470,28,C_);
+        for(int d=0;d<2;d++){const int to=d?sqTop+rows:sqTop-1;if(d?to>=sq->m:to<0)continue;const CGFloat x=d?hi-30:lo+30;const CGRect q=CGRectMake(x-26,380,52,66);slip(q,0);text(d?@"›":@"‹",x,428,NUM,44,WINE,C_);spot(CGRectInset(q,-8,-24),HIT_ROW,sq->n+to);}
+        static int log_=-1;if(log_<0)log_=getenv("HIT_LOG")!=NULL;if(log_)fprintf(stderr,"SQUADROW 在船队 %d 停着 %d 从 %d 眼下 %d｜左 %.0f 右 %.0f 纸从 %.0f 间距 %.0f\n",sq->n,sq->m,sqTop,sqAt,lo,hi,stageR,gap);}      // 两头还有船：点箭头翻过去
+    for(int i=0;i<5;i++){CGFloat x=mid+(i-2)*gap,y=Y[i];
+        if(i<sq->n){LBShip *q=sqShip(i);int on=i==sqAt;CGFloat up=on&&sqHeld?26:0;if(on)pool(x,y-4,140,34,HEX(0xffe7a0,.95));moored(q->face,x,y-up,on?262:226,on?250:216,0);tagOn(*q->name?zh(q->name):zh(q->typeName),cramped?nil:phone?F(@"%@%d 舱",i?@"":@"旗舰　",q->cargo):i?F(@"%@　%d 舱",zh(q->typeName),q->cargo):F(@"旗舰　%@　%d 舱",zh(q->typeName),q->cargo),x,846,gap-8,on);rounded(F(@"%d",i+1),x-gap/2+18,846,28);spot(CGRectMake(x-gap/2,y-220,gap,280),HIT_ROW,i);}
         else if(sq->mode!=1){CGContextSaveGState(cx);CGFloat d[2]={10,9};CGContextSetLineDash(cx,0,d,2);ink(HEX(0x3b2a18,.6),2.6);CGContextStrokeEllipseInRect(cx,CGRectMake(x-84,y-36,168,44));CGContextRestoreGState(cx);caption(@"空位",x,y-6,22,C_);}}
-    {const CGFloat l=stageIn;slip(CGRectMake(l,918,360,44),0);text(*sq->fleet?zh(sq->fleet):@"船队",l+18,948,KAI,24,INK,L_);text(F(@"%d / 5 艘",sq->n),l+342,948,KAI,22,sq->n==5?WINE:SEPIA,R_);}
+    {const CGFloat l=stageIn;slip(CGRectMake(l,918,360,44),0);const CGFloat w=text(F(@"%d / 5 艘",sq->n),l+342,948,KAI,22,sq->n==5?WINE:SEPIA,R_);fit(*sq->fleet?zh(sq->fleet):@"船队",l+18,948,KAI,24,INK,L_,324-w-16);}
     if(!toast&&sq->was>=0&&sq->n&&sqShip(0)->id!=sq->was)squadNote(596,640);
     if(toast){CGFloat w=widthOf(toast,KAI,23)+48;CGRect r=CGRectMake(596-w/2,640,w,46);slip(r,1);text(toast,596,671,KAI,23,WINE,C_);}
     offStage();onPaper(PG);if(all){LBShip *s=sqShip(sqAt);shipSheet(s,zh(s->typeName),0,1);}offPaper();

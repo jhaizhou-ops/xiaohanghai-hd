@@ -91,18 +91,16 @@ void warmPipes(){
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{@autoreleasepool{
         id<MTLDevice> dev=MTLCreateSystemDefaultDevice();const double began=CACurrentMediaTime();NSArray *list=[NSJSONSerialization JSONObjectWithData:raw options:0 error:nil];
         NSMutableDictionary *const libs=warmLibs(dev,list);NSArray *mine=nil;
-#ifdef PORT_GAME
-        // 档里已经有捏的船：她的画法也在小船这一页译完。原来进了标题才在后台慢慢译，核显要译一分多钟，人早开打了，备战等着现译的，卡住退一步（2026-12-30，空账本：56 条、合计 78 秒，最长一条 6.5 秒）。没捏过的一条不多译
+        // 档里已经有捏的船：她的画法也在小船这一页译完。原来进了标题才在后台慢慢译，核显要译一分多钟，人早开打了，备战等着现译的，卡住退一步（2026-12-30，空账本：56 条、合计 78 秒，最长一条 6.5 秒）。没捏过的一条不多译。iPhone 上也一样：更新后头一回，后台要译三四十秒，正赶上人刚开打
         if(warmCrafted()&&!forge_lost()){for(NSString *n in @[@"ocean_own",@"duel_own"]){id<MTLLibrary> l=[dev newLibraryWithURL:[NSURL fileURLWithPath:[NSString stringWithFormat:@"bin/%@.metallib",n]] error:nil];if(l)libs[n]=l;}NSMutableDictionary *two=[NSMutableDictionary new];for(NSString *n in @[@"ocean_own",@"duel_own"])if(libs[n])two[n]=libs[n];mine=warmOwnList(list,two);}
-#endif
-        const float room=mine.count?.7f:1;auto make=^BOOL(NSDictionary *x){return warmOne(dev,libs,x);};
+        const float room=mine.count?.8f:1;auto make=^BOOL(NSDictionary *x){return warmOne(dev,libs,x);};
         static std::atomic<int> slow;slow=0;NSMutableArray *failed=[NSMutableArray new];
         auto each=^(NSArray *all,float share){NSOperationQueue *q=[NSOperationQueue new];q.maxConcurrentOperationCount=NSProcessInfo.processInfo.activeProcessorCount;q.qualityOfService=NSQualityOfServiceUserInitiated;
             for(id x in all)[q addOperationWithBlock:^{@autoreleasepool{const BOOL one=[x isKindOfClass:NSDictionary.class];BOOL ok=NO,cut=YES;
                 while(!ok&&cut){Away::Job here;const double t=CACurrentMediaTime();ok=one?make(x):[dev newComputePipelineStateWithFunction:x error:nil]!=nil;cut=here.due();if(CACurrentMediaTime()-t>.05)slow++;}      // 人切走了就停在这一条，回来接着备；切走那一下系统可能把手上的掐了，回来重来
                 if(!ok)@synchronized(failed){NSArray *f=one?(x[@"k"]?:x[@"f"]):nil;if(one&&f.count<2)f=x[@"v"];[failed addObject:one?[NSString stringWithFormat:@"%@/%@",f[0],f[1]]:((id<MTLFunction>)x).name];}
                 float a=pipesDone;while(!pipesDone.compare_exchange_weak(a,a+share/all.count));}}];[q waitUntilAllOperationsAreFinished];};
-        NSArray *const names=@[@"航行",@"海战",@"单挑群战",@"城里",@"船厂",@"赌桌"];NSMutableString *said=[NSMutableString new];static const float took[]={.286f,.493f,.020f,.167f,.030f,.004f};      // 各档占全程几成，照测试手机 全力现译的时间
+        NSArray *const names=@[@"航行",@"海战",@"单挑群战",@"城里",@"船厂",@"赌桌"];NSMutableString *said=[NSMutableString new];static const float took[]={.285f,.558f,.013f,.114f,.027f,.003f};      // 各档占全程几成，照测试手机 全力现译的时间
         for(int w=0;w<6;w++){
             const double from=CACurrentMediaTime();NSMutableArray *own=[NSMutableArray new];
             if(w==3)for(NSString *f in yards){id<MTLLibrary> l=[dev newLibraryWithURL:[NSURL fileURLWithPath:[town stringByAppendingPathComponent:f]] error:nil];for(NSString *n in l.functionNames){id<MTLFunction> g=[l newFunctionWithName:n];if(g.functionConstantsDictionary.count)g=[l newFunctionWithName:n constantValues:[MTLFunctionConstantValues new] error:nil];if(g.functionType==MTLFunctionTypeKernel)[own addObject:g];}}      // 城镇的不在单子里，是计算着色器就译

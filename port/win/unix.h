@@ -77,6 +77,7 @@ static inline struct tm *localtime_r(const time_t *t,struct tm *o){return localt
 #define ENOATTR 93
 #endif
 void Sleep_(int ms);
+static inline int rand_r(unsigned *s){return (int)((*s=*s*1103515245u+12345u)>>1);}      // Windows 的 C 库没有。只有验证台用（talecheck.h）
 uint32_t arc4random(void),arc4random_uniform(uint32_t);void arc4random_buf(void*,size_t);char *realpath(const char*,char*);
 static inline const char *w_zone(const struct tm *t){return _tzname[t->tm_isdst>0];}static inline long long w_gmtoff(const struct tm *t){struct tm a=*t;return _mkgmtime(&a)-({struct tm b=*t;mktime(&b);});}
 #ifndef timegm

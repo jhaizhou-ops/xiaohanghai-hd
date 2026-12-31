@@ -264,7 +264,7 @@ static int proofs(int *item,int *sea,int but){              // 到手的霸者�
 }
 #define GATHERED ITEM(CALL(int,0xf6880,void*)(CALL(uint8_t*,0x177c40,void)()+0x3530))[0x4c]      // 七件齐聚演过没有：北海那件状态字节的最高位，原程序没用到，跟着存档走。丢了又找回来的不再演
 static void gathered(int i){                               // 第七件不是挖来的：只演海图桌那一幕
-    int s[7],a[7];int n=proofs(s,a,i);if(n!=6||GATHERED&0x80)return;const int area=ITEM(i)[0x48];s[n]=i;a[n++]=area;GATHERED|=0x80;const uint8_t *c=CALL(const uint8_t*,0x1110d0,unsigned)(area);LOG("[寻宝] 七件霸者之证齐了，末一件 %d 是剧情里给的",i);logbook_relics(s,a,n,*(const char**)c,itemName(i));
+    int s[7],a[7];int n=proofs(s,a,i);if(n!=6||GATHERED&0x80)return;const int area=ITEM(i)[0x48];s[n]=i;a[n++]=area;GATHERED|=0x80;const uint8_t *c=CALL(const uint8_t*,0x1110d0,unsigned)(area);LOG("[寻宝] 七件霸者之证齐了，末一件 %d 是剧情里给的",i);if(taleRush==1)taleStop();logbook_relics(s,a,n,*(const char**)c,itemName(i));
 }
 int lb_land(int what){                             // 返回 0：程序要退出
     if(what==LAND_GIFT)return running();                    // 不登岸，只为把画面要过来演刚得的那件（gainOwed 已经演完）
@@ -300,6 +300,12 @@ static void whisperTry(int what,int who,int how){
     else if(how==3){char u[300];CALL(void,0x8fb60,void*,int,const char*)(person(who),0x3ed,CALL(const char*,0x8bc10,const void*)(o+0x38));utf8(u,sizeof u,said.say);LOG("[验] 报经纬度 %d：%s",what,u);}
     else if(!how)for(int i=0;i<60&&!KNOWN(what);i++)CALL(void,0x98710,int,int,void*,void*)(0,0x3b,person(who),o);else{if(how==1)CALL(void,0x8fb60,void*,int,const char*,const char*)(person(who),0x406,a,n);else CALL(void,0x8fb60,void*,int,const char*,const char*,const char*)(person(who),0x410,AT(const char*,0x3e6286),n,a),CALL(void,0x8fb60,void*,int,const char*)(person(who),0x413,AT(const char*,0x3e6286));CALL(void,0x7faf0,void*,int)(o,1);}
     LOG("[验] 传闻 %d：听说过 %d，记着 %d 句",what,KNOWN(what),nHeard[what]);
+}
+// asks 哪一件：挨座请那片海的姑娘喝酒，听说过的只留这一件，数几座城还报它埋在哪。传闻不记，状态原样放回
+static void asksTry(int i){
+    uint8_t *g=FLEET(meFleet());const int port=g[0x78],flag=g[0x98],post=((uint8_t*)POSTS)[0x29];static uint8_t was[HEARD_ITEMS];for(int q=0;q<HEARD_ITEMS;q++)was[q]=ITEM(q)[0x4c],ITEM(q)[0x4c]&=~1;ITEM(i)[0x4c]=was[i]|1;int all=0,told=0;hearing=1;
+    for(int t=0;t<0x61;t++){if((CALL(int,0x147490,void*)(TOWN(t))&255)!=ITEM(i)[0x48])continue;g[0x78]=t;g[0x98]&=~8;((uint8_t*)POSTS)[0x29]=t;uint64_t s[32]={0};((int*)s)[5]=1;*said.say=0;CALL(int,0x98a80,void*,void*)(s,person(40+t%40));all++;told+=naming(said.say,itemName(i));}
+    hearing=0;for(int q=0;q<HEARD_ITEMS;q++)ITEM(q)[0x4c]=was[q];g[0x78]=port;g[0x98]=flag;((uint8_t*)POSTS)[0x29]=post;LOG("[验] 请酒 %d 号：归属 %d，状态 %x，问了 %d 座城，%d 座还报它",i,ownerOf(i).kind,was[i],all,told);
 }
 // mill 哪一类 几回：真调说起宝物的那几个原函数，每句记下的当场拼回来逐字比，不弹对话。0 掌柜 97ee0；1 陪酒的姑娘 98a80，挨座城问，远近方向四种说法、熟客才给的经纬度都要碰上；2 闲人 99de0；3 女招待 98710；4 旅馆里的水手、行会，照原函数填的词说；5 剧情，七位主角的每一处；6 听满了再听，见底下
 static void millTry(int kind){

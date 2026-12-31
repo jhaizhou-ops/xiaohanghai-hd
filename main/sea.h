@@ -53,7 +53,7 @@ extern "C" void stage_underway(void);                     // 船在走、仗在�
 #include "app/away.h"
 #include "play/crest/crest.h"
 #include "forge/own.h"
-void goods_lost(const char *what);[[noreturn]] void goods_halt(const char *what);extern std::atomic<bool> goodsLost;      // 非有不可的素材读不出来（sea_battle.mm）
+void goods_lost(const char *what);[[noreturn]] void goods_halt(const char *what);id<MTLLibrary> goods_lib(id<MTLDevice>,NSString *path);extern std::atomic<bool> goodsLost;      // 非有不可的素材读不出来（sea_battle.mm）
 #include "forge/paint.h"
 #include "app/options.h"
 #include "steady.hpp"
@@ -380,7 +380,11 @@ bool lightPrior66=false;
  static int gpu_rung(){return 0;}static void gpu_title(bool){}
 #endif
  // 帆影图：两层帆布、一层实物。安卓上显卡掉过线的不画这一道，清成“没有遮挡”，帆和船身少一层自己投的影子
+#if defined(PLAIN_GPU)
+ void layerPass(Cmd cb,MTLRenderPassDescriptor *pass,Escort *mate=nullptr){layerDepth124(pass);layers44(cb,pass,mate);}
+#else
  void layerPass(Cmd cb,MTLRenderPassDescriptor *pass,Escort *mate=nullptr){if(!gpu_rung())layerDepth124(pass);auto r=[cb renderCommandEncoderWithDescriptor:pass];if(!gpu_rung())boat(r,layerPS,mate);[r endEncoding];}
+#endif
  void layerDepth124(MTLRenderPassDescriptor *pass){
    const auto side=pass.colorAttachments[0].texture.width;Tex __strong *t=layerZ124;while(*t&&(*t).width!=side&&t<layerZ124+3)t++;
    if(!*t||(*t).width!=side){auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:side height:side mipmapped:NO];d.storageMode=MTLStorageModeMemoryless;d.usage=MTLTextureUsageRenderTarget;*t=[dev newTextureWithDescriptor:d];}
@@ -646,7 +650,12 @@ bool lightPrior66=false;
  // 1 省料船模 4 水面网格放疏 8 船边的浪隔张推 16 手机海战每秒推 60 拍 32 远处的水横减半（旧的那十张整张算） 64 天空和云影（“旧的”那十张整个不算，量它值多少）
  const int ab120=getenv("FLEET_AB")?atoi(getenv("FLEET_AB")):0;unsigned pics120=0;
  bool oldWay120(int which)const{return ab120&which&&pics120/10%2;}
- void log120(Cmd cb){if(!ab120||pics120<60)return;const unsigned n=pics120;const int old=n/10%2;[cb addCompletedHandler:^(id<MTLCommandBuffer> c){fprintf(stderr,"AB120 %u %d %.3f %.6f\n",n,old,1e3*(c.GPUEndTime-c.GPUStartTime),c.GPUEndTime);}];}
+ // 画质“老电脑”少算的几样（display.h）。1 隔张算的门槛按三十张定（碎浪、船边水纹、船影轮换、云慢慢补）：原来按六十张定，一慢就全失灵，越慢画得越多
+ // 2 天和云影隔一张补  4 船影子图六张轮一遍  16 船用省料的模型  64 水只算四分之一的点，画幅不到 560 行的不省：点本来就少，再省浪花成一条条方块（8 不照倒影、32 不画飞沫水珠量下来只省 0–2%，撤了）
+ // LEAN=几样相加 只开这几样；LEAN_AB=一样 每四十张关一回这样，同一局里对拍，账和 FLEET_AB 一个写法
+ bool lean130=false;static int leanAB(){static const int v=getenv("LEAN_AB")?atoi(getenv("LEAN_AB")):0;return v;}
+ bool lean(int which)const{static const int on=getenv("LEAN")?atoi(getenv("LEAN")):~0;return lean130&&on&which&&!(leanAB()&which&&pics120/40%2);}
+ void log120(Cmd cb){if((!ab120&&!leanAB())||pics120<60)return;const unsigned n=pics120;const int old=n/(leanAB()?40:10)%2;[cb addCompletedHandler:^(id<MTLCommandBuffer> c){fprintf(stderr,"AB120 %u %d %.3f %.6f\n",n,old,1e3*(c.GPUEndTime-c.GPUStartTime),c.GPUEndTime);}];}
  bool unseen120=false;                                          // 这一拍不出画面
  int swell126=0;                                           // 最大那层浪：0 还没推过，1 上一张推了，2 上一张没推
  bool count120=getenv("BOAT120");size_t drawn120[5]{};
@@ -764,9 +773,9 @@ bool lightPrior66=false;
  bool foreFleet(uint64_t hulls,uint64_t plain,unsigned fame){         // 备齐了没有；没备过就开始备。plain：哪几型要底船那身；fame：哪几副换装的壳
   if(static const char *const lag=getenv("LAG97");lag&&strchr(lag,',')){static double from=0;const double now=CACurrentMediaTime();if(now-from>30)from=now;if(now-from<atof(strchr(lag,',')+1))return false;}      // 走查 LAG97=海战造几秒,船模备几秒：装作机器慢
    if(brew120.busy)return false;
-   fame&=(1u<<SHELL_OWN)-1;      // 玩家捏的不在后台备：没有烘好的遮光文件，船模和遮光都照图纸现造，到跟前那一下由 keepFleet 造。从前当成有文件的去读，读不到就停机（捏的船编进地方舰队，海上碰见自己这支；内测 某位玩家，2026-12-31）
+   bool grown=true;for(int f=SHELL_OWN;f<SHELLS;f++)if(fame>>f&1)grown&=forge::ready(f);fame&=(1u<<SHELL_OWN)-1;      // 玩家捏的没有烘好的船模、遮光文件，往下一概不许碰文件（从前当成有的去读，读不到就停机，内测 某位玩家）。它从报来那一刻起自己在后台长，这儿只问长好没有：没好就晚几拍露面，不叫主线程干等
    for(unsigned h=0;h<Chart::Count;h++)if(shelter[h+4])hulls&=~(1ull<<h);
-   hulls&=~brew120.hulls;fame&=~loadedFame&~brew120.fame&~1u;if(!hulls&&!fame)return true;
+   hulls&=~brew120.hulls;fame&=~loadedFame&~brew120.fame&~1u;if(!hulls&&!fame)return grown;
    plain&=hulls;brew120.hulls|=hulls;brew120.fame|=fame;brew120.done=0;brew120.busy=true;auto *me=this;const bool lean=spare104();
    dispatch_group_async(brew120.g,dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{@autoreleasepool{const double t0=CACurrentMediaTime();vector<simd_int2> due;auto load=[&](int i,bool ship,bool far){if(me->hullMesh[i])return;me->loadMesh(i);if(ship)for(auto d:me->tiers120(i,far))due.push_back(d);};
      for(unsigned h=0;h<Chart::Count;h++)if(hulls>>h&1){for(unsigned i=h?h+4:0;i<=h+4;i++)me->brew120.shade.push_back(me->shadeOf120(i,lean));
@@ -911,6 +920,20 @@ bool lightPrior66=false;
  #include "figure/carved.inc"
  #include "smog84.inc"
  #include "holdview.inc"
+#if defined(PLAIN_GPU)
+ // Intel、AMD 显卡读不回正在画的那张，帆影两层布分两遍剥（shadow44.inc）：一遍最近的，抄一份；二遍照着它留第二近的；三遍才是实物。趟数写在 peel44 里，boat 照着只画那一样
+ int peel44=0;Tex front44,none44;
+ void layers44(Cmd cb,MTLRenderPassDescriptor *pass,Escort *mate=nullptr){
+   Tex cloth=pass.colorAttachments[0].texture;
+   if(!none44){auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA16Float width:1 height:1 mipmapped:NO];d.usage=MTLTextureUsageShaderRead;none44=[dev newTextureWithDescriptor:d];const __fp16 far[4]={-999,0,0,0};[none44 replaceRegion:MTLRegionMake2D(0,0,1,1) mipmapLevel:0 withBytes:far bytesPerRow:8];}
+   if(front44.width!=cloth.width)front44=makeLayer(int(cloth.width),MTLPixelFormatRGBA16Float);
+   for(peel44=1;peel44<4;peel44++){
+     if(peel44==2){auto b=[cb blitCommandEncoder];[b copyFromTexture:cloth toTexture:front44];[b endEncoding];for(int i=0;i<2;i++)pass.colorAttachments[i].loadAction=MTLLoadActionLoad;}
+     auto r=[cb renderCommandEncoderWithDescriptor:pass];[r setFragmentTexture:peel44==2?front44:none44 atIndex:9];boat(r,layerPS,mate);[r endEncoding];
+   }
+   peel44=0;
+ }
+#endif
  // 船模没备好就这一格先不画，记一行，下一拍补装。拿空的去画，显卡驱动当场崩：iPhone 0.1.3785 碰上带板屋船的船队就是这么闪退的（某位玩家，2026-12-27）
  bool short104=false;void unready104(const Params &p,int seat){short104=true;static int said=0;if(said++<20)fprintf(stderr,"[RED] 船模没备好，这一格先不画：第 %d 条，船型 %u，船壳 %d\n",seat,unsigned(p.hull),int(fameOf(p)));}
  void boat(id<MTLRenderCommandEncoder> r,PS pipe,Escort* mate=nullptr){
@@ -990,7 +1013,11 @@ bool lightPrior66=false;
    if(duel)banks=(p.batteries<<8)|battleEnds(p,seat97);
    // 帆影分两趟：先是帆布，不比深度，层层都要；再是实物，比着深度画
    const bool swapped=seated(carved(seat97),p.hull,fameOf(p));
+#if defined(PLAIN_GPU)
+   for(int turn=pipe==layerPS&&peel44<3?0:1;turn<(pipe==layerPS&&peel44<3?1:2);turn++){      // 剥布的两遍都比着深度
+#else
    for(int turn=pipe==layerPS?0:1;turn<2;turn++){if(pipe==layerPS)[r setDepthStencilState:turn?ztest:zfree];
+#endif
    for(int gear=0;gear<(mixed&&!map120?2:1);gear++){
    if(gear){flush();[r setVertexBuffer:hullMesh[fine116] offset:0 atIndex:1];triangles=hullIndex[fine116];narrow120=false;}
    for(auto part:(gear?parts[fine116]:separated?fallen.ranges:spare120?spare120->parts:parts[lod])){
@@ -1027,6 +1054,9 @@ bool lightPrior66=false;
       send(next,simd_int3{part.start,part.n,part.base});
    }}flush();}
    if(mixed&&!map120)[r setVertexBuffer:positions offset:0 atIndex:1];
+#if defined(PLAIN_GPU)
+   if(pipe==layerPS&&peel44<3)return;
+#endif
    {const float tall=3.f*p.scale*focal()*p.height/max(p.distance,1.f);const bool rough=afar||pipe==cast||pipe==layerPS||pipe==mirror;      // tall：船首像在屏上多高
    figurehead(r,of108(own(far126?farPS126:split||pit124?opaqueVessel:shade124?shade124:pipe),1),bound,p.hull,fameOf(p),seat97,p.drydock?int(rough):tall<45.f&&!duel?2:int(rough||tall<150.f),positions,worn34(p,6)?int(p.sails34>>23):-1);}
    if(pipe==transmit83||pipe==touchPS88||pipe==aimPS)return;

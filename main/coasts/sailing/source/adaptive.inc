@@ -4,6 +4,7 @@
         if(gpu_dated())return {3,3};                           // 安卓上几年前的芯片：一开始就画最小的一步，别让人头一眼就卡
 #endif
 #if !TARGET_OS_IPHONE
+        if(look==LOOK_OLD)return {2,3};                       // 先从六成起，稳得住自己会往上走
         if(look)return {!dev.lowPower?0u:look==LOOK_4K?6u:2u,FrameBudget::fineCount-1};      // 小显卡 4K 先从 972 行起、1080P 从 864 行起，撑得住自己会往上走（Windows 核显 2026-12-25 量的：威尼斯 4K 就在 972 和 1188 之间）
 #endif
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
@@ -42,7 +43,7 @@
         if(const int look=display_fine();!budget||budget->look!=look)budget=make_shared<FrameBudget>(reach(dev,look),duel,look),renderTier=0;      // 画质当场换：旧的那份由还没画完的几格拿着，自己会放
         if(pinnedResolution)return;
         static const char *held=getenv("STEP");
-        renderTier=held?min(unsigned(atoi(held)),unsigned((budget->look?FrameBudget::fineCount:FrameBudget::count)-1)):budget->stage.load(std::memory_order_relaxed);
+        renderTier=held?min(unsigned(atoi(held)),unsigned((!FrameBudget::fast(budget->look)?FrameBudget::fineCount:FrameBudget::count)-1)):budget->stage.load(std::memory_order_relaxed);
     }
     // Attachment changes are private to the scene. Never resize the layer
     // or reset ship, time, wake or chart state.

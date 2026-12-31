@@ -36,6 +36,7 @@ static void drawShip(void){                               // 船占满整屏，�
         const int can=dkCan[i];if(dkSeek>=0&&q->post&&!can){fill(HEX(0x0a0502,.38));CGContextFillRect(cx,r);}
         cabinRim(r,on,dkMode,q->post?1:.45);if(can)dkCorners(r);if(q->post)spot(r,HIT_SLOT,i);
     }
+    {static int told=-1;if(told<0)told=getenv("HIT_LOG")!=NULL;if(told){fprintf(stderr,"DECKROOM %d",dk.hull);for(int i=0;i<dk.n;i++)fprintf(stderr," %d:%d:%d:%d",dk.room[i].slot,dk.room[i].x-320,dk.room[i].y-60,dk.room[i].duty);fprintf(stderr,"\n");}}      // 走查用：几号剖面图、每间在图上哪儿
     offStage();
 }
 static void drawPost(void){                                // 右边一张纸：这个岗位要什么、谁在、谁能来

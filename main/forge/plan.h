@@ -32,6 +32,8 @@ struct Wing{float t=.5f,v=.8f,span=10,sweep=.5f;int kind=0;};      // 两舷对�
 struct Flare{float x,y,z,dx,dy,dz;int kind=0;float size=1;uint32_t ink=0xff8a2a;};      // 光和烟（米）。kind：0 火把 1 喷火 2 烟 3 流萤 4 拖光
 struct Stroke{int kind=0;uint32_t ink=0;float wide=.05f;std::string word;std::vector<std::pair<float,float>> at;};      // 帆上的一笔，画布是 0..1 见方。kind：0 笔 1 橡皮 2 印（word 是哪个印） 3 字
 struct Art{int mode=0;bool flag=true;std::vector<Stroke> marks;};     // mode：0 每帆一幅居中 1 每帆铺满 2 整根桅拼成一幅
+constexpr size_t ART_MARKS=80,ART_DOTS=2400;                            // 帆上最多几笔、所有笔画合起来最多几个点。tidy 照它截，所以画的时候先问 roomy，别等截了才知道
+bool roomy(const Art&,const std::vector<Stroke>&);                       // 再添这几笔放不放得下
 struct Works{Mat stack=IRON,wheel=OAK,bone=BONE;uint32_t ink[3]{0x505a60,0x7d4c2e,0xe2d6b6},skin=0x7a2f2a;};
 struct Look{Mat hull=OAK,wale=EBONY,band=NAVY,rail=GOLD,deck=PINE,spar=PINE;uint32_t sail=0xece0c8,stripe=0;int stripes=0;uint32_t flag=0xa8301f;float gilt=.5f;bool plate=false;Mat bottom=PITCH,gun=IRON,lamp=GOLD,oar=PINE;uint32_t ink[12]{0x7d4c2e,0x3a2c24,0x2e2622,0x1f3654,0xd0a050,0xb08150,0xb08150,0x505a60,0xd0a050,0xb98a58,0xece0c8,0xa8301f};float rag=0;uint32_t glow=0xffb347;};      // rag 帆破成什么样；glow 灯色；ink：各部位自己调的颜色，次序同 Part 头十二个
 struct Plan{

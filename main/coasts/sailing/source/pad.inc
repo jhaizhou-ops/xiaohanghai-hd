@@ -21,10 +21,10 @@ static void padSea(const HandPad *p){                        // 主线程上来
     if(hud->room||hud->deed){const int c=ok?36:back?53:b&PAD_LEFT?123:b&PAD_RIGHT?124:b&PAD_UP?126:b&PAD_DOWN?125:0;if(c)[self focusKey:c];return;}
     if(berthed&&b&(PAD_LEFT|PAD_RIGHT)&&[self roveDoor:b&PAD_LEFT?-1:1])return;if(berthed&&back&&doorPick){doorPick=0;return;}
     if(chart){
-        if(ok)key(36,@"\r");else if(back||b&PAD_X)key(46,@"m");else if(b&PAD_Y)key(5,@"g");else if(b&PAD_PLUS)key(17,@"t");else if(b&PAD_ZR)key(16,@"y");else if(b&PAD_ZL)key(8,@"c");else if(b&PAD_MINUS)key(11,@"b");
+        if(ok)key(36,@"\r");else if(back||b&PAD_X)key(46,@"m");else if(b&PAD_Y)key(5,@"g");else if(b&PAD_PLUS)key(17,@"t");else if(b&PAD_ZR)key(16,@"y");else if(b&PAD_ZL)key(8,@"c");else if(b&PAD_MINUS)key(11,@"b");else if(b&PAD_LS)key(3,@"f");
         else if(b&PAD_UP)key(126,@"");else if(b&PAD_DOWN)key(125,@"");else if(b&PAD_LEFT)key(123,@"");else if(b&PAD_RIGHT)key(124,@"");else if(b&PAD_L)key(12,@"q");else if(b&PAD_R)key(14,@"e");return;}
     if(menu){                                               // 上下挑一行，确定就办
-        static const unsigned short K[10]={18,19,20,29,21,25,23,22,26,28};static NSString *const S[10]={@"1",@"2",@"3",@"0",@"4",@"9",@"5",@"6",@"7",@"8"};int at=-1;for(int i=0;i<10;i++)if(hud->hot==K[i]+1)at=i;const int from=display_here()?0:2,last_=from?8:9;
+        static const unsigned short K[11]={18,19,27,20,29,21,25,23,22,26,28};static NSString *const S[11]={@"1",@"2",@"-",@"3",@"0",@"4",@"9",@"5",@"6",@"7",@"8"};int at=-1;for(int i=0;i<11;i++)if(hud->hot==K[i]+1)at=i;const int from=display_here()?0:3,last_=from?9:10;
         if(back||b&PAD_PLUS){key(53,@"");return;}if(ok&&at>=0){key(K[at],S[at]);return;}
         const int d=b&PAD_UP?-1:b&PAD_DOWN?1:0;if(d||at<0){int to=at<0?from:at+d;to=to<from?last_:to>last_?from:to;
         hud->hot=K[to]+1;hud.needsDisplay=YES;}return;}
@@ -65,7 +65,7 @@ static struct{int way;double since;}turnKey;
     static float grip;const float gripped=grip;grip=p.down&PAD_B?grip+dt:0;if(gripped<.45f&&grip>=.45f&&!n.berthed)dispatch_async(dispatch_get_main_queue(),^{[self moorFlip];});      // 按住 B：停泊、启航。点一下 B 还是原来的意思
     const bool free=n.cameraRig.still();if(l>(free?stick.Touch:stick.Light)&&!n.berthed){                                 // 规矩在 helm120.h 的 Stick
         if(on){n.grip();if(!n.moored)n.sail=1;const float by=free?stick.point(passage::delta(n.view-atan2(p.ly,p.lx),n.course),l,n.reins):helm120::lead(helm120::rudder(p.lx),n.reins);      // 画面右边是 view，往里是 view-90°
-            if(by!=0)n.tiller(by),way=by>0?1:-1;else{if(n.riding()||n.swing)n.helm();else n.deeds++;if(way)n.ease(way,helm120::settle(n.rudderRate)),way=0;}}
+            if(by!=0)n.tiller(by),way=by>0?1:-1;else{if(n.guided())n.helm();else n.deeds++;if(way)n.ease(way,helm120::settle(n.rudderRate)),way=0;}}
         held=true;}
     else if(helmOn&&(hand.kind==9||hand.kind==12)&&!n.berthed)[self helmStep];
     else if(held){if(way)n.ease(way,helm120::settle(n.rudderRate));way=0;held=false;}      // 松开就稳住

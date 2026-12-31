@@ -17,6 +17,7 @@ esac
 ../.venv/bin/python -IB qa/main/towns.py
 ../.venv/bin/python -IB qa/main/pictures.py
 ../.venv/bin/python -IB qa/main/solid.py
+../.venv/bin/python -IB qa/修这批/翻页号.py      # 两条线各占了同一个号，编过照不出来
 ../.venv/bin/python -B pack/wake.py 查      # 别家船的尾流底图过期没有：真推一遍来比
 # 手机包清单：谁加了素材没登记、依据没了，当场报
 if ! list=$(../.venv/bin/python -B pack/manifest.py); then print -u2 -- "$list"; print -u2 'FAIL 手机包清单对不上，见上'; exit 1; fi

@@ -59,6 +59,7 @@ static id<MTLTexture> wipe_background(uint64_t serial, uint64_t now) {
     }
     return seen[n].shown = out;
 }
+int town_half(void);
 static id<MTLTexture> lisbon_background(id<MTLTexture> src, const tex_t *tt) {
     if (src.width != LISBON_W || src.height != LISBON_H ||
         src.pixelFormat != MTLPixelFormatRGBA8Unorm)
@@ -78,7 +79,10 @@ static id<MTLTexture> lisbon_background(id<MTLTexture> src, const tex_t *tt) {
     const BOOL unseen = town_hidden() || (atomic_load(&plazaUp) + 8 >= now && lb_plaza(&square));
     static int seenAt, seenIn;
     const int at = townPack * 16 + harborPlate;
-    sceneShown = unseen && seenAt == at && seenIn == town->born && sceneSeen ? sceneSeen : scene_render();
+    // “老电脑”：隔一格一算，歇的那格沿用上一张，人和风照样往前走一格（sceneLag）
+    static uint64_t drawnAt; const BOOL half = !unseen && now == drawnAt + 1 && seenAt == at && seenIn == town->born && sceneSeen && town_half();
+    if (half) { sceneShown = sceneSeen; startWind(windSlot, (windTime + 1) % ROUTE_FRAMES, now); sceneLag++; }
+    else { sceneShown = unseen && seenAt == at && seenIn == town->born && sceneSeen ? sceneSeen : scene_render(); drawnAt = now; sceneLag = 0; }
     sceneSeen = sceneShown, seenAt = at, seenIn = town->born;
     static int gone; gone = sceneShown ? 0 : gone + 1;       // 该我们画的街景没画出来，玩家看到的是原版底图。刚进城装图那一两格不算
     if (gone == 6) MLOG("[RED] 街景退回原版底图：%d 号城 %d", townPack, harborPlate);
@@ -136,7 +140,7 @@ static id<MTLTexture> scene_render(void) {
     market_open(town);
     passOpen(town);
     LisbonScene *s = &town->stage[port];
-    unsigned slot = call_count % AIR_SLOTS, cursor = clocks[port];
+    unsigned slot = call_count % AIR_SLOTS, cursor = (clocks[port] + sceneLag) % s->head.frames;
     @autoreleasepool {
         uint32_t who[LISBON_CROWD];
         unsigned count = lisbon_cast(s, cursor, who);

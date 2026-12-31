@@ -25,12 +25,20 @@ vertex LayerV44 benchLayerV(INPUT){
 }
 
 inline bool canvas44(uint kind){const uint m=kind&63u;return m>=4u&&m<=6u;}
+#define KEEP44 return prev;
 #if defined(SIM_GPU)
 // 模拟器读不回正在画的那张，只记最近的一层帆布，靠“取小”混合（sea.h render）。真机和电脑走下面那条
 struct DepthLayers44 {half4 sheet [[color(0)]];};
 fragment DepthLayers44 layerF(LayerV44 in [[stage_in]],
                               constant Params& p [[buffer(0)]],texture2d<half> lion [[texture(8)]]){
  DepthLayers44 prev={half4(96,1,96,1)};
+#elif defined(PLAIN_GPU)
+// Intel、AMD 显卡也读不回正在画的那张。同样两层，分两遍剥：头一遍比着深度留最近的，第二遍照头一遍的结果跳过它、留第二近的（sea.h 的 peel44）
+struct DepthLayers44 {half4 sheet [[color(0)]];};
+fragment DepthLayers44 layerF(LayerV44 in [[stage_in]],constant Params& p [[buffer(0)]],texture2d<half> lion [[texture(8)]],texture2d<half> front [[texture(9)]]){
+ DepthLayers44 prev;
+#undef KEEP44
+#define KEEP44 {discard_fragment();return prev;}
 #else
 struct DepthLayers44 {
  half4 sheet [[color(0),raster_order_group(0)]];
@@ -40,13 +48,13 @@ fragment DepthLayers44 layerF(LayerV44 in [[stage_in]], DepthLayers44 prev,
 #endif
  // Use ship units centred on the rig to preserve half precision near it.
 #if defined(DUEL_DAMAGE)
- if(void51(in.uv,in.kind,p))return prev;
+ if(void51(in.uv,in.kind,p))KEEP44
 #endif
  float depth=(in.screen.z-.5)*170.;
  uint kind=in.kind&127u;
  bool course=kind>=64u;
  uint m=kind&63u;
- if(!canvas44(in.kind))return prev;
+ if(!canvas44(in.kind))KEEP44
  float3 cloth=float3(in.rgb);
  if(crested(in.kind))cloth=crestPaint(cloth,cloth,in.uv,in.kind,p,lion);
  else if(course)cloth=sailInsignia(cloth,in.pigment,p.identity,m,p.hull,(in.kind>>7)&7u,p.rigFit?!(p.rigFit&32u):p.liftStock>.5,command46(p),lion);
@@ -67,12 +75,19 @@ fragment DepthLayers44 layerF(LayerV44 in [[stage_in]], DepthLayers44 prev,
  half2 entry=half2(depth,exp(-opticalDepth/(.41+.59*cosine)));
  // Coincident front/back faces and thin folded seams occupy one slot.
  // Keep the opaque depth independent even behind two sheets.
+#if defined(PLAIN_GPU)
+ const half4 first=front.read(uint2(in.screen.xy)%uint2(front.get_width(),front.get_height()));      // 头一遍绑的是一格 -999
+ if(entry.x-first.x<.042h)KEEP44
+ prev.sheet=first.x<-900.h?half4(entry,96.h,0.h):half4(first.xy,entry);
+#else
  half4 s=prev.sheet;
  if(abs(entry.x-s.x)<.042h)s.xy=min(entry,s.xy);
  else if(entry.x<s.x)s=half4(entry,s.xy);
  else if(abs(entry.x-s.z)<.042h)s.zw=min(entry,s.zw);
  else if(entry.x<s.z)s.zw=entry;
  prev.sheet=s;
+#endif
+#undef KEEP44
  return prev;
 }
 

@@ -74,7 +74,7 @@ static void yardDo(int go,int id){
     void *s=yScene;int k=yard.act;if(go!=YG_DO)yard.act=-1;ySaid=0;yard.say[0]=0;yPick=id;yYes=go==YG_ALL||(go==YG_DO&&k!=YD_CREW&&k!=YD_CAPTAIN);
     if(go==YG_ALL){CALL(void,0xb6780,void*)(s);}
     else if(go==YG_SQUAD){yPick=-1;posts(squadSwap);}
-    else if(go>=YG_LOCAL){yPick=-1;yYes=0;if(go==YG_LOCAL)CALL(void,0x9d350,void*)(s);else if(go==YG_LOCAL+1)CALL(void,0x9dc30,void)();else CALL(void,0x9dec0,void*)(s);}
+    else if(go>=YG_LOCAL){yPick=-1;yYes=0;if(go==YG_LOCAL){const int64_t had=*ledgerGold();CALL(void,0x9d350,void*)(s);if(*ledgerGold()<had)yard.say[0]=0;}else if(go==YG_LOCAL+1)CALL(void,0x9dc30,void)();else CALL(void,0x9dec0,void*)(s);}
     else if(k==YD_FIX)CALL(void,0xb62c0,void*)(s);else if(k==YD_REFIT)CALL(void,0xb6bc0,void*)(s);else if(k==YD_CREW)CALL(int,0x3a240,int,int64_t)(0,0x191);else if(k==YD_CAPTAIN)CALL(void,0x9cba0,void)();
     else if(k==YD_SELL)CALL(void,0xb58f0,void*)(s);
     else if(k==YD_BUY&&id>=KEEL_ID_){yName=yard.name[0]?yard.name:plain();keelBuy(s,YARD,id-KEEL_ID_);yName=NULL;}

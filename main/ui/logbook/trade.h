@@ -23,6 +23,8 @@ static int traysOf(const LBTrade *q,int *o){int n=0;for(int s=0;s<q->nShips;s++)
 static int trays(int *o){return traysOf(&tr,o);}
 static int trayWide(int n){n=MAX(n,tGoal);return n>18?7:n>10?6:5;}
 static CGPoint trayAt(int i,int n){int w=trayWide(n);CGFloat p=270./w;return CGPointMake(1576+p*(i%w+.5),254+(p*.98)*(i/w+1));}
+// 卖了就评得上黄金航线的（h->gold，判法在 bridge.c 的 tradeGold）：那个数垫一块金，不另写字
+static void goldPlate(CGFloat x,CGFloat y,CGFloat w,CGFloat h){const CGRect r=CGRectMake(x-w/2,y,w,h);box(r,h*.3,HEX(0xf2c23e,1));rim(r,h*.3,HEX(0x8a5a10,.95),1.6);}
 static void drawCargo(void){
     CGFloat z=tSize();
     for(int s=0;s<tr.nShips;s++){
@@ -41,7 +43,8 @@ static void drawCargo(void){
             const int64_t gain=h->price-h->cost;const int two=tTwo(),pays=tr.clerk&&h->cost;NSString *a=num(h->price),*b=h->fresh?nil:pays?signedNum(gain):tr.clerk?@"战利品":grade(h->grade,0);
             Ink ca=on?WINE:h->fresh?LEAF:INK,cb=!pays?SEPIA:gain<0?WINE:LEAF;int fb=pays?NUM:KAI;const int one=two&&phone;if(one&&b&&tr.clerk){a=b;ca=cb;}if(one)b=nil;const int fa=one&&!h->fresh&&tr.clerk?fb:NUM;const CGFloat za=two&&!phone?17:on?21:19,zb=two&&!phone?16:pays?18:17,most=one?80:86;
             if(on){const CGFloat w=MIN(94,MAX(70,MAX(widthOf(a,fa,za),b?widthOf(b,fb,zb):0)+20));slip(CGRectMake(p.x-w/2,p.y-1,w,two&&b?39:30),1);}
-            const CGFloat ya=two&&!phone?16:on?21:18,yb=two&&!phone?33:on||phone?50:40;fit(a,p.x,p.y+ya,fa,za,ca,C_,most);if(b)fit(b,p.x,p.y+yb,fb,zb,cb,C_,most);
+            const CGFloat ya=two&&!phone?16:on?21:18,yb=two&&!phone?33:on||phone?50:40;if(h->gold){const CGFloat zz=b?zb:za,yy=b?yb:ya;goldPlate(p.x,p.y+yy-zz*.92,MIN(most,widthOf(b?b:a,b?fb:fa,zz))+14,zz*1.28);if(b)cb=HEX(0x3a2206,1);else ca=HEX(0x3a2206,1);}
+            fit(a,p.x,p.y+ya,fa,za,ca,C_,most);if(b)fit(b,p.x,p.y+yb,fb,zb,cb,C_,most);
             if(h->fresh){CGRect g=CGRectMake(p.x-z*.5-2,p.y-z-2,26,24);box(g,4,LEAF);text(@"买",CGRectGetMidX(g),g.origin.y+18,KAI,17,HEX(0xfff8e4,1),C_);}
         }
     }
@@ -85,7 +88,7 @@ static void drawNote(void){                                // 钉在柜台正面
     if(!tSide){x+=fit(zh(s->name),x,1047,BRUSH,29,WINE,L_,240)+18;int e=0;for(int k=0;k<s->cargo;k++)e+=s->hold[k].id==NOGOODS;NSString *w=e?F(@"买来的货先装这条船，还空 %d 舱",e):@"这条船装满了，买来的货装别的船";if(![s->name[0]?zh(s->name):@"" isEqualToString:zh(s->typeName)]&&x+widthOf(zh(s->typeName),KAI,22)+34+widthOf(w,KAI,22)<W+28)x+=text(zh(s->typeName),x,1046,KAI,22,SEPIA,L_)+34;fit(w,x,1046,KAI,22,INK,L_,W+28-x);unpin();return;}
     if(h&&h->id!=NOGOODS){
         x+=fit(zh(h->name),x,1047,KAI,29,WINE,L_,200)+16;x+=text(F(@"%@　%@",zh(h->kindName),grade(h->grade,0)),x,1046,KAI,21,SEPIA,L_)+34;x=bit(h->fresh?@"买价":@"在此卖价",num(h->price),x,INK,1);
-        if(!h->fresh){if(!tr.clerk)x=bit(@"进价",@"派了会计才知道",x,SEPIA,0);else if(!h->cost)x=bit(@"来路",@"战利品",x,INK,0);else{x=bit(@"进价",num(h->cost),x,INK,1);x=bit(h->price<h->cost?@"亏":@"赚",num(llabs((long long)h->price-h->cost)),x,h->price<h->cost?WINE:LEAF,1);}}
+        if(!h->fresh){if(!tr.clerk)x=bit(@"进价",@"派了会计才知道",x,SEPIA,0);else if(!h->cost)x=bit(@"来路",@"战利品",x,INK,0);else{if(h->gold){const CGFloat w=widthOf(num(h->cost),NUM,25);x+=text(@"进价",x,1046,KAI,21,SEPIA,L_)+18;goldPlate(x+w/2,1047-24,w+18,34);x+=text(num(h->cost),x,1047,NUM,25,INK,L_)+42;}else x=bit(@"进价",num(h->cost),x,INK,1);x=bit(h->price<h->cost?@"亏":@"赚",num(llabs((long long)h->price-h->cost)),x,h->price<h->cost?WINE:LEAF,1);}}
     }else x+=text(@"空舱",x,1046,KAI,25,INK,L_)+34;
     NSString *q=F(@"%@　%@",zh(s->name),zh(s->typeName));if(x+widthOf(q,KAI,20)<W+20)text(q,W+20,1046,KAI,20,SEPIA,R_);unpin();
 }

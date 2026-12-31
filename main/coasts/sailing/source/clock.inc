@@ -45,7 +45,7 @@
     surface.drawableSize=self.drawableSize;
     ticker=[[CAMetalDisplayLink alloc] initWithMetalLayer:surface];
     ticker.delegate=self;
-    ticker.preferredFrameRateRange=CAFrameRateRangeMake(60,60,60);
+    {const float hz=display_hz();ticker.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);}
     // 手机上留两拍。满六十张时显卡会降速，一张摊到十八毫秒，比一拍长：有面板叠着时系统合成多给一拍，看不出；赏景时面板全收，
     // 手机直接拿这一层去显示，只留一拍就张张迟到，掉到每秒三十张。叫醒到上屏两种都是 33 毫秒，手感不变（测试手机，2026-12-25）。电脑上没量过，不动
 #if TARGET_OS_IPHONE
@@ -83,6 +83,7 @@
         if(townTest)[self testBeat];return;
     }
     double tickStart=CACurrentMediaTime();
+    if(const float hz=display_hz();link.preferredFrameRateRange.maximum!=hz)link.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);      // 画质当场换
     if(!surfaceVisible.load()){
         if(!hiddenStart){
             hiddenStart=tickStart;
@@ -141,6 +142,7 @@
     double now=CACurrentMediaTime();
     float dt=motion.advance(update.targetPresentationTimestamp,now-last,!last||resumed||frozen);
     if(worldTest)fprintf(stderr,"STEP %u %.8f\n",index,dt);
+    if(static const char *t=getenv("DT");t)dt=atof(t);           // 走查：装作一张隔了这么久，在快机器上走慢机器的路
     last=now;
     if(!frame){
         const double began=CACurrentMediaTime();double first=0;

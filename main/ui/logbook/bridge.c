@@ -33,7 +33,7 @@ static void readPerson(LBPerson *p,int id){
     p->level=CALL(int,0xe4bf0,void*)(o);
     for(int k=0;k<6;k++)p->st[k]=o[0xf+k];
     for(int k=0;k<10;k++){p->skill[k]=CALL(int,0xe6630,void*,int)(o,k);p->base[k]=CALL(int,0xe6250,void*,int,int)(o,k,1);}
-    p->hpmax=p->skill[0];
+    p->hpmax=CALL(int,0xe6250,void*,int,int)(o,0,0);      // 原程序的人物页也是问这个：不随伤病打折。原先拿“生命力”当上限，受伤的人写成 125 / 25、条是满的
     const char *const*sign=CALL(const char*const*,0x17b520,unsigned)(p->sign);cp(p->signName,sizeof p->signName,sign?sign[0]:"");
     for(int j=0;j<21;j++){
         uint8_t *k=CALL(uint8_t*,0x11ca0,unsigned)(j);lbPost[j].skill=k[0x10];lbPost[j].need=*(uint16_t*)(k+0x12);cp(lbPost[j].name,32,k[0x10]<10?postName(j):"");cp(lbPost[j].cabin,32,*(const char**)(k+8));
@@ -64,12 +64,15 @@ static void shipFrom(LBShip *s,uint8_t *o){
     s->sailB[0]=CALL(int,0x12e330,void*)(o);s->sailB[1]=CALL(int,0x12e480,void*)(o);
     s->gun=VT(int,o,9,void*)(o);
     if(s->gun<6){cp(s->gunName,sizeof s->gunName,CALL(const char*,0x7c5d0,unsigned)(s->gun));s->gunCount=CALL(int,0x12df80,void*)(o);}
-    int f=VT(int,o,10,void*)(o);s->figure=f==13?NOITEM:CALL(int,0x7f820,unsigned)(f);
+    int f=VT(int,o,10,void*)(o);s->figure=f==13?NOITEM:CALL(int,0x7f820,unsigned)(f);if(s->figure<LB_ITEMS)cp(s->figureName,sizeof s->figureName,(const char*)ITEM(s->figure)+0x10);
     if(s->cargo>5)s->cargo=5;
-    for(int k=0;k<s->cargo;k++){uint8_t *g=o+0x58+k*0x10;s->goods[k].id=g[0];s->goods[k].n=*(int*)(g+8);if(g[0]<0x69){uint8_t *t=W(0x1df80)+g[0]*0x48;cp(s->goods[k].name,32,VT(const char*,t,2,void*)(t));}}
+    for(int k=0;k<s->cargo;k++){uint8_t *g=o+0x58+k*0x10;s->goods[k].id=g[0];if(g[0]<0x69){uint8_t *t=W(0x1df80)+g[0]*0x48;cp(s->goods[k].name,32,VT(const char*,t,2,void*)(t));}}
     cp(s->where,sizeof s->where,o[0x54]<0x61?townName(o[0x54]):"");
 }
 static int mapUsed(int id,const char **at);                // hunt.h
+static int fleetOn(uint8_t *f);
+static int ledBy(int who){const int mine=meFleet();for(int i=0;i<LB_FLEETS;i++)if(i!=mine&&FLEET(i)[0x10]==who&&fleetOn(FLEET(i)))return i;return -1;}      // 这个人正领着自家第几支船队在外，-1 没有
+static int sailsIn(int ship){for(int i=0;i<LB_FLEETS;i++){uint8_t *f=FLEET(i);if(i!=(int)meFleet()&&!fleetOn(f))continue;for(int k=0;k<5;k++)if(f[0x20+k*16]==ship)return i;}return -1;}      // 这条船编在自家哪支船队里，-1 没编
 static void readItem(LBItem *t,int id){
     uint8_t *o=ITEM(id);memset(t,0,sizeof *t);t->id=id;t->kind=o[0x2b];t->value=*(uint64_t*)(o+0x30);
     cp(t->name,sizeof t->name,(const char*)o+0x10);
@@ -79,8 +82,9 @@ static void readItem(LBItem *t,int id){
     else if(o[0x49]!=0x18){uint8_t *k=CALL(uint8_t*,0x11ca0,unsigned)(o[0x49]);if(k){t->skill=k[0x10];if(t->skill<10)cp(t->skillName,sizeof t->skillName,CALL(const char*,0xe3880,unsigned)(t->skill));}}
     {const char *at="";t->used=mapUsed(id,&at);snprintf(t->usedAt,sizeof t->usedAt,"%s",at);}
     Owner w=ownerOf(id);t->owner=-1;t->ship=w.kind==3?w.who:-1;
-    if(w.kind==2){t->owner=w.who;uint8_t *p=person(w.who);cp(t->holder,sizeof t->holder,VT(const char*,p,2,void*)(p));}
-    if(w.kind==3){uint8_t *s=SHIP(w.who);cp(t->holder,sizeof t->holder,VT(const char*,s,3,void*)(s));}
+    if(w.kind==2){t->owner=w.who;uint8_t *p=person(w.who);cp(t->holder,sizeof t->holder,VT(const char*,p,2,void*)(p));const int led=ledBy(w.who);if(led>=0)cp(t->fleet,sizeof t->fleet,VT(const char*,FLEET(led),2,void*)(FLEET(led)));}
+    if(w.kind==3){uint8_t *s=SHIP(w.who);cp(t->holder,sizeof t->holder,VT(const char*,s,3,void*)(s));
+        const int in=sailsIn(w.who);if(in>=0&&in!=(int)meFleet())cp(t->fleet,sizeof t->fleet,VT(const char*,FLEET(in),2,void*)(FLEET(in)));else if(in<0&&s[0x54]<0x61)cp(t->dock,sizeof t->dock,townName(s[0x54]));}
     if(id==191){int at=CALL(uint8_t*,0x177c40,void)()[0x35b1];char s[640];snprintf(s,sizeof s,CALL(const char*,0x8e9c0,int)(0xdc5+id),at<0xe7?VT(const char*,ITEM(at),2,void*)(ITEM(at)):(const char*)lbBase+0x3f50c0);cp(t->text,sizeof t->text,s);}   // 藏宝图：说明里填上它指的那件，照原函数 823e0
     else cp(t->text,sizeof t->text,CALL(const char*,0x8e9c0,int)(0xdc5+id));
     if(id==192){char *w=strstr(t->text,"\xb0\xc4\xb4\xf3\xc0\xfb\xd1\xc7");if(w){memcpy(w,"\xb0\xc2\xb5\xd8\xc0\xfb",6);memmove(w+6,w+8,strlen(w+8)+1);}}      // 哈尔舒塔的供品车：原文把奥地利写成了澳大利亚，作者 2026-12-25 说改正
@@ -101,9 +105,21 @@ static void heirs(void);          // play/homeport/have.h
 // 原程序手边有一圈小格子，一百二十八格，数、人名、经纬度、拼好的短句都轮着往里写，谁要用就取下一格。它把词备在这儿，过一会儿才拼成话：这中间我们要是去取几十个人名，它备好的就给冲掉了
 // （内测 某位玩家：“发现了梨花·薛桶水”“好像在尤里安·罗佩斯”）。所以要成批取名字的地方，先整圈存好，用完一字不差还回去。可以套着用，只有最外头那层真存真还
 static void slotsKeep(int back){static uint8_t was[0x8004];static int deep;uint8_t *b=*AT(uint8_t**,0x5496a0)+0xc;if(back){if(!--deep)memcpy(b,was,sizeof was);}else if(!deep++)memcpy(was,b,sizeof was);}
+// 原函数 7b830 只收眼下能换装备的人身上的东西，领着船队在外的不算，他那几件就像没了（内测 某位玩家）。补进来，排在别的海员那些后头；还是换不了，页上写明在谁身上
+static int withLeaders(int *id,int n){
+    int at=0;while(at<n&&ownerOf(id[at]).kind==2)at++;const int mine=meFleet();
+    for(int i=0;i<LB_FLEETS;i++){uint8_t *f=FLEET(i),*p;if(i==mine||!fleetOn(f)||f[0x10]>=0xec||(CALL(int,0xe67b0,void*)(p=person(f[0x10]))&255))continue;
+        for(int k=0;k<5;k++)if(p[0x2b+k]<LB_ITEMS&&n<LB_ITEMS){memmove(id+at+1,id+at,(n-at)*sizeof *id);id[at++]=p[0x2b+k];n++;}}
+    // 船首像也只收随行五条船上的。停在船坞的、编在地方舰队里的船装着什么，接在后头（作者 2026-12-31：玩家找不着东西，头一个翻的就是宝物页）
+    while(at<n&&ownerOf(id[at]).kind==3)at++;
+    for(int i=0;i<100&&n<LB_ITEMS;i++){uint8_t *s=SHIP(i);if(!(VT(int,s,2,void*)(s)&255))continue;const int g=VT(int,s,10,void*)(s),in=sailsIn(i);if(g==13||in==mine||(in<0&&s[0x54]>=0x61))continue;
+        const int it=CALL(int,0x7f820,unsigned)(g);if(it<0||it>=LB_ITEMS)continue;const Owner w=ownerOf(it);if(w.kind!=3||w.who!=i)continue;memmove(id+at+1,id+at,(n-at)*sizeof *id);id[at++]=it;n++;}
+    return n;
+}
+static void worn(const LBPerson *p){for(int k=0;k<5;k++){const int id=p->item[k];if(id<0||id>=LB_ITEMS)continue;int have=0;for(int i=0;i<lb.nItems;i++)have|=lb.items[i].id==id;for(int i=0;i<lb.nWorn;i++)have|=lb.worn[i].id==id;if(!have)readItem(&lb.worn[lb.nWorn++],id);}}
 void lb_read(void){
     lb_seed();slotsKeep(0);
-    int ids[256];lb.nPeople=lb.nShips=lb.nItems=lb.nFleets=0;
+    int ids[256];lb.nPeople=lb.nShips=lb.nItems=lb.nFleets=lb.nWorn=0;
     {uint8_t *o=CALL(uint8_t*,0x177d80,void)()+0x680;lb.owed=NOITEM;if((VT(int,o,4,void*)(o)&255)&&(o[9]==8||o[9]==9))lb.owed=o[0xe],cp(lb.owedTo,sizeof lb.owedTo,townName(o[8]));}
     int n=CALL(int,0xf30f0,void*,unsigned,int*)(W(0x20+0x3a50),0x1f,ids);
     for(int i=0;i<n&&lb.nPeople<LB_PEOPLE;i++){int k=0;while(k<i&&ids[k]!=ids[i])k++;if(k==i)readPerson(&lb.people[lb.nPeople++],ids[i]);}
@@ -121,8 +137,8 @@ void lb_read(void){
     }
     for(int i=0;i<100&&lb.nShips<LB_SHIPS;i++)if((VT(int,SHIP(i),2,void*)(SHIP(i))&255)&&*(int16_t*)(SHIP(i)+0x4e)<0)readShip(&lb.ships[lb.nShips++],i,2);
     uint8_t a[4]={0},b[4]={0};int items[LB_ITEMS+8];
-    n=CALL(int,0x7b830,int*,void*,void*)(items,a,b);CALL(void,0x80c80,int*,int*)(items,&n);
-    heirs();for(int i=0;i<n&&lb.nItems<LB_ITEMS;i++)readItem(&lb.items[lb.nItems++],items[i]);
+    n=withLeaders(items,CALL(int,0x7b830,int*,void*,void*)(items,a,b));CALL(void,0x80c80,int*,int*)(items,&n);
+    heirs();for(int i=0;i<n&&lb.nItems<LB_ITEMS;i++)readItem(&lb.items[lb.nItems++],items[i]);for(int i=0;i<lb.nPeople;i++)worn(&lb.people[i]);
     lb.gold=*(uint64_t*)(W(0x12aa8)+CALL(int,0x659c0,void)()*0x60+0x10);
     int64_t date[8]={0};CALL(void,0x1781c0,void*,uint64_t)(date,*(uint32_t*)W(0x10));
     lb_rumors();lampShelf();
@@ -196,16 +212,17 @@ static void saveLanded(int wait);
 int lb_pump(void){const int was=atomic_load(&lbOpen);const uint64_t t0=now_ns();CALL(uint64_t,0x171a00,void*)(*AT(void**,0x5499e0));lbSpent.wait+=now_ns()-t0;lbSpent.beats++;if(was&&!atomic_load(&lbOpen)&&running()){atomic_store(&lbOpen,was);atomic_store(&lbStolen,1);LOG("[套页] %s 还在等，里头又开合了一页，接回来",lbWho);}saveLanded(0);if(atCounter)restBeat();return running();}      // 后台那份落完盘没有，说着话、讲着价也问：没存上要早说
 
 // 手柄：日志打开时按键只归日志，原程序读到的是空手柄
-static _Atomic unsigned lbHits,lbHeld;static _Atomic uint64_t lbTouch,lbTouchAt;
+static _Atomic unsigned lbHits,lbHeld;_Atomic unsigned lbDown,lbFake;      // lbDown：手里正按着的，不管有没有页开着；lbFake：对账用，装作按着
+static _Atomic uint64_t lbTouch,lbTouchAt;
 static _Atomic float lbStickY;static _Atomic int lbBack,lbQuit;static _Atomic int lbNext;extern _Atomic int lbGlass;                                 // 点了一下画面，还要当几拍确认键
 void lb_levels(void);                                      // score.h
 void lb_filter(uint64_t *buttons,int32_t *stick){
     lb_levels();
     static unsigned held;static int locked;
-    if(atomic_load(&lbNext)>0){atomic_fetch_sub(&lbNext,1);*buttons|=1;}if(atomic_load(&lbQuit)>0){atomic_fetch_sub(&lbQuit,1);if(!atomic_load(&lbOpen))*buttons|=2;}unsigned b=(unsigned)*buttons;
+    if(atomic_load(&lbNext)>0){atomic_fetch_sub(&lbNext,1);*buttons|=1;}if(atomic_load(&lbQuit)>0){atomic_fetch_sub(&lbQuit,1);if(!atomic_load(&lbOpen))*buttons|=2;}*buttons|=atomic_load(&lbFake);unsigned b=(unsigned)*buttons;
     if(b>>16&15){static const unsigned d[4]={1u<<12,1u<<13,1u<<14,1u<<15};for(int i=0;i<4;i++)if(b>>(16+i)&1)b|=d[i];}
     if(atomic_load(&lbOpen)||atomic_load(&lbPainting)){atomic_fetch_or(&lbHits,b&~held);locked=1;}      // 正在画、还没翻开的那几帧，按键也归它
-    held=b;atomic_store(&lbHeld,atomic_load(&lbOpen)?b:0);atomic_store(&lbStickY,atomic_load(&lbOpen)?stick[3]/(float)DM_STICK_MAX:0);
+    held=b;atomic_store(&lbDown,b);if(!(b&4)&&!(atomic_load(&lbPen)>>63))atomic_store(&lbTaleLift,0);atomic_store(&lbHeld,atomic_load(&lbOpen)?b:0);atomic_store(&lbStickY,atomic_load(&lbOpen)?stick[3]/(float)DM_STICK_MAX:0);
     if(locked){if(!atomic_load(&lbOpen)&&!b)locked=0;*buttons=0;for(int i=0;i<4;i++)stick[i]=0;}   // 关闭时要松手，才把手柄交还
 }
 _Atomic uint64_t lbPen;unsigned lb_held(void){return atomic_load(&lbHeld);}
@@ -225,6 +242,7 @@ int lb_map_take(LBMap *to){
     static uint64_t last;const uint64_t t=now_ns();const float dt=fminf(.05f,(t-last)/1e9f),y=atomic_load(&lbStickY);last=t;pthread_mutex_lock(&lbMapLock);*to=lbMap;lbMap=(LBMap){.grow=1};pthread_mutex_unlock(&lbMapLock);
     if(fabsf(y)>.2f){if(to->grow==1)to->x=-1;to->grow*=CHART_STICK(y,dt);}return to->grow!=1||to->dx!=0||to->dy!=0;
 }
+static _Atomic int lbUsed;void lb_spent(void){atomic_store(&lbUsed,1);}
 void lb_let(void){atomic_store(&lbLet,1);}
 int lb_holds(void){static int leak=-1;if(leak<0)leak=getenv("TOUCH_LEAK")!=NULL;return !leak&&(atomic_load(&lbOpen)||atomic_load(&lbPainting));}      // TOUCH_LEAK：走查用，放开这一道，看 lb_pump 的兜底接不接得住
 int lb_touch(float x,float y,int down){
@@ -233,13 +251,14 @@ int lb_touch(float x,float y,int down){
     if(!atomic_load(&lbOpen)&&atomic_load(&lbPainting)){way=2;return 1;}      // 页正画着、还没翻开：点一下也归它，不许漏给底下的原程序。漏过去会在这家店里头又套开一家，里头那家合上时把“有页开着”清掉，外头那家再也等不到按键（内测 某位玩家：广场出不来，机器越慢越容易中）
     if(!atomic_load(&lbOpen)){way=2;if(hit&&atomic_load(&lbGlass)==2)atomic_store(&lbNext,5);return 0;}   // 海上说话：点画面任何地方翻下一句
     const Screen *s=shell_screen();const float W=s->w,H=s->h,pt=s->tap>0?s->tap/44:1;const int can=atomic_load(&lbGest);   // 都换成画布单位；pt 是一点有多长
-    if(hit){x0=xl=x*W;y0=y1=yl=y*H;way=0;map=can&8&&x<atomic_load(&lbMapEdge);atomic_store(&lbLet,0);if(!can&&x0>fmaxf(30*pt,s->left*.7f)){way=2;atomic_store(&lbTouchAt,mach_absolute_time());atomic_store(&lbTouch,(uint64_t)1<<63|at);}return 1;}
+    if(hit){x0=xl=x*W;y0=y1=yl=y*H;way=0;atomic_store(&lbUsed,0);map=can&8&&x<atomic_load(&lbMapEdge);atomic_store(&lbLet,0);if(!can&&x0>fmaxf(30*pt,s->left*.7f)){way=2;atomic_store(&lbTouchAt,mach_absolute_time());atomic_store(&lbTouch,(uint64_t)1<<63|at);}return 1;}
+    if(atomic_load(&lbUsed))way=2;
     if(down&&way!=2){const float dx=x*W-x0,dy=y*H-y0,ax=fabsf(dx),ay=fabsf(dy);
         if(!way&&!(can&4)&&x0<=fmaxf(30*pt,s->left*.7f)&&dx>56*pt&&ax>1.5f*ay){way=2;atomic_fetch_or(&lbHits,2);}
         else if(!way&&can&2&&ax>70*pt&&ax>1.7f*ay){way=2;atomic_fetch_or(&lbHits,dx<0?128:64);}
         else if(!way&&can&1&&!map&&ay>12*pt&&ay>ax)way=1;
         else if(!way&&can&8&&hypotf(dx,dy)>12*pt&&(map||!(can&1)||ax>=ay)&&(can&4||x0>fmaxf(30*pt,s->left*.7f)))way=3;
-        if(way==3){lb_map_drag(x-xl/W,y-yl/H);xl=x*W;yl=y*H;}
+        if(way==3){if(!map){pthread_mutex_lock(&lbMapLock);lbMap.side=1;pthread_mutex_unlock(&lbMapLock);}lb_map_drag(x-xl/W,y-yl/H);xl=x*W;yl=y*H;}
         if(way==1){const float row=atomic_load(&lbRow);const int n=(int)((y1-y*H)/row);if(n){y1-=n*row;atomic_fetch_add(&lbRolled,n);}}
     }
     if(off&&!way&&!atomic_load(&lbLet)&&hypotf((at>>16&0xffff)/65535.f*W-x0,(at&0xffff)/65535.f*H-y0)<14*pt){atomic_store(&lbTouchAt,mach_absolute_time());atomic_store(&lbTouch,(uint64_t)1<<63|(uint64_t)(x0/W*65535)<<16|(uint64_t)(y0/H*65535));}
@@ -277,9 +296,10 @@ static void keel_slot_saved(int),keel_slot_loaded(int),keel_slot_none(void);    
 #include "../../play/shells/orders.h"
 #include "owed.h"
 #include "duels.h"
-static void saveMark(void);static void (*oldStore)(int);static void proof_slot_none(void),proof_slot_saved(int),proof_slot_loaded(int);static void slotStore(int slot){saveMark();proof_slot_saved(slot);crest_slot_saved(slot);love_slot_saved(slot);casino_slot_saved(slot);lamp_slot_saved(slot);keel_slot_saved(slot);order_slot_saved(slot);craft_slot_saved(slot);owed_slot_saved(slot);siteSaved(slot);villSaved(slot);wonder_slot_saved(slot);cheat_slot_saved(slot);course_slot_saved(slot);mine_slot_saved(slot);heard_slot_saved(slot);duel_slot_saved(slot);oldStore(slot);}
+#include "scraps.h"
+static void saveMark(void);static void (*oldStore)(int);static void proof_slot_none(void),proof_slot_saved(int),proof_slot_loaded(int);static void slotStore(int slot){saveMark();proof_slot_saved(slot);crest_slot_saved(slot);love_slot_saved(slot);casino_slot_saved(slot);lamp_slot_saved(slot);keel_slot_saved(slot);order_slot_saved(slot);craft_slot_saved(slot);owed_slot_saved(slot);siteSaved(slot);villSaved(slot);wonder_slot_saved(slot);cheat_slot_saved(slot);course_slot_saved(slot);mine_slot_saved(slot);heard_slot_saved(slot);duel_slot_saved(slot);scrap_slot_saved(slot);oldStore(slot);}
 static int fetching;static void hpLoaded(void);static void strayHome(void);static void lampSwapped(void);static void rosterStranded(void);static void beastStale(void);static int64_t (*oldFetch)(uint8_t*);static int rosterOut;static int portSlot,portToo,portKin;      // portToo：下一回自动存，连“上次进港时”一起写。另开一局没靠过港，头一份就算
-static int64_t slotFetch(uint8_t *stage){rosterOut=0;portToo=0;if(portSlot)portSlot=0,*(int*)(stage+0x80)=52;portKin=*(int*)(stage+0x80)>=50;crest_slot_loaded(*(int*)(stage+0x80));love_slot_loaded(*(int*)(stage+0x80));casino_slot_loaded(*(int*)(stage+0x80));lamp_slot_loaded(*(int*)(stage+0x80));keel_slot_loaded(*(int*)(stage+0x80));order_slot_loaded(*(int*)(stage+0x80));craft_slot_loaded(*(int*)(stage+0x80));owed_slot_loaded(*(int*)(stage+0x80));siteLoaded(*(int*)(stage+0x80));villLoaded(*(int*)(stage+0x80));wonder_slot_loaded(*(int*)(stage+0x80));cheat_slot_loaded(*(int*)(stage+0x80));fetching=1;const int64_t r=oldFetch(stage);fetching=0;hpLoaded();strayHome();lampSwapped();rosterStranded();beastStale();proof_slot_loaded(*(int*)(stage+0x80));course_slot_loaded(*(int*)(stage+0x80));mine_slot_loaded(*(int*)(stage+0x80));heard_slot_loaded(*(int*)(stage+0x80));duel_slot_loaded(*(int*)(stage+0x80));return r;}      // 末两本放在后头：读档的半路上原程序把世界清过一遍
+static void taleBackfill(void);static int64_t slotFetch(uint8_t *stage){rosterOut=0;portToo=0;if(portSlot)portSlot=0,*(int*)(stage+0x80)=52;portKin=*(int*)(stage+0x80)>=50;crest_slot_loaded(*(int*)(stage+0x80));love_slot_loaded(*(int*)(stage+0x80));casino_slot_loaded(*(int*)(stage+0x80));lamp_slot_loaded(*(int*)(stage+0x80));keel_slot_loaded(*(int*)(stage+0x80));order_slot_loaded(*(int*)(stage+0x80));craft_slot_loaded(*(int*)(stage+0x80));owed_slot_loaded(*(int*)(stage+0x80));siteLoaded(*(int*)(stage+0x80));villLoaded(*(int*)(stage+0x80));wonder_slot_loaded(*(int*)(stage+0x80));cheat_slot_loaded(*(int*)(stage+0x80));fetching=1;const int64_t r=oldFetch(stage);fetching=0;hpLoaded();strayHome();lampSwapped();rosterStranded();beastStale();proof_slot_loaded(*(int*)(stage+0x80));course_slot_loaded(*(int*)(stage+0x80));mine_slot_loaded(*(int*)(stage+0x80));heard_slot_loaded(*(int*)(stage+0x80));taleBackfill();duel_slot_loaded(*(int*)(stage+0x80));scrap_slot_loaded(*(int*)(stage+0x80));return r;}      // 末两本放在后头：读档的半路上原程序把世界清过一遍
 #include "merge.h"
 static int titleMenu(LBMenu*);static int uttering,mooring,utter(void**,int,uint8_t*,const char*);   // 正要问话：菜单画在那张纸上。mooring：停在我们加的站，菜单是 watch.h 的 station 开的
 static int menu(void **d){
@@ -382,6 +402,19 @@ static void readGood(LBHold *h,const uint8_t *g,int fresh){
     uint8_t *t=W(0x1df80)+h->id*0x48;cp(h->name,sizeof h->name,VT(const char*,t,2,void*)(t));cp(h->kindName,sizeof h->kindName,CALL(const char*,0x165e70,unsigned)(t[0x14]));
     h->grade=g[1];h->fresh=fresh;h->cost=*(int64_t*)(g+8);h->price=fresh?h->cost:CALL(int64_t,0x156d30,unsigned,int,int)(tradeTown,h->id,h->grade);
 }
+// 卖了就评得上黄金航线的货（内测 某位玩家）。评不评由原函数 167690 说：有进价、有产地、这样货还没评过、卖价到进价的五倍。它在成交以后才看价钱（1550e0 末尾的 157040），
+// 那时行情已经给这一笔压低了（1486f0：一类货掉 1 到 13），流行也往前走了一截（148c80），所以照原函数先压一遍再问，问完把城里那几个数还回去。
+// 只卖这一舱、船上的全卖掉，两头都评得上才标：玩家怎么凑着卖，标了的都算数
+static int tradeAims(const LBHold *h,const uint8_t *g){return CALL(int,0x167690,void*,unsigned,int,uint64_t,uint64_t)(W(0x1df78),h->id,g[2],h->cost,CALL(int64_t,0x156d30,unsigned,int,int)(tradeTown,h->id,h->grade))&255;}
+static void tradePress(LBHold *const *h,int n){             // 这几舱一起卖掉，城里的行情和流行变成什么样
+    uint8_t *o=TOWN(tradeTown);int kinds[19]={0},vogue[2]={0};int64_t sum[19]={0};for(int i=0;i<n;i++){const int k=(W(0x1df80)+h[i]->id*0x48)[0x14];if(k<19)kinds[k]++,sum[k]+=h[i]->price;for(int j=0;j<2;j++)vogue[j]+=o[0x7c+j*2]==h[i]->id;}
+    for(int k=0;k<19;k++)if(kinds[k])CALL(void,0x1486f0,void*,unsigned,int,int64_t)(o,k,kinds[k],sum[k]/kinds[k]);for(int j=1;j>=0;j--)if(vogue[j])CALL(void,0x148c80,void*,uint64_t,int)(o,j,vogue[j]);
+}
+static void tradeGold(uint8_t *d){
+    LBHold *h[25];const uint8_t *raw[25];int n=0;for(int s=0;s<tr.nShips;s++)for(int k=0;k<5;k++){LBHold *q[2]={&tr.ship[s].hold[k],&tr.ship[s].tray[k]};const uint8_t *g[2]={d+0x110+s*0x78+k*0x18,d+0x368+s*0x50+k*0x10};for(int i=0;i<2;i++)if(q[i]->id<NOGOODS&&!q[i]->fresh&&n<25)h[n]=q[i],raw[n++]=g[i];}
+    uint8_t *o=TOWN(tradeTown)+0x56,was[42];memcpy(was,o,42);tradePress(h,n);for(int i=0;i<n;i++)h[i]->gold=tradeAims(h[i],raw[i]);memcpy(o,was,42);
+    for(int i=0;i<n;i++)if(h[i]->gold){tradePress(h+i,1);h[i]->gold=tradeAims(h[i],raw[i]);memcpy(o,was,42);}
+}
 void lb_trade_read(void){
     uint8_t *d=tradeDeal,*o=CALL(uint8_t*,0x14f030,void)();memset(&tr,0,sizeof tr);
     tr.buy=*(int64_t*)(d+0x18);tr.sell=*(int64_t*)(d+0x20);tr.bonus=gemSale(tr.sell);tr.gold=lb.gold;cp(tr.town,sizeof tr.town,townName(tradeTown));
@@ -400,6 +433,7 @@ void lb_trade_read(void){
         q->cargo=CALL(int,0x12da70,void*,int)(b,10);if(q->cargo>5)q->cargo=5;
         for(int k=0;k<5;k++){uint8_t *g=d+0x110+s*0x78+k*0x18;readGood(&q->hold[k],g,g[0x10]!=0);readGood(&q->tray[k],d+0x368+s*0x50+k*0x10,0);}
     }
+    if(tr.clerk)tradeGold(d);
 }
 // 原窗口记着眼下选中的是哪一格（底座 +0x58），那一格上盖着一块忽明忽暗的亮片。每做一笔，格子整批拆掉重搭：不放开，它就指着已经拆掉的格子，下回一碰就停机；
 // 光抹成空也不行，亮片没人关，窗口拆了还留在街上闪，贴图被别人占了就成了一块粉的（内测 某位玩家）。所以格子刚搭好、还活着的时候，照原程序挪开光标那样关灯（虚表第 27 个），再放开
@@ -425,11 +459,11 @@ int lb_trade_close(int deal){                             // 与原按钮“决�
     if(!more_||!running()){const int64_t more=running()?gemSale(sold):0;if(more){*ledgerGold()+=more;LOG("[珍宝] 金块：卖出 %lld，多得 %lld",(long long)sold,(long long)more);}return 1;}      // 成交了返回 0，没谈拢返回 1
     lb_read();lb_trade_read();tradeAt=mach_absolute_time();return 0;
 }
-static int hpHaggle;static void hpDeal(void);               // 走查替玩家买卖：swaptest.h 的 haggle
+static int hpHaggle;static void hpDeal(void),hpAims(void);               // 走查替玩家买卖：swaptest.h 的 haggle
 static void trade(void *deal){                            // 原函数 1572d0：建窗口、等按钮、拆窗口
     lb_read();CALL(void,0x154650,void*)(deal);
     if(CALL(int,0x1573e0,void)()&255)CALL(void,0x902e0,int,void*)(3,*AT(void**,0x54af38));
-    tradeTown=CALL(int,0x14ef40,void)();tradeDeal=deal;tradeAt=mach_absolute_time();lb_trade_read();if(hpHaggle)hpDeal();else logbook_trade();tradeShut();tradeDeal=NULL;
+    tradeTown=CALL(int,0x14ef40,void)();tradeDeal=deal;tradeAt=mach_absolute_time();lb_trade_read();if(hpHaggle==5)hpAims();else if(hpHaggle)hpDeal();else logbook_trade();tradeShut();tradeDeal=NULL;
 }
 static int meHouse(void);static int noOne(void);static void lay(uint8_t *f,const int *id);static void flagshipMine(uint8_t *f);
 #define FORCE CALL(uint8_t*,0x177bd0,void)()
@@ -527,6 +561,8 @@ static int fits(int slot,int who){return CALL(int,0x29950,void*,unsigned)(person
 static int gather(int kind,int *out){static unsigned a[512],b[512];int n=CALL(int,0xf2920,void*,unsigned,unsigned*,unsigned*)(POSTS,kind,a,b);for(int i=0;i<n;i++)out[i]=a[i];return n;}
 static int skillAt(int who,int duty){uint8_t *k=CALL(uint8_t*,0x11ca0,unsigned)(duty);return k&&k[0x10]<10?CALL(int,0xe64c0,void*,int,int)(person(who),k[0x10],duty):0;}
 static int dice(int n){return CALL(int,0x8c4e0,int)(n);}
+// 船剖面上第 i 间舱摆在哪（0–2 桅下，3 桅顶，4 起一排七间）。底排在原程序里比上头往右错一截（33370：0x1cd，上头 0x15a）；照着剖面图（deck/hull）上画的洞量准，一间一百六
+static void cabinPut(int i,int *x,int *y){static const int Y[4]={380,508,636,765};if(i<3)*x=i*0xf7+0x285,*y=0xfe;else if(i==3)*x=0x170,*y=0x8c;else *x=(i-4)%7*160+(i>=25?463:351),*y=Y[(i-4)/7];}
 void lb_deck_read(void){
     uint8_t *s=flagship();dk.n=dk.nIdle=0;if(!s)return;
     static const uint8_t special[14]={9,10,11,12,3,4,5,6,7,8,13,14,15,16};int type=VT(int,s,4,void*)(s);
@@ -535,8 +571,7 @@ void lb_deck_read(void){
     for(int i=0;i<31;i++){
         int d=dutyOf(i);if(d>=0x17)continue;LBRoom *r=&dk.room[dk.n++];r->slot=i;r->duty=d;r->who=holder(i);r->post=CALL(int,0x11d70,unsigned)(d)&255;r->rats=0;
         for(int k=0;k<nRat;k++)r->rats|=ratRoom[k]==i;
-        if(i<3)r->x=i*0xf7+0x285,r->y=0xfe;else if(i==3)r->x=0x170,r->y=0x8c;
-        else{int c=(i-4)%7,l=(i-4)/7;static const int Y[4]={0x17d,0x1fb,0x27c,0x2fa};r->x=c*0xa1+0x15a;r->y=Y[l];}
+        cabinPut(i,&r->x,&r->y);
     }
     int all[512],n=gather(10,all);for(int i=0;i<n&&dk.nIdle<LB_PEOPLE;i++)dk.idle[dk.nIdle++]=all[i];
     for(int k=0;k<4;k++)dk.plan[k]=CALL(int,0xf4c90,void*,unsigned)(POSTS,k)&255;
@@ -692,9 +727,8 @@ static void rRead(void){
         int x=i*0xf7+0x285,y=0xfe,g=rRig(RM,i);rPart(i,x,y,29+g,1,0,g?"\xba\xe1\xb7\xab":"\xb4\xf3\xc8\xfd\xbd\xc7\xb7\xab");
         rPart(RF_UP+i,x,y-0x72,31,1,!rUp(RM,i),"\xc9\xcf\xb7\xab");if(g)rPart(RF_SIDE+i,x-0x72,y,32,1,!rSide(RM,i),"\xd0\xb1\xb7\xab");
     }
-    static const int Y[4]={0x17d,0x1fb,0x27c,0x2fa};
     for(int i=3;i<31;i++){
-        int k=rCell(RM,i);if(k>=0x17)continue;int no=k==0x15||k==0x16,x=i==3?0x170:(i-4)%7*0xa1+0x15a,y=i==3?0x8c:Y[(i-4)/7];
+        int k=rCell(RM,i);if(k>=0x17)continue;int no=k==0x15||k==0x16,x,y;cabinPut(i,&x,&y);
         rPart(i,x,y,cellImg(k),cellFree(i),no,no?"\xd7\xb7\xbc\xd3\xb4\xac\xb2\xd5":cellName(k));
     }
     static const short GX[4]={0x170+0x82,1290,1473,1473},GY[4]={0x8c,254,381,507};
@@ -703,17 +737,18 @@ static void rRead(void){
         rPart(RF_GEAR+l,GX[l],GY[l],gearImg(v),l!=3||(rHas(RM,2)&&rKnown()),v==10,v==10?(l==0?"\xb4\xac\xca\xd7":l==1?"\xb4\xac\xce\xb2":gearName(l)):gearName(v));
     }
     static int ids[256];int fig=*(int*)(rv+0x4c8),m=CALL(int,0x2e180,int*)(ids);
-    if(m>0||fig!=NOITEM){static LBItem t;if(fig!=NOITEM)readItem(&t,fig);rPart(RF_FIGURE,0x15a,0x17d,fig!=NOITEM?200+fig:28,m>0,fig==NOITEM,fig!=NOITEM?t.name:"\xb4\xac\xca\xd7\xcf\xf1");}
+    if(m>0||fig!=NOITEM){static LBItem t;if(fig!=NOITEM)readItem(&t,fig);rPart(RF_FIGURE,351,380,fig!=NOITEM?200+fig:28,m>0,fig==NOITEM,fig!=NOITEM?t.name:"\xb4\xac\xca\xd7\xcf\xf1");}
     int g=VT(int,RM,9,void*)(RM);rPart(RF_GUN,1473,254,100+g,1,0,g<6?CALL(const char*,0x7c5d0,unsigned)(g):"");
 }
 void lb_refit_set(int id,int v){rApply(id,v);rRead();}
 void lb_refit_slip(int id,int v,SlipAsk *to){uint8_t keep[0xa8];const int fig=*(int*)(rv+0x4c8);memcpy(keep,RM,0xa8);rApply(id,v);const int own=*(int*)(rv+0x4c8);int kind=13;for(int k=0;k<12;k++)if(CALL(int,0x7f820,unsigned)(k)==own)kind=k;slipOf(to,RM,kind);to->crest=1;memcpy(RM,keep,0xa8);*(int*)(rv+0x4c8)=fig;}
 void lb_refit_name(void){atomic_store(&lbOpen,0);const int ok=CALL(int,0x141510,void*,int64_t)(rv+0x4a0,0x191);const char *n=*(const char**)(rv+0x4a8);cp(rf.name,48,n);atomic_store(&lbOpen,1);
     if(ok){CALL(void,0x1237e0,void*,const char*)(RO,n);CALL(void,0x1237e0,void*,const char*)(RM,n);cp(rf.a.name,48,n);char s[96];utf8(s,sizeof s,n);LOG("[改造] 船名写好了：%s",s);}}      // 写好就算数，不等动工：名字不要钱，玩家直接离开就丢了（内测 某位玩家）。原函数 1237e0 把名字落到船上
+static int craftOf(int id);static void craftStay(void *o);
 int lb_refit_done(void){
     const int64_t had=*(int64_t*)ledgerGold();rPrice();if(!yOn)atomic_store(&lbOpen,0);
     if(!(CALL(int,0x30210,void*)(rv)&255)){atomic_store(&lbOpen,1);rRead();return 0;}
-    uint8_t *o=RO;CALL(void,0x2e230,void*)(rv);if(o==flagship())CALL(void,0x2e890,void*)(rv);
+    uint8_t *o=RO;const int own=craftOf(lampShipNo(o));CALL(void,0x2e230,void*)(rv);if(own)craftStay(o);if(o==flagship())CALL(void,0x2e890,void*)(rv);
     LOG("[改造] %s：折前 %lld，船匠打 %d%%，费用 %lld，真扣了 %lld，%d 日",rf.typeName,(long long)rf.was,rf.smith,(long long)rf.cost,(long long)(had-*(int64_t*)ledgerGold()),rf.days);return 1;
 }
 static void nothing(void){}
@@ -761,7 +796,7 @@ static int64_t wonderMonthly(void);                       // 过河税每月多�
 static void readHouse(int i){
     LBHouse *h=&ch.house[i];uint8_t *o=HOUSE(i),*p=CALL(uint8_t*,0x66450,void*)(o);memset(h,0,sizeof *h);h->id=i;h->leader=-1;h->gold=-1;
     cp(h->name,64,CALL(const char*,0x657c0,void*)(o));int base=CALL(int,0x664d0,void*)(o)&255;if(base<0x61)cp(h->base,48,townName(base));if(!p)return;
-    h->known=VT(int,p,12,void*)(p)&255?2:CALL(int,0xe6890,void*)(p);h->bust=p[0x30];if(h->known<1)return;
+    h->known=VT(int,p,12,void*)(p)&255?2:CALL(int,0xe6890,void*)(p);h->bust=p[0x30];if(h->known<1&&(CALL(int,0x66670,void*)(o)&255)==meHouse())h->known=1;if(h->known<1)return;      // 归在麾下的，没打过交道也算知道底细：要在这儿分占有率给他们
     for(int a=0;a<7;a++)h->power[a]=CALL(int,0x665f0,void*,unsigned)(o,a)&0xffff;h->total=CALL(int,0x66630,void*)(o);h->fleets=CALL(int,0x633c0,void*,unsigned)(CALL(void*,0x177bd0,void)(),i);      // 一共几支舰队：原版在它根据地的情报页上写成“×几”，同一个函数
     if(h->known>1){h->gold=CALL(int64_t,0x66590,void*)(o);h->leader=CALL(int,0x66420,void*)(o);}
     int me=meHouse(),r=CALL(int,0x667f0,void*,unsigned)(o,me)&255;h->love=i==me?-1:CALL(int,0x671b0,void*,unsigned)(o,me)&255;
@@ -833,31 +868,45 @@ void lb_town(int t,LBTown *q){
     for(int k=0;k<3;k++){uint8_t *s=CALL(uint8_t*,0x146c60,void*,unsigned)(o,k);q->share[k]=s?s[1]:0;if(!s)continue;cp(q->who[k],64,CALL(const char*,0x657c0,void*)(HOUSE(s[0])));q->tone[k]=s[0]==meHouse()?1:(CALL(int,0x667f0,void*,unsigned)(HOUSE(meHouse()),s[0])&255)==2?2:0;}
     for(int k=0;k<5;k++){int g=q->special[k]=CALL(int,0x147a70,void*,int,int)(o,k,1)&255;if(g>=NOGOODS)continue;uint8_t *w=W(0x1df80)+g*0x48;cp(q->good[k],32,VT(const char*,w,2,void*)(w));cp(q->kind[k],24,CALL(const char*,0x165e70,unsigned)(w[0x14]));q->grade[k]=CALL(int,0x147dd0,void*,int)(o,k);q->star[k]=q->grade[k]==1&&g==W(0x1df78)[0x1d90];}      // 分类、等级：和交易所摆货架（1582a0）同一个原函数。等级 1 最好、5 最差，发展度越高越好
 }
+// 选城、派不出去、没下命令，原程序各说一句。在船厂里组建舰队时，这些话从前都被船厂那一页收走，海图盖着，玩家一句也看不到：点了“攻击城市”再挑自己有份额的城，图原样弹回来；取消，命令单也原样弹回来，只能强退（内测 某位玩家）。这里自己摊开说
+static void orderSay(const char *s){LBSay q={.bust=-1};gbk(q.text,sizeof q.text,s);const int on=atomic_exchange(&lbOpen,0);logbook_say(&q,NULL,NULL,NULL);atomic_store(&lbOpen,on);LOG("[舰队] 说：%s",s);}
+static void orderNo(int why,int t){                         // 四种不行，条件照原程序；原文只说“已经签订好合约了”，看不出该怎么办，“与敌人有合约”还说反了
+    char at[64],s[400];utf8(at,sizeof at,townName(t));
+    snprintf(s,sizeof s,why==0x86?"%s没有我们的份额，舰队派不过去。请挑一座有我们份额的城。":why==0x8a?"%s有我们自己的份额，不能攻打。想让舰队去那里，按取消，改选“警戒”“靠港”或“海域委任”。":why==0x8b?"%s有友好商会的份额，不能攻打。":"%s没有敌对商会的份额，不用攻打。",at);orderSay(s);
+}
+// 刚组建的舰队，原程序不下命令不放人走（9d7a8 那圈，+7a 还是 0xb 就再问）。取消两回，替玩家让它靠港待命：先这座港，没有份额就挑份额最高的，一座都没有也停在这座港
+static void orderRest(uint8_t *f){
+    const int house=CALL(int,0x4d2d0,void*)(f);int t=f[0x78]<97?f[0x78]:portNow(),most=t<97?CALL(int,0x144270,void*,unsigned)(TOWN(t),house)&255:0;
+    if(!most)for(int i=0;i<97;i++){const int s=TOWN(i)[0x10]&1?CALL(int,0x144270,void*,unsigned)(TOWN(i),house)&255:0;if(s>most)most=s,t=i;}
+    CALL(void,0x50120,void*,int,int)(f,3,t);LOG("[舰队] 带队 %d、商会 %d，取消两回，先在 %d 靠港待命，份额 %d",f[0x10],house,t,most);
+    char who[96],at[64],s[400];utf8(who,sizeof who,VT(const char*,f,2,void*)(f));utf8(at,sizeof at,townName(t));snprintf(s,sizeof s,"没有下命令，%s先在%s靠港待命。以后点航线图上的这支舰队，就能改命令。",who,at);orderSay(s);
+}
 static void order(uint64_t fleet,int parent){             // 原函数 106790
-    static const int CMD[4]={1,4,3,5},ASK[4]={0x85,0x87,0x88,0x89};(void)parent;uint8_t *f=FLEET(fleet&255);
+    static const int CMD[4]={1,4,3,5};static const char *const ASK[4]={"请选一座有我们份额的城，作为舰队的根据地。","请选一座有我们份额的城，让舰队去那里警戒。","请选一座有我们份额的城，让舰队去那里靠港。","请选要攻打的城。只能挑有敌对商会份额、我们和友好商会都没有份额的。"};(void)parent;uint8_t *f=FLEET(fleet&255);
     int area=seaOfFleet(fleet&255);
+    static int balked;const int fresh=f[0x7a]==0xb&&under(0x9d350,0x9dc30);if(!fresh)balked=0;
+    if(fresh&&f[0x10]<0xec&&person(f[0x10])[0xc]!=meHouse())LOG("[RED] 新舰队带队的 %d 号记在 %d 号商会名下，归到自家",f[0x10],person(f[0x10])[0xc]),person(f[0x10])[0xc]=meHouse();      // 名单上列的都是自家的人（9d130），这一格要是中途变了，哪座城都派不出去
     static const char *const N[5]={(char*)0x3fc078,(char*)0x3fa243,(char*)0x3e7724,(char*)0x3fc081,0};
     for(;;){
         LBMenu m;memset(&m,0,sizeof m);m.title="舰队命令";m.n=5;m.cancel=4;m.mid=1;for(int i=0;i<4;i++){m.item[i].id=i;m.item[i].on=1;cp(m.item[i].text,128,(char*)lbBase+(size_t)N[i]);}
         m.item[4].id=4;m.item[4].on=1;cp(m.item[4].text,128,"\xc8\xa1\xcf\xfb");
-        int c=logbook_menu(&m);if(c<0||c>3||!running())return;
-        for(;;){
-            CALL(void,0x8f6a0,int)(ASK[c]);if(!running())return;lb_read();lb_chart_read();int t=logbook_chart(area>7?ch.start:area,1);if(!running())return;if(t<0)break;
+        int c=logbook_menu(&m);if(!running())return;
+        if(c<0||c>3){if(fresh&&++balked>1)balked=0,orderRest(f);else if(fresh)orderSay("新舰队要先下一道命令，再挑一座城。再取消一回，就让它在港里待命。");return;}
+        for(int at=area,k=0;;k++){                          // 说过一遍的不再说；不行的话，图还停在刚才那片海
+            if(!k)orderSay(ASK[c]);if(!running())return;lb_read();lb_chart_read();int t=logbook_chart(at>7?ch.start:at,1);if(!running())return;if(t<0)break;
             uint8_t *o=TOWN(t);int has=CALL(int,0x144270,void*,unsigned)(o,CALL(int,0x4d2d0,void*)(f))&255,mine=CALL(int,0x1442d0,void*)(o)&255,no=0;
             if(CMD[c]!=5)no=has?0:0x86;                   // 警戒、委任、靠港：这支舰队的商会在当地要有份额
             else if(has)no=0x8a;
             else{int foe=0,other=0;for(int k=0;k<3;k++){uint8_t *s=CALL(uint8_t*,0x146c60,void*,unsigned)(o,k);if(!s)continue;if((CALL(int,0x667f0,void*,unsigned)(HOUSE(s[0]),meHouse())&255)==2)foe=1;else other=1;}no=other||mine?0x8b:foe?0:0x8c;}
-            if(no){CALL(void,0x8f6a0,int)(no);continue;}
-            CALL(void,0x50120,void*,int,int)(f,CMD[c],t);LOG("[舰队] %d 号改令 %d → 城市 %d",(int)fleet,CMD[c],t);return;
+            if(no){LOG("[舰队] %d 号令 %d 去 %d 不行（%x）：带队 %d，商会 %d，自家 %d，自家份额 %d",(int)fleet,CMD[c],t,no,f[0x10],CALL(int,0x4d2d0,void*)(f),meHouse(),mine);orderNo(no,t);at=CALL(int,0x147490,void*)(TOWN(t))&255;continue;}
+            balked=0;CALL(void,0x50120,void*,int,int)(f,CMD[c],t);LOG("[舰队] %d 号改令 %d → 城市 %d",(int)fleet,CMD[c],t);return;
         }
     }
 }
 void lb_order(int fleet){order(fleet,1);}
 static void chart(void){lb_read();lb_chart_read();logbook_chart(ch.start,0);}          // 原函数 106380
 static void card(int id,int deck,int64_t layer){          // 原函数 ed200：甲板、舰队、商会里的“提督资讯”
-    static LBPerson p;(void)deck;(void)layer;if(id>=0xec)return;int on=atomic_load(&lbOpen);lb_read();readPerson(&p,id);int n=lb.nItems;
-    for(int k=0;k<5&&lb.nItems<LB_ITEMS;k++)if(p.item[k]<LB_ITEMS){int have=0;for(int j=0;j<lb.nItems;j++)have|=lb.items[j].id==p.item[k];if(!have)readItem(&lb.items[lb.nItems++],p.item[k]);}
-    logbook_card(&p);lb.nItems=n;atomic_store(&lbOpen,on);
+    static LBPerson p;(void)deck;(void)layer;if(id>=0xec)return;int on=atomic_load(&lbOpen);lb_read();readPerson(&p,id);worn(&p);logbook_card(&p);atomic_store(&lbOpen,on);
 }
 void lb_card(int who){card(who,0,0);}
 // ---- 黄金航线、委托、船只、舰队 ----
@@ -1020,7 +1069,7 @@ static int ashore(uint8_t *s,int kept){                     // 出港后海上�
     do{if(!(go=logbook_handover(here,&port,&ticks)))return 0;
         if(go==4){glassOff();again();return 0;}
         out|=go!=1;if(go==3){lb_watch(&lbWatchNow);const int to=*(int*)(*AT(uint8_t**,0x549698)+0x88);if(to!=1){glassOff();if(sunkAll())again();if(!to){logbook_ended();return 0;}if(ledgerBoot)logbook_boot();else turning=1,logbook_knock(1);logbook_leave();return 0;}continue;}   // 船还在走：值一班，见 watch.h
-        was=*(int*)(world+0x10);const int door=go==2&&port<=LAND_HOME?LAND_HOME-port:0;hpRest(ticks,door?LAND_HOME:go==1?port:-1);glassOff();gainOwed();hpLanded(port);if(go==1)lb_scoreOut();     // 先把上一班以后又过的那几格走完：进港的、停在大本营的已经靠着，登岸的还在海上
+        was=*(int*)(world+0x10);const int door=go==2&&port<=LAND_HOME?LAND_HOME-port:0;if(go==1)glassOff();hpRest(ticks,door?LAND_HOME:go==1?port:-1);glassOff();gainOwed();hpLanded(port);if(go==1)lb_scoreOut();     // 先把上一班以后又过的那几格走完：进港的、停在大本营的已经靠着，登岸的还在海上。进港的海面已经收了，这几格里来的信、说的话得走平常那条路上屏：还留着透明层的话两边都不画，海定住 5 秒等保底
         if(door){hpVisit(door);if(!running())return 0;glassOn();lb_tidy();}      // 大本营：上岸进一间店。出来先把店里的东西放掉，再告诉海面
         else if(go==2&&!lb_land(port))return 0;               // 放小艇登岸：在这边演完、记完账，再把画面交回海上
         if(go==2&&on){bookOut(door?"大本营":"登岸");bookSoon(SLOT_SAILED);saveSoon=1;}}while(go>=2);
@@ -1032,6 +1081,7 @@ static int ashore(uint8_t *s,int kept){                     // 出港后海上�
     if(stayed){bornTale=0;quayBack=1;LOG("[出海] 没走，回 %d 的码头，换场 %d",port,sceneTo(s,port));return 0;}
     if(on&&lampNight(port)){if(!running())return 0;bookOut("黑市");}   // 地下黑市：先演码头那一夜
     int ok;const int stay=landing(s,port,&ok);
+    if(on&&ok&&(port!=here||*(int*)(world+0x10)!=left)&&scrapTold!=port)scrapLanded();scrapTold=-1;      // 读档落在港里的不算进港
     LOG("[出海] 到港 %d：换场 %d，日期 %d→%d，所在港 %d",port,ok,was,*(int*)(world+0x10),CALL(int,0xf26f0,void*)(POSTS));return on&&stay;
 }
 static void seaArea(uint8_t *s){                             // 原函数 1163f0：出港后选港的海图
@@ -1153,16 +1203,15 @@ static int pickFired;      // 选舰长的名单上点了「撤下舰长」。�
 static char pickNo[512];static int pickNoWho=-1;              // 点了 TA，TA 不肯去：原函数 9d890 里说的那句，紧接着名单又打开，话写在名单页上（yardTalk 记下）
 static int personPick(int *ids,int n,int key,int flag,int64_t layer){
     static LBFolk f;(void)flag;(void)layer;int none=CALL(int,0x72c20,void)()&255?0xf4:0xec;if(n<1)return none;
-    int on=atomic_load(&lbOpen);lb_read();memset(&f,0,sizeof f);f.key=key;f.at=pickNoWho;cp(f.say,sizeof f.say,pickNoWho<0?"":pickNo);pickNoWho=-1;f.helm=under(0x9cba0,0x9d130)?hero():-1;f.fire=f.helm>=0&&yHull>=0&&yHull!=FLEET(meFleet())[0x20]&&(unsigned)CALL(int,0x1233a0,void*)(SHIP(yHull))-0xa7>8;      // 没派舰长的，原程序记成一位水手（167 到 175 号），9d070 也这样认
+    int on=atomic_load(&lbOpen);lb_read();memset(&f,0,sizeof f);f.key=key;f.at=pickNoWho;cp(f.say,sizeof f.say,pickNoWho<0?"":pickNo);pickNoWho=-1;f.lead=under(0x9d350,0x9dc30);f.helm=under(0x9cba0,0x9d130)?hero():-1;f.fire=f.helm>=0&&yHull>=0&&yHull!=FLEET(meFleet())[0x20]&&(unsigned)CALL(int,0x1233a0,void*)(SHIP(yHull))-0xa7>8;      // 没派舰长的，原程序记成一位水手（167 到 175 号），9d070 也这样认
     lb.nPeople=0;
-    for(int i=0;i<n&&f.n<LB_PEOPLE;i++){int dup=0;for(int k=0;k<f.n;k++)dup|=lb.people[k].id==ids[i];if(dup)continue;LBPerson *p=&lb.people[f.n];readPerson(p,ids[i]);
-        for(int k=0;k<5&&lb.nItems<LB_ITEMS;k++)if(p->item[k]<NOITEM){int have=0;for(int j=0;j<lb.nItems;j++)have|=lb.items[j].id==p->item[k];if(!have)readItem(&lb.items[lb.nItems++],p->item[k]);}
+    for(int i=0;i<n&&f.n<LB_PEOPLE;i++){int dup=0;for(int k=0;k<f.n;k++)dup|=lb.people[k].id==ids[i];if(dup)continue;LBPerson *p=&lb.people[f.n];readPerson(p,ids[i]);worn(p);
         for(int k=0;k<12;k++)f.rank[f.n][k]=(int)CALL(uint64_t,0xee9a0,unsigned,int)(ids[i],k);f.n++;}
     lb.nPeople=f.n;int r=logbook_people(&f);pickFired=f.fire==2;lb_read();atomic_store(&lbOpen,on);LOG("[挑人] %d 人 → %d",f.n,r);return r<0?none:r;
 }
 // ---- 得到古地图残片：原动画的两步接成一页，标出刚拿到的那块 ----
 static void (*oldPiece)(void*);static uint8_t pieceWas[0x190],*pieceBook;static int pieceMap;
-static void piece(uint8_t *book){memcpy(pieceWas,book,sizeof pieceWas);pieceBook=book;oldPiece(book);pieceBook=NULL;ledgerStreet();}
+static void piece(uint8_t *book){const int left=*(int*)(book+0x190),had=*(int*)(book+0x19c);memcpy(pieceWas,book,sizeof pieceWas);pieceBook=book;oldPiece(book);pieceBook=NULL;scrapGiven(had);LOG("[古地图] 进城：倒数 %d→%d，得过 %d 块，正拼 %d 号，还欠 %d 块",left,*(int*)(book+0x190),*(int*)(book+0x19c),*(int*)(book+0x198),scrapBk.owed);ledgerStreet();}
 void lb_located(int id){uint8_t *r=questBook()+id*0x14;r[0x11]=0xa5;LOG("[古地图] %d 号对上了海岸",id);}   // 记在这条记录的空字节里
 static void oldMapPage(int id,int fresh){
     uint8_t *q=questBook(),*r=q+id*0x14;static LBOldMap m;memset(&m,0,sizeof m);m.id=id;m.fresh=fresh;m.found=r[0x11]==0xa5;{int64_t *q4=*AT(int64_t**,0x54a490)+id*4;m.x=(q4[0]+q4[2])*8;m.y=(q4[1]+q4[3])*8;}
@@ -1262,8 +1311,11 @@ int lb_room(void){return roomOf(CALL(int,0x14ef40,void)());}
 #include "../../play/homeport/proofs.h"
 #include "../../play/homeport/have.h"
 #include "watch.h"
+#include "tale.h"
 #include "risen.h"
 #include "duerules.h"
+#include "grantrules.h"
+#include "lastrules.h"
 #include "hallrules.h"
 #include "games/rules.h"
 // 贴图来历账：原程序所有装图都从 f6c0（整张）、f840（局部）过，这里记下每张贴图装的是哪个包的第几张图。画面侧按贴图序号来问，不读像素、不猜尺寸
@@ -1282,13 +1334,14 @@ static unsigned picOf(const char *p,int i){static const char *const K[]={LB_PACK
 static unsigned picWhat(uint8_t *s){uint64_t id=picId(s),e=atomic_load(&picBook[id%4096]);return id&&e>>16==id?(unsigned)(e&0xffff):0;}
 // 三个都还回“成没成”，原程序有六十来处会看：不还的话寄存器里剩什么算什么，窗口碰巧就建不起来（量水、石墙两个小游戏一开就退）
 static int64_t (*oldWhole)(uint8_t*,const char*,int,int,int);static int64_t (*oldPart)(uint8_t*,const char*,int,void*,void*,int,int);
+static int taleRush;                                        // tale.h：按着快进、跳着的时候，转场一步到位
 static void turnKeep(int,int,float),turnGo(void);
 // ---------- 标题 ----------
 // 原程序是三步：标题画（e2d90，按一下）→ 羊皮纸上的选单（747f0 铺底、73c20 出单子）→ 存档册。前两步合成一屏：
 // e2d90 里标题画那一段不再等、不再淡出（一帧都不上屏），747f0 铺的底换成同一张标题画，单子写在画上。其余初始化照走。
 static void titleWait(int n,int *key){(void)n;*key=1;}static void titleFade(void){}
 static int titleMenu(LBMenu *m){
-    portToo=1;crest_slot_none();love_slot_none();casino_slot_none();lamp_slot_none();keel_slot_none();order_slot_none();craft_slot_none();owed_slot_none();siteSeen=0;proof_slot_none();memset(villTold,0,sizeof villTold);wonder_slot_none();cheat_slot_none();course_slot_none();mine_slot_none();heard_slot_none();duel_slot_none();
+    portToo=1;crest_slot_none();love_slot_none();casino_slot_none();lamp_slot_none();keel_slot_none();order_slot_none();craft_slot_none();owed_slot_none();siteSeen=0;proof_slot_none();memset(villTold,0,sizeof villTold);wonder_slot_none();cheat_slot_none();course_slot_none();mine_slot_none();heard_slot_none();duel_slot_none();scrap_slot_none();
     logbook_title_here();
     const uint8_t *stage=*AT(uint8_t**,0x549698);int any=ledgerBoot;for(int i=0;i<50;i++)any|=stage[0x9d+i];   // 73770 开机时数过的五十格
     const int kept=any||bookWhen(SLOT_NOW)>=0||bookWhen(SLOT_PORT)>=0;                // 自动存的那格不在五十格里：只有它，也载入得了
@@ -1318,12 +1371,12 @@ _Atomic int lbTurn,lbTurnKind,lbTurnDir;_Atomic float lbTurnSecs;   // 1 请留�
 static int anyKey(void){uint8_t *p=*AT(uint8_t**,0x5496e0);return p[0x60]||p[0x61]||CALL(int,0x7e20,void*,int)(p,0)&255||CALL(int,0x7e20,void*,int)(p,1)&255;}
 static int turnKey;                                         // 接旧画那几帧里按过键：键只亮一帧，得替后面的人记着
 static void turnKeep(int kind,int dir,float secs){          // 接旧画、等新画走到上屏那一步要六帧上下，从时长里扣
-    if(!running())return;atomic_store(&lbTurnKind,kind);atomic_store(&lbTurnDir,dir);atomic_store(&lbTurnSecs,fmaxf(.15f,secs-.1f));
+    if(!running()||taleRush)return;atomic_store(&lbTurnKind,kind);atomic_store(&lbTurnDir,dir);atomic_store(&lbTurnSecs,fmaxf(.15f,secs-.1f));
     turnKey=0;atomic_store(&lbTurn,1);for(int i=0;i<12&&atomic_load(&lbTurn)==1&&lb_pump();i++)turnKey|=anyKey();
     int one=1;atomic_compare_exchange_strong(&lbTurn,&one,0);                    // 没人在上屏（海上睡着）：不变了
 }
 static void turnGo(void){int two=2;atomic_compare_exchange_strong(&lbTurn,&two,3);}
-static void turnRun(void){turnGo();for(int i=0,most=atomic_load(&lbTurnSecs)*60+40;i<most&&atomic_load(&lbTurn)&&lb_pump();i++);atomic_store(&lbTurn,0);}
+static void turnRun(void){if(taleRush)return;turnGo();for(int i=0,most=atomic_load(&lbTurnSecs)*60+40;i<most&&atomic_load(&lbTurn)&&lb_pump();i++);atomic_store(&lbTurn,0);}
 #include "annexrules.h"
 #include "artfolk.h"
 // 剧情画布上铺的是第几张插图、里面有没有人；换成城里或屋里的底图就抹掉

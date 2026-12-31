@@ -25,9 +25,10 @@ void tidy(Plan &p){
   if(p.stacks.size()>4)p.stacks.resize(4);for(auto &c:p.stacks){clip(c.t,.08f,.92f);clip(c.height,L*.06f,L*.42f);clip(c.wide,L*.007f,L*.035f);clip(c.rake,-20.f,25.f);}
   if(p.wings.size()>4)p.wings.resize(4);for(auto &c:p.wings){clip(c.kind,0,1);clip(c.t,.08f,.90f);clip(c.v,.05f,1.f);clip(c.span,L*.06f,L*.62f);clip(c.sweep,0.f,1.f);}
   if(p.flares.size()>12)p.flares.resize(12);for(auto &f:p.flares){clip(f.kind,0,4);clip(f.size,.3f,3.f);clip(f.x,-L*.8f,L*.8f);clip(f.y,-1.f,L*1.1f);clip(f.z,-L*.4f,L*.4f);const float l=std::sqrt(f.dx*f.dx+f.dy*f.dy+f.dz*f.dz);if(!(l>.01f))f.dx=0,f.dy=1,f.dz=0;else f.dx/=l,f.dy/=l,f.dz/=l;}
-  auto &a=p.art;clip(a.mode,0,2);if(a.marks.size()>80)a.marks.resize(80);size_t dots=0;for(auto &m:a.marks){clip(m.kind,0,3);clip(m.wide,.004f,1.4f);if(m.at.size()>160)m.at.resize(160);if(dots+m.at.size()>2400)m.at.resize(2400-dots);dots+=m.at.size();for(auto &q:m.at)clip(q.first,-.1f,1.1f),clip(q.second,-.1f,1.1f);if(m.word.size()>36)m.word.resize(36);}
+  auto &a=p.art;clip(a.mode,0,2);if(a.marks.size()>ART_MARKS)a.marks.resize(ART_MARKS);size_t dots=0;for(auto &m:a.marks){clip(m.kind,0,3);clip(m.wide,.004f,1.4f);if(m.at.size()>160)m.at.resize(160);if(dots+m.at.size()>ART_DOTS)m.at.resize(ART_DOTS-dots);dots+=m.at.size();for(auto &q:m.at)clip(q.first,-.1f,1.1f),clip(q.second,-.1f,1.1f);if(m.word.size()>36)m.word.resize(36);}
   a.marks.erase(std::remove_if(a.marks.begin(),a.marks.end(),[](auto &m){return m.at.empty();}),a.marks.end());
 }
+bool roomy(const Art &a,const std::vector<Stroke> &v){size_t dots=0;for(auto &m:a.marks)dots+=m.at.size();for(auto &m:v)dots+=m.at.size();return a.marks.size()+v.size()<=ART_MARKS&&dots<=ART_DOTS;}
 static Mat mat(int k){return Mat(std::clamp(k,0,MATS-1));}
 std::string write(const Plan &p){
   std::ostringstream o;o.precision(6);auto &h=p.hull;o<<"ship "<<VERSION<<"\nname "<<p.name<<"\nlength "<<h.length<<"\nhalf";for(float f:h.half)o<<' '<<f;o<<"\ntop";for(float f:h.top)o<<' '<<f;

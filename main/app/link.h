@@ -59,7 +59,7 @@ typedef struct{
     bool homeCall;                                         // 推门进家之前内核有戏要演：婚礼、最后一桌
     bool homeTable;                                        // 最后一桌打过了，屋里那张桌子随时能再开
     int homeGift;char homeMate[32];                        // 架子上哪件跟着伴侣走了（位子＋1，0 没有）、伴侣叫什么
-    int homeLevel,homeOwed,homeHave;char homeName[32];     // 大本营盖到第几级、税箱里多少、架子上摆得出哪几件（位子同 play/homeport/guests.h）、城名
+    int homeLevel,homeOwed,homeHave,homeDev,homeArms;char homeName[32];     // 大本营盖到第几级、税箱里多少、架子上摆得出哪几件（位子同 play/homeport/guests.h）、发展度、武装度、城名
     struct{int item,day;char sea[24],name[64];}proof[7];  // 七片海的霸者之证：到手的是几号宝物＋1、第几天得的（0 没记下），没到手的只有海名
     struct{int state,left;float part;}wonder[9];           // 七座奇观、两条运河：到哪一步（wonders.h 的 WS_*）、还要盖几天、盖到几成
     unsigned sights;                                       // 名胜望见过哪几处，一处一位，次序同 play/landmark/sights.h

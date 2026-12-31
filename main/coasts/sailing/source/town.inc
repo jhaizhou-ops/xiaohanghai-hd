@@ -254,14 +254,15 @@ static bool roomy(){
         if(stage==1&&i>160&&hud->boatOn){                   // 水里有怪物守着的，头一下是开打；打赢了再放小艇
             bool foe=false;for(auto &t:troves)foe|=t.id==troveNow&&t.guard;if(foe&&fought)abort();const int id=troveNow;
             if(duty.out){if(foe)return;if(![self lower]||!duty.then)abort();fprintf(stderr,"LAND asked while the watch is out\n");void(^next)(void)=duty.then;duty.then=^{next();if(!townTask)abort();stage=2;};stage=12;return;}      // 条子还没交（水手正说着“发现了某某”）时点的登岸：记下了，说完接着登，点的这一下不许丢
-            if(![self lower]||townTask==foe)abort();if(foe){fought=true;fprintf(stderr,"GUARD fight for %d\n",id);stage=11;__weak OceanView *me=self;[NSTimer scheduledTimerWithTimeInterval:1.5 repeats:YES block:^(NSTimer *c){OceanView *me_=me;if(stage!=11||!me_){[c invalidate];return;}static int beat=0;if(++beat%10==0)fprintf(stderr,"GUARD waits 战中 %d 醒着 %d 备着 %d 停着 %d 有船 %d 装着 %d\n",int(engaged.load()),!me_->townAsleep,int(me_->battleReady),int(me_->halted),int([me_ sailsUp]),int(waking120));if(waking120||!engaged.load())[me_ keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:me_.window.windowNumber context:nil characters:@"\r" charactersIgnoringModifiers:@"\r" isARepeat:NO keyCode:36]];}];}else stage=2;return;      // 战报开着时海面不走拍子，靠那只钟把战报按掉
+            if(![self lower]||townTask==foe)abort();if(foe){fought=true;fprintf(stderr,"GUARD fight for %d\n",id);stage=11;__weak OceanView *me=self;[NSTimer scheduledTimerWithTimeInterval:1.5 repeats:YES block:^(NSTimer *c){OceanView *me_=me;if(stage!=11||!me_){[c invalidate];return;}static int beat=0;if(++beat%10==0&&me_->sea&&!me_->townTask)fprintf(stderr,"GUARD waits 战中 %d 醒着 %d 备着 %d 停着 %d 有船 %d 装着 %d\n",int(engaged.load()),!me_->townAsleep,int(me_->battleReady),int(me_->halted),int([me_ sailsUp]),int(waking120));if(waking120||!engaged.load())[me_ keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:me_.window.windowNumber context:nil characters:@"\r" charactersIgnoringModifiers:@"\r" isARepeat:NO keyCode:36]];}];}else stage=2;return;      // 战报开着时海面不走拍子，靠那只钟把战报按掉
         }
         if(stage==11){static int calm=0;if(engaged.load()||!townAsleep||battleReady){calm=0;return;}
             if(++calm>120&&![self sailsUp]&&!halted){fprintf(stderr,"GUARD done, troves %zu\n",troves.size());stage=0;smokeStep=100;}return;}      // 船打着打着漂开了，照头一回那样再停到岸边
-        if(stage==1&&i%300==299)fprintf(stderr,"GUARD boat %d now %d hail %d shore %.0f land %d hunting %d\n",int(hud->boatOn),troveNow,int(hud->hailOn),n.sea.shore(n.pos),int(troveLand),int(n.hunting));
+        if(stage==1&&i%300==299)fprintf(stderr,"GUARD boat %d now %d hail %d shore %.0f land %d hunting %d 守着 %x 船队 %d 画面 %.0f,%.0f\n",int(hud->boatOn),troveNow,int(hud->hailOn),n.sea.shore(n.pos),int(troveLand),int(n.hunting),troves.empty()?0:troves[0].guard,int(sea->strangers97),hud->boatAt.x,hud->boatAt.y);
         if(stage==1&&i>1500)abort();
         if(stage==2&&townAsleep){                           // 登完岸回到原处，停两秒让内核对完账，接着进城
-            static int back=i;if(i<back+120)return;
+            static int back=i;if(i<back+120||duty.out||duty.up)return;      // 正值班的时候按进城会记下来等一等，不是当场进，别拿它当没进成
+           
             if(n.berthed||halted)abort();fprintf(stderr,"LANDED and back at sea\n");      // 宝物就在一座港门口的话，“入港”还指着那座，挪走要一起清
            
             double t=n.time;n.reset(47);n.door=-1;n.time=t+90.;key(36,@"\r");if(!n.berthed)abort();key(35,@"p");if(!townTask)abort();stage=3;return;
@@ -282,6 +283,7 @@ static bool roomy(){
         if(stage==1&&n.canDock()&&n.speed<.05&&!duty.up&&!duty.out&&!duty.call){static int still=i;if(i<still+90)return;fprintf(stderr,"STATION at the road, asks again\n");key(36,@"\r");if(n.berthed||!duty.call)abort();stage=2;}
         return;
     }
+    if(i==4&&(duty.out||duty.up)){smokeStep=4;return;}      // 起来就在值班、有人说话：外头的走查点完再进港
     if(i==4){
         if(!n.canDock()){double t=n.time;n.reset(50);n.time=t;}          // 接着打过仗的航程测：挪到雅加达门口
         key(36,@"\r");if(!n.berthed)abort();key(35,@"p");if(!townTask)abort();stage=1;when=n.time;return;}

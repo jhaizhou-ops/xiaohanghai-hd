@@ -14,11 +14,12 @@ int display_calm(void){return UIAccessibilityIsReduceMotionEnabled();}
 int display_calm(void){return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;}
 #endif
 #if TARGET_OS_IPHONE
-int display_here(void){return 0;}int display_full(void){return 1;}void display_full_set(int on){(void)on;}int display_fine(void){return LOOK_FAST;}void display_fine_set(int on){(void)on;}void display_fine_say(char *to,int n){if(n>0)*to=0;}void display_sized(int w,int h){(void)w;(void)h;}unsigned display_turns(void){return 0;}void display_window(void *w){(void)w;}void display_turned(int on){(void)on;}
+int display_here(void){return 0;}int display_drag(void){return 1;}void display_drag_flip(void){}int display_full(void){return 1;}void display_full_set(int on){(void)on;}int display_fine(void){return LOOK_FAST;}void display_fine_set(int on){(void)on;}void display_fine_say(char *to,int n){if(n>0)*to=0;}void display_sized(int w,int h){(void)w;(void)h;}unsigned display_turns(void){return 0;}int display_hz(void){return 60;}void display_window(void *w){(void)w;}void display_turned(int on){(void)on;}
 #else
 static __weak NSWindow *stageWin;static _Atomic int full_,fine_=-1;static _Atomic unsigned dTurns;static double turnAt;      // 几时开始切的，0 是没在切
 static BOOL turning(void){return turnAt&&CACurrentMediaTime()-turnAt<5;}      // 系统偶尔切不成又不说，五秒以后就不等它了
 int display_here(void){static int k=-1;if(k<0)k=!getenv("HUD_SCREEN");return k;}      // HUD_SCREEN：在电脑上出手机样子的图，也照手机不出这两样
+int display_drag(void){return display_here()&&option_get(OPTION_TURN_BACK)?-1:1;}void display_drag_flip(void){option_set(OPTION_TURN_BACK,!option_get(OPTION_TURN_BACK));}
 
 int display_full(void){return atomic_load(&full_);}
 unsigned display_turns(void){return atomic_load(&dTurns);}
@@ -28,18 +29,19 @@ int gpu_tight(void);static int tight(void){return gpu_tight();}      // 四个 G
 static int tight(void){return 0;}
 #endif
 static NSString *const LOOK=@"look";static _Atomic int winW=3840,winH=2160;
-int display_fine(void){                                      // FINE=0/1/2：测试时定死
+int display_fine(void){                                      // FINE=0/1/2/3：测试时定死
     int f=atomic_load(&fine_);if(f>=0)return f;const char *e=getenv("FINE");NSNumber *was=e?nil:[NSUserDefaults.standardUserDefaults objectForKey:LOOK];
-    f=e?atoi(e):[was isKindOfClass:NSNumber.class]?was.intValue:MTLCreateSystemDefaultDevice().lowPower||tight()?LOOK_FAST:LOOK_1080;f=MAX(0,MIN(LOOKS-1,f));atomic_store(&fine_,f);return f;
+    f=e?atoi(e):[was isKindOfClass:NSNumber.class]?was.intValue<0?LOOK_OLD:was.intValue:MTLCreateSystemDefaultDevice().lowPower||tight()?LOOK_FAST:LOOK_1080;f=MAX(0,MIN(LOOKS-1,f));atomic_store(&fine_,f);return f;
 }
 void display_fine_set(int look){
-    const int now=display_fine();if(look<0)look=(now+(look==-2?LOOKS-1:1))%LOOKS;if(look==now||look>=LOOKS)return;atomic_store(&fine_,look);if(!getenv("FINE"))[NSUserDefaults.standardUserDefaults setObject:@(look) forKey:LOOK];atomic_fetch_add(&dTurns,1);
+    const int now=display_fine();if(look<0){static const int ring[LOOKS]={LOOK_FAST,LOOK_OLD,LOOK_1080,LOOK_4K};int i=0;while(ring[i]!=now)i++;look=ring[(i+(look==-2?LOOKS-1:1))%LOOKS];}if(look==now||look>=LOOKS)return;atomic_store(&fine_,look);if(!getenv("FINE"))[NSUserDefaults.standardUserDefaults setObject:@(look==LOOK_OLD?-1:look) forKey:LOOK]/* 老电脑记成 -1：换回没有这一档的旧版，读出来是性能模式，不是 4K */;atomic_fetch_add(&dTurns,1);
     dispatch_async(dispatch_get_main_queue(),^{[NSNotificationCenter.defaultCenter postNotificationName:DISPLAY_TURNED object:nil];});
 }
+int display_hz(void){return display_fine()==LOOK_OLD?30:60;}
 void display_sized(int w,int h){if(atomic_exchange(&winW,w)!=w|atomic_exchange(&winH,h)!=h)atomic_fetch_add(&dTurns,1);}
 void display_fine_say(char *to,int n){
     const int w=atomic_load(&winW),h=atomic_load(&winH),look=display_fine();
-    if(look==LOOK_4K&&w<3840&&h<2160)snprintf(to,n,"4K　眼下只到 %d×%d",w,h);else snprintf(to,n,"%s",look==LOOK_4K?"4K":look==LOOK_1080?"1080P":"性能模式");
+    if(look==LOOK_4K&&w<3840&&h<2160)snprintf(to,n,"4K　眼下只到 %d×%d",w,h);else snprintf(to,n,"%s",look==LOOK_4K?"4K":look==LOOK_1080?"1080P":look==LOOK_OLD?"老电脑　每秒 30 张，浪花少":"性能模式");
 }
 static BOOL isFull(NSWindow *w){return (w.styleMask&NSWindowStyleMaskFullScreen)!=0;}
 void display_full_set(int on){

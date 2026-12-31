@@ -19,7 +19,7 @@ static passage::Ashore ashore;                                  // 小艇从哪�
     }
     fprintf(stderr,"HUNT %zu within %.0f\n",troves.size(),troveReach);
 }
-// 赶路赶在高处：前头有没到过的城、没见过的村庄，水手喊一声，用原版的原话。船自己慢一慢，镜头往那边偏一点；不理就接着赶。一处一趟只喊一回。名胜另有一套（wonder.inc）
+// 赶路赶在高处：前头有没到过的城、没见过的村庄，水手喊一声，用原版的原话。船自己慢一慢，镜头不动；不理就接着赶。一处一趟只喊一回。名胜另有一套（wonder.inc）
 // 喊得密了反而没人听：两回之间至少隔 8 秒、半天航程；一片没去过的岸只喊最近的一处，它周围 Shore 以内的也算喊过了。岸上的高旗照样立着
 -(void)callOut {
     constexpr double Shore=1500,Rest=8,Leg=45;static array<bool,CHART_SITES> told{};static double until=0,quiet=0,sailed=-1e9;static int at=-1,seat=0;
@@ -30,7 +30,7 @@ static passage::Ashore ashore;                                  // 小艇从哪�
         const double sight=520+1.15*n.speed*n.haste;double least=sight;auto fresh=[&](int i){return !n.discovered[i]&&!(i<97&&n.shut[i]);};
         for(int i=0;i<CHART_SITES;i++){if(told[i]||!fresh(i))continue;const auto d=passage::rel(n.sea.ports[i].town,n.pos);const double l=d.len();if(l<least&&d.dot(passage::unit(n.course))>-.2*l)least=l,at=i;}
         if(at<0)return;int hushed=0;for(int i=0;i<CHART_SITES;i++)if(fresh(i)&&!told[i]&&passage::rel(n.sea.ports[i].town,n.sea.ports[at].town).len()<Shore)told[i]=true,hushed++;
-        until=now+3.6;quiet=now+Rest;sailed=n.time;seat=0;if(!n.riding())n.lull=2.4;const auto d=passage::rel(n.sea.ports[at].town,n.pos);if(!n.cameraRig.still())n.cameraRig.glance(n.view+.45*passage::delta(d.angle()+M_PI_2,n.view)),n.cameraRig.peek=2.6;
+        until=now+3.6;quiet=now+Rest;sailed=n.time;seat=0;if(!n.riding())n.lull=2.4;
         fprintf(stderr,"CALL %d %.0f away day %.2f with %d\n",at,least,n.time/90,hushed-1);
     }
     // 字写在船边；那儿正插着旗就换一边、挪高挪低，挑一处不压旗的。挑定了只要没压上就不动
@@ -65,7 +65,7 @@ static passage::Ashore ashore;                                  // 小艇从哪�
     if(fresh||passage::rel(n.pos,troveFrom).len()>6){troveFrom=n.pos;troveShore=t.at;troveLand=t.w>0?[self strand:n.pos]:true;if(t.w<=0&&passage::rel(t.at,n.pos).len()>troveReach)troveShore=passage::Ashore::strand(n.sea,n.pos,t.grave);}
     auto q=passage::rel(troveShore,n.pos);
     if(fresh){                                               // 刚望见：倍速收回来，视线转过去
-        troveNow=t.id;if(!n.cameraRig.still()&&q.len()>1)n.cameraRig.glance(n.view+passage::delta(q.angle()+M_PI_2,n.view));
+        troveNow=t.id;n.look(troveShore);
         fprintf(stderr,"HAIL %d at %.0f,%.0f shore %.0f\n",t.id,n.pos.x,n.pos.y,q.len());
     }
     auto &p=sea->p;NSSize z=self.sheet;double size=sea->unit(sea->caravel),m=1.015*MIDDLE_H/p.distance*size;const CGPoint deck=[self glass:p.focus.x deep:p.distance up:0];
@@ -73,8 +73,9 @@ static passage::Ashore ashore;                                  // 小艇从哪�
     BOOL see=a.x>70&&a.x<z.width-70,left=!see||a.x>sx-40;
     sx=clamp(sx,left?700.:120.,left?z.width-60:z.width-700.);sy=clamp(sy,260.,z.height-420.);
     put97(hud->hail.text,t.guard?@"提督！水里有怪物守着！":@"提督！岸上有古迹！");hud->hail.big=1;hud->hail.flip=!left;hud->hailAt=CGPointMake(sx,sy);hud->hailOn=YES;
-    const bool risen=t.guard>=0xca&&t.guard<=0xcd&&!sea->strangers97;put97(hud->boat.text,hand_now()==HAND_PAD?[NSString stringWithFormat:@"⟦%s⟧　%@",hand_word(ACT_OK),risen?@"迎战怪物":@"放下小艇"]:risen?@"点水面　迎战怪物":@"点岸边　放下小艇");hud->boat.big=0;hud->boat.flip=a.x>z.width-460||(a.x>z.width-800&&a.y>z.height-560);   // 别压着罗盘
-    hud->boatAt=a;hud->boatOn=hud->land=see&&troveLand&&(!t.guard||risen);
+    if(!see){const auto e=passage::seaEye(passage::rel(troveShore,n.pos),n.view);a=CGPointMake(e.x<0?110:z.width-110,z.height*.46);}      // 登岸点在画外、在身后：视线转过去看一眼又回到船头，提示不许跟着没了，停在靠它那一侧的画边，照样点得到、按得着
+    const bool risen=t.guard>=0xca&&t.guard<=0xcd&&!sea->strangers97;put97(hud->boat.text,hand_now()==HAND_PAD?[NSString stringWithFormat:@"⟦%s⟧　%@",hand_word(ACT_OK),risen?@"迎战怪物":@"放下小艇"]:!see?risen?@"点这里　迎战怪物":@"点这里　放下小艇":risen?@"点水面　迎战怪物":@"点岸边　放下小艇");hud->boat.big=0;hud->boat.flip=a.x>z.width-460||(a.x>z.width-800&&a.y>z.height-560);   // 别压着罗盘
+    hud->boatAt=a;hud->boatOn=troveLand&&(!t.guard||risen);hud->land=see&&hud->boatOn;
     if(risen&&!troveBeast&&!battleReady&&!engaged.load()){      // 趁还没开打先把那场海战造好
         troveBeast=t.guard;Meeting97 m;{std::lock_guard<std::recursive_mutex> lock(sceneGate);sea->prowler=t.guard;sea->adrift=false;sea->carvedHere=troveFigure;m=sea->meeting97(weather);sea->prowler=0;}
         m.demo=getenv("DUEL_DEMO");battle97Prepare(&m);battleReady=YES;

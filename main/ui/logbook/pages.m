@@ -12,7 +12,7 @@
 #include <mach/mach_time.h>
 enum{CREW,SHIPS,FLEETS,GOODS,RUMORS,SHELF,TABS};
 enum{PLAIN,PICK_ITEM,PICK_PERSON,MORE,PICK_SHIP};
-enum{A_=1,B_=2,X_=4,Y_=8,PINCH_=16,TL=64,TR=128,ZR_=512,PLUS=1024,MINUS=2048,LEFT=0x1000,UP=0x2000,RIGHT=0x4000,DOWN=0x8000};
+enum{A_=1,B_=2,X_=4,Y_=8,PINCH_=16,FOLD_=16,TL=64,TR=128,ZL_=256,ZR_=512,PLUS=1024,MINUS=2048,LEFT=0x1000,UP=0x2000,RIGHT=0x4000,DOWN=0x8000};
 enum{HIT_KEY,HIT_TAB,HIT_ROW,HIT_SLOT,HIT_PICK,HIT_SHIP};
 static int tab,sel[TABS],top[TABS],focus,slot,mode,pick,pickTop,cand[LB_ITEMS+1],nCand,dirty;
 static NSString *toast;static uint64_t toastAt;
@@ -22,7 +22,7 @@ static const char *const SKILL[10]={"生命力","统率力","驾驶术","测量�
 static const char *const STAT[6]={"体力","敏捷","魅力","智力","精神","运气"};      // 人物 +0xf 起六格，次序照原函数 e3600；e9e90 那六个名字是按雷达图的位置排的，不是这个
 static NSString *U(const char *s){return @(s);}
 static int count(int t){return t==CREW?lb.nPeople:t==SHIPS?lb.nShips:t==FLEETS?lb.nFleets:t==GOODS?lb.nItems:t==SHELF?53:lbRumors.n+(lbRumors.map>=0);}
-static LBItem *itemOf(int id){static LBItem t;for(int i=0;i<lb.nItems;i++)if(lb.items[i].id==id)return &lb.items[i];(void)t;return NULL;}
+static LBItem *itemOf(int id){for(int i=0;i<lb.nItems;i++)if(lb.items[i].id==id)return &lb.items[i];for(int i=0;i<lb.nWorn;i++)if(lb.worn[i].id==id)return &lb.worn[i];return NULL;}
 static NSString *effect(LBItem *t){return t&&t->skill<10&&t->bonus?F(@"%@ +%d",zh(t->skillName),t->bonus):@"";}
 
 static void topLine(void);static CGFloat lineWide(void);
@@ -55,23 +55,26 @@ static void hullOf(int type,const char *name,CGRect r){      // 三艘终极船�
 #include "seal.h"
 #include "scene.h"
 #include "../../play/casino/gems.h"
+static NSString *cantChange(const LBPerson *p);             // 下面
+static NSString *farFigure(const LBItem *t){return *t->fleet?F(@"%@编在%@里。解散这支舰队，再把船编进自己的船队，才能拆下来。",zh(t->holder),zh(t->fleet)):F(@"%@停在船坞里。把它编进自己的船队，才能拆下来。",zh(t->holder));}      // 不在跟前的船上的船首像，怎样才拆得下来
 #include "stage.h"
 static void drawRumors(void),rmPress(unsigned b),drawShelf(void),shPress(unsigned b);static int rmPlate(int item);
 static int shRow,shMax;static CGFloat shDrag=26;static void shRoll(int),shSlid(void);      // 收藏那页的纸滑下去几格、最多几格；一格在画布上多高
 static NSString *said(void){                             // 日志这几页要说的话
-    if(toast)return toast;if(mode||tab!=CREW||!focus)return nil;LBPerson *p=&lb.people[sel[CREW]];LBItem *t=p->item[slot]!=NOITEM?itemOf(p->item[slot]):NULL;return t?zh(t->text):@"这一格空着，挑一件换上";
+    if(toast)return toast;if(mode||tab!=CREW||!focus)return nil;LBPerson *p=&lb.people[sel[CREW]];LBItem *t=p->item[slot]!=NOITEM?itemOf(p->item[slot]):NULL;return t?zh(t->text):lb_can_change(p->id)?@"这一格空着，挑一件换上":cantChange(p);
 }
 static int mountable(LBItem *t){return mineN()&&lb_can_mount(t->id);}
 static void rite(int hull,int item,NSString *ship);         // figure/page.h：船头换上新像那一幕
 static void foot(void){
     CGFloat x=!phone&&(mode==PICK_ITEM||(tab==GOODS&&mode!=PICK_PERSON&&mode!=PICK_SHIP))?1796:1868;   // 绒布盒右下有铜角，按键让开
     KEY(@"B",mode||focus?@"返回":@"合上日志",B_)
-    if(mode==PICK_ITEM){if(lb.people[sel[CREW]].item[slot]!=NOITEM)KEY(@"Y",@"收回仓库",Y_)if(!byTouch())KEY(@"A",@"换上",A_)}else if(mode==PICK_PERSON||mode==MORE){if(!byTouch())KEY(@"A",mode==MORE?@"打开":@"交给",A_)}else if(mode==PICK_SHIP){KEY(@"A",@"装上",A_)}
+    if(mode==PICK_ITEM){if(lb.people[sel[CREW]].item[slot]!=NOITEM)KEY(@"Y",@"收回仓库",Y_)if(!byTouch())KEY(@"A",@"换上",A_)}else if(mode==PICK_PERSON||mode==MORE){if(!byTouch()&&(mode==MORE||lb_can_change(lb.people[pick].id)))KEY(@"A",mode==MORE?@"打开":@"交给",A_)}else if(mode==PICK_SHIP){KEY(@"A",@"装上",A_)}
     else{
         KEY(@"X",@"更多记录",X_)
         if(atomic_load(&lbGlass)&&!focus){if(tab==CREW)KEY(@"−",@"上甲板",MINUS)if(tab==SHIPS)KEY(@"−",@"分配水手",MINUS)}
-        if(tab==CREW&&lb.nPeople){if(focus){if(lb.people[sel[CREW]].item[slot]!=NOITEM)KEY(@"Y",@"收回仓库",Y_)if(!byTouch())KEY(@"A",@"更换",A_)}else if(!byTouch())KEY(@"A",@"装备",A_)}     // 手指直接点桌上那一格
-        if(tab==GOODS&&lb.nItems&&lb.items[sel[GOODS]].id<LB_HEIR){LBItem *t=&lb.items[sel[GOODS]];if(lb_usable(t->id))KEY(@"A",@"使用",A_)else if(t->kind>=2&&t->kind<=4)KEY(@"A",t->owner>=0?@"转交":@"交给海员",A_)else if(t->ship>=0)KEY(@"A",t->id==LB_DEMON?@"拆掉":@"收回仓库",A_)else if(mountable(t))KEY(@"A",@"装到船上",A_)if(sageName())KEY(@"Y",F(@"问问%@",sageName()),Y_)}
+        if(tab==CREW&&lb.nPeople&&lb_can_change(lb.people[sel[CREW]].id)){if(focus){if(lb.people[sel[CREW]].item[slot]!=NOITEM)KEY(@"Y",@"收回仓库",Y_)if(!byTouch())KEY(@"A",@"更换",A_)}else if(!byTouch())KEY(@"A",@"装备",A_)}     // 手指直接点桌上那一格。换不了的不给钮，纸上写着怎样才能换
+        if(tab==GOODS&&lb.nItems&&lb.items[sel[GOODS]].id<LB_HEIR){LBItem *t=&lb.items[sel[GOODS]];if(lb_usable(t->id))KEY(@"A",@"使用",A_)else if(!*t->fleet&&t->kind>=2&&t->kind<=4)KEY(@"A",t->owner>=0?@"转交":@"交给海员",A_)else if(t->ship>=0&&!*t->fleet&&!*t->dock)KEY(@"A",t->id==LB_DEMON?@"拆掉":@"收回仓库",A_)else if(mountable(t))KEY(@"A",@"装到船上",A_)if(sageName())KEY(@"Y",F(@"问问%@",sageName()),Y_)}
+        if(tab==GOODS&&lb.nItems&&!byTouch())KEY(@"ZR",@"换一类",ZR_)      // 手指点那排签、横着划
         if(tab==SHELF&&shMax&&!byTouch())KEY(@"A",shRow<shMax?@"往下看":@"回到开头",A_)
         if(tab==FLEETS&&lb.nFleets)KEY(@"A",@"详细",A_)
         if(tab==RUMORS&&lbRumors.map>=0&&!sel[RUMORS])KEY(@"A",@"看残片",A_)
@@ -167,6 +170,9 @@ static void candSort(int who){
     int key[LB_ITEMS+1];for(int i=0;i<nCand;i++)key[i]=lb_can_take(cand[i])*2000+lb_active(who,slot,cand[i])*1000+itemOf(cand[i])->bonus;
     for(int i=1;i<nCand;i++){const int c=cand[i],k=key[i];int j=i;for(;j&&key[j-1]<k;j--)cand[j]=cand[j-1],key[j]=key[j-1];cand[j]=c;key[j]=k;}
 }
+static NSString *cantChange(const LBPerson *p){             // 换不了装备，说清为什么：领着船队在外的，解散了才换得了
+    for(int i=0;p->fleet>=0&&i<lb.nFleets;i++)if(lb.fleets[i].id==p->fleet)return F(@"%@ 领着%@在外，解散舰队后才能换装备",zh(p->name),zh(lb.fleets[i].name));return F(@"%@ 的装备眼下不能更换",zh(p->name));
+}
 static void refuse(int r,LBItem *t){say(r==1?F(@"%@ 靠这件宝物才能胜任现职，不能转走",zh(t->holder)):@"换下现有的宝物，此人就不能胜任现职了");}
 static void step(int *v,int d,int n){int o=*v;*v=MAX(0,MIN(n-1,*v+d));if(*v!=o){dirty=1;lb_sound(SE_MOVE);}}
 static int press(unsigned b){                              // 返回 1 表示合上
@@ -189,7 +195,7 @@ static int press(unsigned b){                              // 返回 1 表示合
         if(b&B_)mode=0;if(b&LEFT)step(&pick,-1,lb.nPeople);if(b&RIGHT)step(&pick,1,lb.nPeople);if(b&UP)step(&pick,-4,lb.nPeople);if(b&DOWN)step(&pick,4,lb.nPeople);
         if(b&A_&&lb.nPeople){
             LBPerson *p=&lb.people[pick];
-            if(!lb_can_change(p->id))say(F(@"%@ 的装备眼下不能更换",zh(p->name)));
+            if(!lb_can_change(p->id))say(cantChange(p));
             else if(t.owner==p->id)say(@"本来就在此人身上");
             else{int k=lb_slot_for(p->id,t.id);if(k==6)k=t.kind==2?0:t.kind==3?1:6;
                 if(k==6){sel[CREW]=pick;goTab(CREW);focus=1;slot=2;say(@"饰品格已满，先选要换下的那一格");return 0;}
@@ -199,7 +205,7 @@ static int press(unsigned b){                              // 返回 1 表示合
     }
     if(mode==PICK_SHIP){                                     // 哪条船：左右换船，后果写在纸上，装上就演船头换像那一幕，和船厂里换的一样
         const int n=mineN();if(b&B_)mode=0;if(b&LEFT)step(&pick,-1,n);if(b&RIGHT)step(&pick,1,n);
-        if(b&A_&&pick<n){const int id=lb.items[sel[GOODS]].id,ship=lb.ships[pick].id,was=lb.ships[pick].figure;NSString *it=zh(lb.items[sel[GOODS]].name),*on=shipCalled(&lb.ships[pick]),*old=was==NOITEM?nil:zh(itemOf(was)->name);
+        if(b&A_&&pick<n){const int id=lb.items[sel[GOODS]].id,ship=lb.ships[pick].id,was=lb.ships[pick].figure;NSString *it=zh(lb.items[sel[GOODS]].name),*on=shipCalled(&lb.ships[pick]),*old=was==NOITEM?nil:zh(lb.ships[pick].figureName);
             if(lb_mount(id,ship)){mode=0;away(^{rite(lb_hull(ship),id,on);});say(old?F(was==LB_DEMON?@"「%@」装上了%@，「%@」毁了":@"「%@」装上了%@，「%@」收回仓库",it,on,old):F(@"「%@」装上了%@",it,on));}}
         return 0;
     }
@@ -212,7 +218,7 @@ static int press(unsigned b){                              // 返回 1 表示合
         if(!focus){if(b&LEFT)step(&sel[CREW],-1,lb.nPeople);if(b&RIGHT)step(&sel[CREW],1,lb.nPeople);if(b&(A_|DOWN)){focus=1;slot=0;if(b&DOWN)lb_sound(SE_MOVE);}}   // 左右换人，向下看桌上的装备
         else{
             if(b&LEFT)step(&slot,-1,5);if(b&RIGHT)step(&slot,1,5);if(b&UP){focus=0;lb_sound(SE_MOVE);}
-            if(b&(A_|Y_)&&!lb_can_change(p->id))say(F(@"%@ 的装备眼下不能更换",zh(p->name)));
+            if(b&(A_|Y_)&&!lb_can_change(p->id))say(cantChange(p));
             else if(b&A_){nCand=lb_equip_list(p->id,slot,cand);candSort(p->id);if(nCand){mode=PICK_ITEM;pick=pickTop=0;}else say(slot==0?@"没有别的武器可换":slot==1?@"没有别的防具可换":@"没有别的饰品可换");}
             else if(b&Y_&&p->item[slot]!=NOITEM){NSString *n=zh(itemOf(p->item[slot])->name);int r=lb_unequip(p->id,slot);if(r)refuse(r,NULL);else{readKeep();say(F(@"「%@」已收回仓库",n));}}
         }
@@ -221,10 +227,12 @@ static int press(unsigned b){                              // 返回 1 表示合
     if(tab==FLEETS&&lb.nFleets){int d=b&LEFT?-1:b&RIGHT?1:b&UP?-5:b&DOWN?5:0;if(d)step(&sel[FLEETS],d,lb.nFleets);if(b&A_)original(LB_FLEET,sel[FLEETS]);}
     if(tab==RUMORS)rmPress(b);if(tab==SHELF)shPress(b);
     if(tab==GOODS&&lb.nItems){
-        if(b&LEFT)step(&sel[GOODS],-1,lb.nItems);if(b&RIGHT)step(&sel[GOODS],1,lb.nItems);if(b&UP&&sel[GOODS]>=velvetPer)step(&sel[GOODS],-velvetPer,lb.nItems);if(b&DOWN&&sel[GOODS]/velvetPer<(lb.nItems-1)/velvetPer)step(&sel[GOODS],velvetPer,lb.nItems);
+        gsFill();if(b&(ZR_|ZL_)){gsTurn(b&ZL_?-1:1);return 0;}if(b&LEFT)gsStep(-1);if(b&RIGHT)gsStep(1);if(b&UP&&gsAt()>=velvetPer)gsStep(-velvetPer);if(b&DOWN&&gsAt()/velvetPer<(gsN-1)/velvetPer)gsStep(velvetPer);
         LBItem *t=&lb.items[sel[GOODS]];if(t->id>=LB_HEIR){if(b&A_)say(@"到手就起作用，不用交给谁带着");return 0;}if(b&Y_){sageSay(t->id,^{drawPage();});dirty=1;return 0;}
         if(b&A_&&lb_usable(t->id)){if(t->id<24){const int id=t->id;away(^{lb_remedy(id);});}else{lb_gesture(0,0);rmPlate(t->id);}}
+        else if(b&A_&&t->ship>=0&&(*t->fleet||*t->dock));      // 拆不下来的：右边纸上写着怎么才拆得下来，不再弹一条（弹了会留到换下一件，小屏上还盖住分类签）
         else if(b&A_&&t->ship>=0){NSString *n=zh(t->name),*on=zh(t->holder);const int r=lb_unship(t->id);if(r){readKeep();say(r==2?F(@"「%@」毁了，%@可以再进船厂改造",n,on):F(@"「%@」已收回仓库",n));}}
+        else if(b&A_&&*t->fleet)say(F(@"%@ 领着%@在外，解散舰队后才能收回来",zh(t->holder),zh(t->fleet)));
         else if(b&A_&&mountable(t)){mode=PICK_SHIP;pick=0;}
         else if(b&A_){if(t->kind>=2&&t->kind<=4&&lb.nPeople){mode=PICK_PERSON;pick=pickTop=0;}else say(@"这件宝物不能佩戴");}
     }
@@ -234,20 +242,20 @@ static int tapped(CGFloat x,CGFloat y){                    // 点人、点船是
     for(int i=nHit-1;i>=0;i--)if(CGRectContainsPoint(hit[i].r,CGPointMake(x,y))){
         int w=hit[i].what,a=hit[i].arg;if(mode==PICK_SHIP&&w==HIT_ROW){dirty=1;if(pick==a)return press(A_);pick=a;lb_sound(SE_MOVE);return 0;}if(mode&&w!=HIT_PICK&&w!=HIT_KEY)return 0;dirty=1;
         if(w==HIT_KEY)return press(a);
-        if(w==HIT_TAB){goTab(a);return 0;}
+        if(w==HIT_TAB){if(a>=SORT_HIT)gsPick(a-SORT_HIT);else goTab(a);return 0;}
         if(w==HIT_PICK){pick=a;return press(A_);}
         if(w==HIT_SLOT){focus=1;slot=a;return press(A_);}
-        if(w==HIT_ROW){if(sel[tab]==a&&!focus)return press(A_);sel[tab]=a;focus=0;return 0;}
+        if(w==HIT_ROW){if(tab==GOODS)a=gsList[MIN(a,gsN-1)];if(sel[tab]==a&&!focus)return press(A_);sel[tab]=a;focus=0;return 0;}
     }
     return mode?press(B_):0;
 }
-// 手指：横着甩是换一个人、一条船、一支舰队、一条传闻，宝物盒里换页签；竖着拖滚绒布盒
-static int swiped(unsigned b){if(!byTouch()||!(b&(TL|TR)))return b;const int d=b&TR?RIGHT:LEFT;if(mode==PICK_ITEM||mode==MORE)return b&~(TL|TR);if(mode||tab!=GOODS){if(!mode)focus=0;return (b&~(TL|TR))|d;}return b;}
+// 手指：横着甩是换一个人、一条船、一支舰队、一条传闻，宝物盒里换一类，和买卖宝物那页一样；竖着拖滚绒布盒
+static int swiped(unsigned b){if(!byTouch()||!(b&(TL|TR)))return b;const int d=b&TR?RIGHT:LEFT;if(mode==PICK_ITEM||mode==MORE)return b&~(TL|TR);if(!mode&&tab==GOODS)return (b&~(TL|TR))|(b&TR?ZR_:ZL_);if(!mode)focus=0;return (b&~(TL|TR))|d;}
 static void rolled(int r){
     if(r&&!mode&&tab==SHELF){shRoll(r);return;}
     if(r&&!mode&&tab!=GOODS&&count(tab)){sel[tab]=MAX(0,MIN(count(tab)-1,sel[tab]+(r>0?1:-1)));focus=0;dirty=1;return;}      // 鼠标滚轮：换一个人、一条船、一支舰队、一条传闻
-    const int box=mode==PICK_ITEM,rows=velvetRows,per=velvetPer,n=box?nCand:lb.nItems;int *v=box?&pick:&sel[GOODS],*t=box?&pickTop:&top[GOODS];if(!r||!(box||(!mode&&tab==GOODS))||n<=rows*per)return;
-    *t=MAX(0,MIN((n+per-1)/per-rows,*t+r));while(*v/per<*t)*v+=per;while(*v/per>=*t+rows)*v-=per;*v=MIN(n-1,*v);dirty=1;      // 滚的是盒子，选中的那件留在看得见的地方
+    const int box=mode==PICK_ITEM,rows=velvetRows,per=velvetPer,n=box?nCand:gsN;int at=gsAt();int *v=box?&pick:&at,*t=box?&pickTop:&top[GOODS];if(!r||!(box||(!mode&&tab==GOODS))||n<=rows*per)return;
+    *t=MAX(0,MIN((n+per-1)/per-rows,*t+r));while(*v/per<*t)*v+=per;while(*v/per>=*t+rows)*v-=per;*v=MIN(n-1,*v);if(!box)sel[GOODS]=gsList[at];dirty=1;      // 滚的是盒子，选中的那件留在看得见的地方
 }
 int logbook_info(void){
     lb_read();for(int t=0;t<TABS;t++)if(sel[t]>=count(t))sel[t]=top[t]=0;focus=mode=0;toast=nil;dirty=1;nHit=0;lb_pad();
@@ -388,6 +396,7 @@ void logbook_crest(void){
 #include "pinch.h"
 #include "../../play/tavern/page.h"
 #include "dues.h"
+#include "grant.h"
 #include "../../play/lantern/page.h"
 #include "tavern.h"
 #include "../../play/landmark/wonders.h"

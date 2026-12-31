@@ -23,7 +23,7 @@ static std::atomic<int> plotTurn;                           // 后台排路排�
     if(ashore&&sea->nav.canDock()){ashore=false;[self enter];[self visitTown];if(!sea)return;}
     {
         std::lock_guard<std::recursive_mutex> lock(sceneGate);
-        {HudStep cost("抄航行状态");[self doorSign];hud->leaps=[self leaps];[hud read:*sea];}[self lookOut];[self callOut];[self raidSign];[self probeSign];[self omenSay];hud->held=frozen&&!hud->chart&&!hud->menu&&!hud->told;hud->calm=frozen;
+        {HudStep cost("抄航行状态");[self doorSign];hud->leaps=[self leaps];[hud read:*sea];}[self lookOut];[self callOut];[self raidSign];[self probeSign];[self slowSign];[self omenSay];hud->held=frozen&&!hud->chart&&!hud->menu&&!hud->told;hud->calm=frozen;
         if(sea->handVeil&&!hand.kind&&fabs(sea->handRing-sea->handSeen)<.002)sea->handVeil=false;
         if(frozen&&!hud->chart&&!hud->menu&&(!hud->told||(hud->toldAt&&![hud telling]))&&!halted&&!hand.kind&&!sea->handVeil&&!sea->handSpin&&passage::FollowCamera::settled())halted=YES;   // 天色换好了，画面重新停住
     }
@@ -38,7 +38,7 @@ static std::atomic<int> plotTurn;                           // 后台排路排�
 -(void)toggleMap {
     [self refreshRoute];
     if(!hud->chart){const double t=CACurrentMediaTime();[self askRoutes];const double u=CACurrentMediaTime();[hud openChart];if(sea->nav.pinned&&seaHere(sea->nav,sea->nav.pin)==hud->area)[self pointAt:sea->nav.pin wet:sea->nav.sea.distance(sea->nav.pin)>0];frozen=YES;halted=YES;if(getenv("CHART_LOG"))fprintf(stderr,"CHARTOPEN 问 %.1f 摊开 %.1f ms\n",1000*(u-t),1000*(CACurrentMediaTime()-u));}
-    else {hud->chart=hud->quay=NO;halted=frozen=NO;last=0;plotTurn++;[self refreshRoute];}      // 收起来了：后台正算着的作废
+    else {[hud fold:NO];hud->chart=hud->quay=NO;halted=frozen=NO;last=0;plotTurn++;[self refreshRoute];}      // 收起来了：后台正算着的作废
 }
 // 玩家自己把海图收起来。从码头点“自动移动”摊开的，是不想走了：回城里去，不留在港外自己掉头（内测 某位玩家）。要亲自掌舵，码头上另有“出海”
 -(void)foldMap {
@@ -100,7 +100,7 @@ static std::atomic<int> plotTurn;                           // 后台排路排�
 }
 // 倍速：一个开关，三档转圈。哪种走法都认它，记在设置里
 -(void)shiftGear {
-    if(!sea||!hud)return;auto &n=sea->nav;if(n.gear&&n.easy())n.calm=0;else n.gear=(n.gear+1)%passage::Pilot::Gears;if(!worldTest)option_setGear(n.gear);      // 刚自己慢下来的：按一下接着赶，不换档
+    if(!sea||!hud)return;auto &n=sea->nav;if(n.gear&&n.easy()&&!hud->held)n.calm=0;else n.gear=(n.gear+1)%passage::Pilot::Gears;if(!worldTest)option_setGear(n.gear);      // 刚自己慢下来的：按一下接着赶，不换档
     [hud say:[NSString stringWithFormat:n.sped(n.gear)>n.gait(n.gear,n.pace)?@"%d 倍速　有大鹫像，自动航行快一倍":@"%d 倍速　近岸、遇船会自动放慢",sea->times120()] at:CGPointMake(self.sheet.width/2,self.sheet.height*.36) mark:0 of:0];[self refreshRoute];
 }
 -(void)book:(int)id {[self book:id hand:NO];}
@@ -193,10 +193,10 @@ static std::atomic<int> plotTurn;                           // 后台排路排�
         // break off, and find the voyage where the ships now lie.
         if(f==60){if(getenv("TEST_HELM")&&sea->wanted97.empty())sea->company97(2);key(38,@"j");MUST(!sea->hunt97&&!sea->summon97&&!sea->wanted97.empty())sea->summon97=1;}   // 没有敌船时 J 无事发生；测试自己叫一队来
         if(f>60){
-            if(sea->strangers97&&!sea->hunt97&&!sea->spared97&&!sea->engaged97&&!testEnd)key(38,@"j");
+            static double chase=0;if(sea->strangers97&&!sea->hunt97&&!sea->spared97&&!sea->engaged97&&!testEnd&&!duty.out&&CACurrentMediaTime()-chase>2)chase=CACurrentMediaTime(),key(38,@"j");      // 点一下要先问宣战：隔两秒再点，不然刚答完又问一遍，和玩家走的不是一条路
             if(getenv("TEST_ASHORE")&&f>200&&battleReady&&sea->strangers97&&!testEnd&&!sea->engaged97)sea->engaged97=true;      // 不等走远，就在 AT97 摆的贴岸处接战
             static int fought=1;if(testEnd&&CACurrentMediaTime()>testEnd&&getenv("BATTLES")&&fought<atoi(getenv("BATTLES"))){fought++;testEnd=0;sea->spared97=sea->hunt97=false;sea->summon97=1;fprintf(stderr,"HUD battle %d\n",fought);}      // BATTLES=次数：脱离后再叫一队，连打几仗
-            if(fought>1&&!testEnd&&f%300==0&&!sea->strangers97&&!sea->engaged97)sea->summon97=1;      // 这一带摆不开就往前走走再叫，跟真遇敌一样
+            if(!testEnd&&f%300==0&&!sea->strangers97&&!sea->engaged97)sea->summon97=1;      // 这一带摆不开就往前走走再叫，跟真遇敌一样
             if(testEnd&&CACurrentMediaTime()>testEnd){
                 fprintf(stderr,"HUD PASS battle and back\n");[NSApp terminate:nil];}
         }

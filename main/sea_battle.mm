@@ -10,6 +10,11 @@ static void check(Cmd cb){
 std::atomic<bool> goodsLost{false};void (*goods_say)();
 void goods_lost(const char *what){fprintf(stderr,"[RED] [读盘] 少了它画不下去：%s\n",what);fflush(stderr);if(!goods_say)abort();if(goodsLost.exchange(true))return;
  dispatch_async(dispatch_get_main_queue(),^{[NSNotificationCenter.defaultCenter postNotificationName:@"备份前存盘" object:nil];fprintf(stderr,"[读盘] 存过档了，跟玩家说\n");goods_say();});}
+// 着色器库：读不出来一样重读三回，再不成说人话退
+id<MTLLibrary> goods_lib(id<MTLDevice> dev,NSString *path){for(int go=1;;go++){NSError *e=nil;const char *at=path.UTF8String;id<MTLLibrary> lib=pack_feign(at)?nil:[dev newLibraryWithURL:[NSURL fileURLWithPath:path] error:&e];if(lib){if(go>1)pack_tell(at,go,nullptr,0);return lib;}pack_tell(at,go,e?e.localizedDescription.UTF8String:"开着色器库",int(e.code));if(go==3)goods_halt(at);usleep(200000);}}
+#ifdef VOYAGE97
+static const bool atlasLost=[]{passage::lost=goods_halt;passage::feign=pack_feign;return true;}();
+#endif
 // 海还没造好就缺了东西，没有能顶一下的：就停在这儿等那边说完退。造海在后台的不碍主线程；主线程自己造的（刚打开游戏）没有档要存，当场说
 void goods_halt(const char *what){if(!NSThread.isMainThread||!goods_say||goodsLost)goods_lost(what);else{goodsLost=true;fprintf(stderr,"[RED] [读盘] 少了它造不成海：%s\n",what);goods_say();
 #ifndef PORT_GAME
@@ -594,8 +599,8 @@ static float lead60(bool ahead){
    // Let ProMotion schedule complete frames on native refreshes instead
    // of pinning the compositor to alternate ticks. Keep 60 on fixed panels.
    sea->fastPanel49=self.window.screen.maximumFramesPerSecond>=120 && !sea->lock60;
-   float ceiling=sea->fastPanel49?120.f:60.f;
-   displayClock.preferredFrameRateRange=CAFrameRateRangeMake(60,ceiling,ceiling);
+   float ceiling=display_hz()==30?30.f:sea->fastPanel49?120.f:60.f;
+   displayClock.preferredFrameRateRange=CAFrameRateRangeMake(min(60.f,ceiling),ceiling,ceiling);
    displayClock.preferredFrameLatency=lead60(false);
    displayClock.delegate=(id<CAMetalDisplayLinkDelegate>)self;
    [self updateSailingActivity];
@@ -819,6 +824,7 @@ static float lead60(bool ahead){
     float hz=next?120.f:60.f;
     link.preferredFrameRateRange=CAFrameRateRangeMake(60,hz,hz);
   }
+  if(const float now=link.preferredFrameRateRange.maximum;(now==30)!=(display_hz()==30)){const float hz=display_hz();link.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);}      // “老电脑”那档，仗里当场换
 }
 -(void)paintDrawable:(id<CAMetalDrawable>)d target:(CFTimeInterval)deadline{
   @autoreleasepool{
@@ -858,6 +864,7 @@ static float lead60(bool ahead){
       step=available-stepRemainder;
    }
    float dt=step;const bool fresh126=!last||now-last>.3;      // 刚从后台、单挑回来：手机退后台时没有通知，看钟断没断
+   if(static const char *t=getenv("DT");t&&!frozen)dt=step=atof(t);      // 走查，见 clock.inc
    last=now;
    if(!frame){
      // Replay and hull changes share the live-cut budget. Integrate the

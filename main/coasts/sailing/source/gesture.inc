@@ -56,7 +56,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
     auto &at=side97.at;auto &way=side97.way;std::lock_guard<std::recursive_mutex> lock(sceneGate);if(ev.type==NSEventTypeLeftMouseUp){if(way==4&&sea)[self wheelOff];else if(!way&&sea)[self besideTap];way=0;return;}if(!sea||!hud||hud->chart||hud->menu||hud->told||townTask||engaged.load())return;const NSPoint u=[self canvas:ev];
     if(ev.type==NSEventTypeLeftMouseDown){if([self moorAt:u]){way=5;[self moorFlip];return;}at=side97.from=u;way=hand.kind==9&&[self hauling:u]?3:hand.kind==12&&[self wheelRoom:u]?4:0;return;}
     if(way==5)return;if(way==4){at=u;[self wheel:u from:side97.from];return;}if(way==3){[self trimFrom:at to:u];at=u;return;}const double dx=u.x-at.x,dy=u.y-at.y;
-    if(!way){if(hypot(dx,dy)<9)return;way=fabs(dx)>fabs(dy)?1:2;}at=u;if(way==1)[self look:-dx*1.43/self.sheet.width];else [self lensBy:-dy/560];
+    if(!way){if(hypot(dx,dy)<9)return;way=fabs(dx)>fabs(dy)?1:2;}at=u;if(way==1)[self look:-dx*1.43*display_drag()/self.sheet.width];else [self lensBy:-dy/560];
 }
 // 左手推着舵、转着帆，右手点右上那排钮、左边那张纸条：照常按下去，舵不断；翻开了哪一页，就先把头一根松开
 -(void)besideTap{
@@ -67,7 +67,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
 // 鼠标按住右键拖（app/input.m 收）：左右转头、上下推拉远近，和左键拖一个快慢，横竖也是一开头就认定。左键空着，照样点海面、点钮
 -(void)stageTurn:(NSPoint)by first:(BOOL)on{
     static int way;if(on)way=fabs(by.x)>fabs(by.y)?1:2;std::lock_guard<std::recursive_mutex> lock(sceneGate);if(waking120||titled||leaping||!sea||!hud||!hud->snapshot||townTask||engaged.load()||hud->chart||hud->menu||hud->plate||hud->told||hud->room||hud->vista||hud->deed||hud->building||duty.up)return;
-    const NSSize z=self.sheet;const double fit=self.bounds.size.width/z.width;if(way==1){[self grasp];[self look:-by.x/fit*1.43/z.width];}else [self lensBy:-by.y/fit/560];
+    const NSSize z=self.sheet;const double fit=self.bounds.size.width/z.width;if(way==1){[self grasp];[self look:-by.x/fit*1.43*display_drag()/z.width];}else [self lensBy:-by.y/fit/560];
 }
 -(void)stageLet{std::lock_guard<std::recursive_mutex> lock(sceneGate);if(sea)[self settle];}      // 第二根手指落下，头一根原来按着的不算点
 -(void)lensBy:(double)by{if(sea->nav.berthed)return;[self grasp];reachBy(by);}
@@ -107,6 +107,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
         else if([s isEqualToString:@"2"]){if(display_here())display_fine_set(-1);hud.needsDisplay=YES;}
         else if([s isEqualToString:@"3"]){sea->manualTime=true;sea->dayLength=sea->dayLength?0.f:sea->cycleSeconds;skyHeld(!sea->dayLength);[self refreshRoute];}
         else if([s isEqualToString:@"0"]){steadySet(!steadyView);hud.needsDisplay=YES;}
+        else if([s isEqualToString:@"-"]){if(display_here())display_drag_flip();hud.needsDisplay=YES;}
         else if([s isEqualToString:@"4"]){[self menu:NO];hud->plate=YES;}
         else if([s isEqualToString:@"7"]){[self menu:NO];[self endVoyage:19];}
         else if([s isEqualToString:@"8"]&&display_here()){[self menu:NO];[self endVoyage:20];}
@@ -128,21 +129,21 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
     u=[hud inkAt:u];
     const SVHit *hits;const int n=sv_hits(1,&hits);int i=[self under:u of:hits count:n];
     if(i>=0&&hits[i].pick>=0&&!hits[i].code){double least=1e9;for(int k=sv_chartTop();k<n;k++)if(hits[k].pick>=0&&!hits[k].code&&CGRectContainsPoint(hits[k].r,u)){const double d=hypot(CGRectGetMidX(hits[k].r)-u.x,CGRectGetMidY(hits[k].r)-u.y);if(d<least)least=d,i=k;}}      // 几个记号叠着，认当中离手指最近的
-    if(i<0||hits[i].pick<0){hud->sail=0;[self chartPoint:u];hud.needsDisplay=YES;return;}      // 点在空处：舰队的牌子收起来
+    if(i<0||hits[i].pick<0){hud->sail=0;if([self chartPoint:u])[hud unfold];hud.needsDisplay=YES;return;}      // 点在空处：舰队的牌子收起来
     if(hits[i].pick>=GOOD_HEAD){[hud taste:hits[i].pick-GOOD_HEAD];return;}
-    if(hits[i].pick>=SAIL_HEAD){[hud look:hits[i].pick-SAIL_HEAD];return;}
-    if(hits[i].r.size.width<300&&!CGRectContainsPoint(CGRectInset(hits[i].r,-10,-10),u)&&[self leaps]&&[self chartPoint:u]){hud->sail=0;return;}      // 瞬间移动开着，图上的海也选得中：记号要点得准才算选港
+    if(hits[i].pick>=SAIL_HEAD){[hud unfold];[hud look:hits[i].pick-SAIL_HEAD];return;}
+    if(hits[i].r.size.width<300&&!CGRectContainsPoint(CGRectInset(hits[i].r,-10,-10),u)&&[self leaps]&&[self chartPoint:u]){[hud unfold];hud->sail=0;return;}      // 瞬间移动开着，图上的海也选得中：记号要点得准才算选港
     if(hits[i].pick>=SEA_HEAD&&hits[i].code){[hud turn:hits[i].pick-SEA_HEAD];return;}      // 世界图上的海名
-    auto at=std::find(hud->links.begin(),hud->links.end(),hits[i].pick);if(at==hud->links.end())return;[hud choose:at-hud->links.begin()];if(clicks==2&&*at<SEA_HEAD)[self book:*at];
+    auto at=std::find(hud->links.begin(),hud->links.end(),hits[i].pick);if(at==hud->links.end())return;[hud unfold];[hud choose:at-hud->links.begin()];if(clicks==2&&*at<SEA_HEAD)[self book:*at];
 }
 // 海图上点了一下：压在图上头的标题、海名、“去某某海”和右边那张纸先认，再认图
 -(void)chartPress:(NSPoint)u clicks:(NSInteger)clicks{
     const SVHit *hits;const int n=sv_hits(1,&hits);if([self overChart:u]){int on=0;for(int k=0;k<sv_chartTop()&&!on;k++)on=CGRectContainsPoint(hits[k].r,u);if(!on){[self chartTap:u clicks:clicks];return;}}
     const int i=[self under:u of:hits count:n];if(i<0)return;const SVHit q=hits[i];
     if(q.pick>=GOOD_HEAD){[hud taste:q.pick-GOOD_HEAD];return;}
-    if(q.pick>=SAIL_HEAD){[hud look:q.pick==SAIL_OFF?-1:q.pick-SAIL_HEAD];return;}
+    if(q.pick>=SAIL_HEAD){[hud unfold];[hud look:q.pick==SAIL_OFF?-1:q.pick-SAIL_HEAD];return;}
     if(q.pick>=SEA_HEAD&&q.code){[hud turn:q.pick-SEA_HEAD];return;}      // 上头那排海名，或者世界图上的海名
-    if(q.pick>=0){auto at=std::find(hud->links.begin(),hud->links.end(),q.pick);if(at==hud->links.end())return;[hud choose:at-hud->links.begin()];if(clicks==2&&*at<SEA_HEAD)[self book:*at];return;}
+    if(q.pick>=0){auto at=std::find(hud->links.begin(),hud->links.end(),q.pick);if(at==hud->links.end())return;[hud unfold];[hud choose:at-hud->links.begin()];if(clicks==2&&*at<SEA_HEAD)[self book:*at];return;}
     if(!q.key[0])return;NSString *key=@(q.key);hud->plate=NO;[self keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:self.window.windowNumber context:nil characters:key charactersIgnoringModifiers:key isARepeat:NO keyCode:q.code]];
 }
 -(void)mouseDown:(NSEvent*)ev{
@@ -177,7 +178,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
         if(hand.kind==10&&hypot(ax,ay)<14)return;if(hand.kind==10&&fabs(ax)>fabs(ay)){hand.kind=14;hand.last=u;if(hud->chart)[hud drag:CGPointMake(ax,ay)];return;}hand.kind=11;const int by=int((hand.last.y-u.y)/hand.base);if(!by||!hud->chart)return;hand.last.y-=by*hand.base;
         const Screen on=[hud screen];const int rows=sv_rows(&on),n=int(hud->links.size()),was=hud->listAt==hud->selected?hud->listTop:[hud listFrom:rows];hud->listTop=clamp(was+by,0,max(0,n-rows));hud->listAt=int(hud->selected);hud.needsDisplay=YES;return;
     }
-    if(hand.kind==13||hand.kind==14){if(hand.kind==13&&hypot(ax,ay)<(sv_finger()?14:6))return;if(hand.kind==13)hand.last=hand.from,dx=ax,dy=ay;hand.kind=14;hand.last=u;if(hud->chart)[hud drag:CGPointMake(dx,dy)];return;}      // 拖海图：不算点了哪座港
+    if(hand.kind==13||hand.kind==14){if(hand.kind==13&&hypot(ax,ay)<(sv_finger()?14:6))return;if(hand.kind==13&&hud->slim&&ax<0&&fabs(ax)>fabs(ay)&&![self overChart:hand.from]){hand.kind=0;[hud unfold];hud.needsDisplay=YES;return;}if(hand.kind==13)hand.last=hand.from,dx=ax,dy=ay;hand.kind=14;hand.last=u;if(hud->chart)[hud drag:CGPointMake(dx,dy)];return;}      // 拖海图：不算点了哪座港
     if(hand.kind==1){
         const BOOL up=[self skyRoom:hand.from];if(up&&hypot(u.x-hand.still.x,u.y-hand.still.y)>SkyStill)hand.still=u,hand.stillAt=CACurrentMediaTime();if(hypot(ax,ay)<(up?SkySlop:9)){if(up)hand.last=u;return;}BOOL level=fabs(ax)>fabs(ay);[self skyDrop];      // 手指落稳要滚一下，停着等的时候让得宽些
         if([self hauling:hand.from])hand.kind=12;
@@ -194,7 +195,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
     if(hand.kind==2)[self drawWeather:-dx/240];
     else if(hand.kind==3)[self drawHours:dx/64];
     else if(hand.kind==7)[self lensBy:-dy/560];
-    else if(hand.kind==4){[self grasp];[self look:-dx*1.43/z.width];}
+    else if(hand.kind==4){[self grasp];[self look:-dx*1.43*display_drag()/z.width];}
     else if(hand.kind==9)[self wheel:u from:hand.from];
 }
 -(void)mouseUp:(NSEvent*)ev{
@@ -238,7 +239,7 @@ static struct{NSPoint from,at;int way;}side97;               // way：1 转头 2
     if(!hand.kind){if(fabs(dx)+fabs(dy)<.5)return;BOOL level=fabs(dx)>fabs(dy);
         hand.kind=!level?8:![self heaven:[self canvas:ev]]?4:dx<0?2:3;if(hand.kind==2){sea->handOpenSky(weather);hand.base=sea->handRing;}}
     [self grasp];
-    if(hand.kind==2)[self drawWeather:-dx/240];else if(hand.kind==3)[self drawHours:dx/64];else if(hand.kind==4)[self look:-dx*1.43/self.sheet.width];
+    if(hand.kind==2)[self drawWeather:-dx/240];else if(hand.kind==3)[self drawHours:dx/64];else if(hand.kind==4)[self look:-dx*1.43*display_drag()/self.sheet.width];
     else if(hand.kind==8)[self lensBy:-dy*(ev.hasPreciseScrollingDeltas?.0022:.005)];
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(settle) object:nil];[self performSelector:@selector(settle) withObject:nil afterDelay:.3];
 }

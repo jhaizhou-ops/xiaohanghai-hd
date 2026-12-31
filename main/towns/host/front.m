@@ -102,7 +102,11 @@ STAGE_TOUCH
 -(void)mouseUp:(NSEvent*)e{[self now];if(finger){finger=0;dm_touch_set(NULL,0);}}
 @end
 static TownView *lay(int clear){
-    TownView *v=[[TownView alloc] initWithFrame:NSMakeRect(0,0,1280,720)];CAMetalLayer *l=v->metal;l.opaque=!clear;l.framebufferOnly=!clear;CGColorSpaceRef s=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);l.colorspace=s;CGColorSpaceRelease(s);v.hidden=YES;return v;
+    TownView *v=[[TownView alloc] initWithFrame:NSMakeRect(0,0,1280,720)];CAMetalLayer *l=v->metal;l.opaque=!clear;l.framebufferOnly=!clear;
+#ifdef PORT_GAME
+    if(clear)l.pixelFormat=MTLPixelFormatRGBA8Unorm;           // 海上这层是计算程序直接写的（present.inc）。Vulkan 只保证 RGBA 写得进去：华为 Maleoon 上写 BGRA 等于没写，页开着、按得动、有声音，屏上只剩海（内测 某位玩家）。苹果的图层不收 RGBA，也不用改
+#endif
+    CGColorSpaceRef s=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);l.colorspace=s;CGColorSpaceRelease(s);v.hidden=YES;return v;
 }
 NSView *core_street(void){if(!street)street=lay(0);return street;}
 NSView *core_sheet(void){if(!sheet)sheet=lay(1);return sheet;}

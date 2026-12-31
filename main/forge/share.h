@@ -5,7 +5,8 @@
 #include <string>
 #include <vector>
 namespace forge {
-std::vector<std::string> pack(const Plan&);                               // 几块码的内容；画得太多、八块还装不下就回空。纹章也用这套码，最多四块（share.mm 末尾）
+constexpr int CODES=16;                                                   // 一张图上最多几块码
+std::vector<std::string> pack(const Plan&,int *over=nullptr);             // 几块码的内容；十六块还装不下就回空，over：帆上的画要擦掉百分之几才装得下。纹章也用这套码，最多四块（share.mm 末尾）
 CGImageRef code(const std::string&);                                      // 一块码，每格一个像素，四边各留一格白，用完要放
 bool scan(CGImageRef,Plan&);                                              // 从一张图里认出图纸
 }

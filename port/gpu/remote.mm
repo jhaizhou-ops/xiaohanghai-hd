@@ -19,7 +19,7 @@ extern "C" int display_full(void);
 #include <vector>
 #include <thread>
 #include "stage.h"
-extern "C" void stage_reel(const char*,int);
+extern "C" void stage_reel(const char*,int);extern "C" void sony_fake(unsigned,int,const char*);
 std::atomic<int> remote_frames{0};static std::mutex gate;static std::string want;
 bool remote_asked(){std::lock_guard<std::mutex> l(gate);return !want.empty();}
 bool remote_want(std::string &to){std::lock_guard<std::mutex> l(gate);if(want.empty())return false;to=want;want.clear();return true;}      // 合成那边每张问一回
@@ -34,6 +34,7 @@ static bool sys_one(const std::string &k,std::istringstream &s){double a=0,b=0,c
  else if(k=="down"){s>>a>>b;say(WM_LBUTTONDOWN,MK_LBUTTON,at(a,b));}else if(k=="up"){s>>a>>b;say(WM_LBUTTONUP,0,at(a,b));}else if(k=="move"){s>>a>>b;say(WM_MOUSEMOVE,0,at(a,b));}
  else if(k=="drag"){s>>a>>b>>c>>d>>e;say(WM_LBUTTONDOWN,MK_LBUTTON,at(a,b));const double t0=stage_now();for(double t;(t=(stage_now()-t0)/std::max(.05,e))<1;stage_until(stage_now()+.012))say(WM_MOUSEMOVE,MK_LBUTTON,at(a+(c-a)*t,b+(d-b)*t));say(WM_MOUSEMOVE,MK_LBUTTON,at(c,d));say(WM_LBUTTONUP,0,at(c,d));}
  else if(k=="turn"){s>>a>>b>>c>>d>>e;say(WM_RBUTTONDOWN,MK_RBUTTON,at(a,b));const double t0=stage_now();for(double t;(t=(stage_now()-t0)/std::max(.05,e))<1;stage_until(stage_now()+.012))say(WM_MOUSEMOVE,MK_RBUTTON,at(a+(c-a)*t,b+(d-b)*t));say(WM_MOUSEMOVE,MK_RBUTTON,at(c,d));say(WM_RBUTTONUP,0,at(c,d));}      // turn 左 上 到左 到上 几秒：按住右键拖
+ else if(k=="sony"){unsigned id=0;int wire=1;std::string hex;s>>std::hex>>id>>std::dec>>wire>>hex;sony_fake(id,wire,hex.c_str());}      // sony 产品号(十六进制) 1插线0蓝牙 报告：假的索尼手柄，见 sony_win.inc
  else if(k=="wheel"){s>>a>>b>>c;POINT p{};LPARAM q=at(b,c);p.x=short(LOWORD(q));p.y=short(HIWORD(q));ClientToScreen(win,&p);say(WM_MOUSEWHEEL,MAKEWPARAM(0,short(a*WHEEL_DELTA)),MAKELPARAM(p.x,p.y));}
  else if(k=="key"){s>>a>>b;const UINT v=UINT(a),c=MapVirtualKeyW(v,MAPVK_VK_TO_VSC);const bool ext=v>=VK_PRIOR&&v<=VK_DOWN;const LPARAM q=1|LPARAM(c)<<16|(ext?1<<24:0);say(WM_KEYDOWN,v,q);for(const double z=stage_now()+std::max(.06,b);stage_now()<z;)stage_until(z);/* 一回最多等一秒，要按多久就等几回 */say(WM_KEYUP,v,q|0xC0000000);}
  else if(k=="text"){std::string t;std::getline(s>>std::ws,t);NSString *n=@(t.c_str());for(NSUInteger i=0;i<n.length;i++)say(WM_CHAR,[n characterAtIndex:i],1);}

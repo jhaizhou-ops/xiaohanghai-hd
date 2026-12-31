@@ -5,14 +5,19 @@
  static inline bool alone=false;                              // 小船厂 app：海上只有正捏着的那条，旧船的船模、遮挡图一样也不装
  void (*ownLens)(Params&)=nullptr;                          // 小船厂开到海上时镜头归它自己
  void named(PS c,NSString *vs,NSString *fs,unsigned kin){names[(__bridge void*)c]={vs,fs,kin};}
- id<MTLLibrary> ownLibrary(){if(!ownLib){NSError *err=nil;ownLib=[dev newLibraryWithURL:[NSURL fileURLWithPath:duel?@"bin/duel_own.metallib":@"bin/ocean_own.metallib"] error:&err];if(!ownLib){NSLog(@"%@",err);abort();}ownLib.label=duel?@"duel_own":@"ocean_own";}return ownLib;}
+ id<MTLLibrary> ownLibrary(){if(!ownLib){ownLib=goods_lib(dev,duel?@"bin/duel_own.metallib":@"bin/ocean_own.metallib");ownLib.label=duel?@"duel_own":@"ocean_own";}return ownLib;}
  // 同一样画法，换成认得捏船的那份。船身的顶点整个换掉，别的只换里头查船形的几处
- PS ownPass(PS was){
+#ifdef PLAIN_GPU
+#define DREW mac_own_drew();      // 正画着捏的船：显卡这时候停了，就记它头上（port/mac/fell.mm）
+#else
+#define DREW
+#endif
+ PS ownPass(PS was){DREW 
    auto &to=ownTwin[(__bridge void*)was];if(to)return to;if(was==touchPS88)return to=touchPass88(@"forgeTouchV",ownLibrary());const auto it=names.find((__bridge void*)was);if(it==names.end()){fprintf(stderr,"[RED] 捏的船：不认得这样画法\n");abort();}
    static NSDictionary *const swap=@{@"shipV":@"forgeV",@"mirrorV":@"forgeMirrorV",@"castV":@"forgeCastV",@"layerV":@"forgeLayerV",@"castV51":@"forgeCastV51",@"submergedV83":@"forgeSubmergedV",@"touchV88":@"forgeTouchV"};
    return to=render(swap[it->second.vs]?:it->second.vs,it->second.fs,ownLibrary(),it->second.kin);
  }
- CS ownRun(CS was,NSString *name){auto &to=ownStep[(__bridge void*)was];return to?to:to=compute(name,ownLibrary());}
+ CS ownRun(CS was,NSString *name){DREW auto &to=ownStep[(__bridge void*)was];return to?to:to=compute(name,ownLibrary());}
  // 拿捏的船的参数去跑底船那份着色器之前，先抹掉船壳号。那份里按壳号查的表（model/shells.metal.inc）只有 17 格，捏的从 17 号起，读到表外；
  // 底船是竹帆的（7、8、9 号，29 型就是 9 号）还拿读出来的数再当下标，一下跳到 52 GB 外，Windows 上显卡当场停（2026-12-29 内测 某位玩家，都是 29 型做底）。苹果上读表外不吭声，走查看不出来
  static void asBase(Params &v){if(ownShell(int(fameOf(v))))v.crest.x&=~(31u<<16);}
@@ -112,10 +117,17 @@
    if(pipe!=cast&&pipe!=layerPS){[r setFragmentTexture:(mate?mate->clothDepth:clothDepth) atIndex:9];[r setFragmentTexture:(mate?mate->solidDepth:solidDepth) atIndex:10];[r setFragmentTexture:ink atIndex:8];[r setFragmentTexture:craft atIndex:7];[r setFragmentBuffer:crew offset:0 atIndex:8];[r setFragmentTexture:seen86 atIndex:6];[r setFragmentTexture:skytex atIndex:5];
      [r setFragmentBuffer:marks offset:0 atIndex:2];[r setFragmentTexture:shelter[39+f] atIndex:4];[r setFragmentTexture:(mate?mate->depthMap:castMap) atIndex:0];[r setFragmentTexture:light atIndex:1];[r setFragmentTexture:noise atIndex:2];[r setFragmentTexture:dis atIndex:3];[r setFragmentBuffer:body offset:0 atIndex:1];[r setFragmentBytes:&q length:sizeof q atIndex:0];}
    const bool far=!least&&pipe==vessel&&!q.drydock&&farPS126&&(plain126>>seat&1);PS bound=nil;
+#if defined(PLAIN_GPU)
+   for(int turn=pipe==layerPS&&peel44<3?0:1;turn<(pipe==layerPS&&peel44<3?1:2);turn++){      // 剥布的两遍都比着深度，见 sea.h 的 layers44
+#else
    for(int turn=pipe==layerPS?0:1;turn<2;turn++){if(pipe==layerPS)[r setDepthStencilState:turn?ztest:zfree];
+#endif
      for(auto &part:apart?cut.ranges:tiny?o.tinyParts:parts[at]){
        if(!turn&&part.hard124)continue;PS next=!turn?sheetPS:pipe==layerPS?part.hard124?pipe:mixedPS:pipe==vessel&&part.canvas34&&duel?far?farWholePS126:wholePS34:pipe==vessel&&(!part.clip||least)?far?farPS126:opaqueVessel:pipe;if(part.stuff&&pipe==vessel){auto &s=stuffPS[part.stuff-1][part.still108];if(!s)s=render(@"forgeV",part.stuff>1?@"gemF":@"stuffF",ownLibrary(),part.still108);next=s;}else next=ownPass(of108(next,part.still108));
        if(next!=bound)[r setRenderPipelineState:bound=next];if(count120)drawn120[pipe==cast?1:pipe==layerPS?2:pipe==mirror?3:0]+=part.n/3;[r drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:part.n indexType:MTLIndexTypeUInt32 indexBuffer:order indexBufferOffset:part.start*4];}}
+#if defined(PLAIN_GPU)
+   if(pipe==layerPS&&peel44<3)return;
+#endif
    // 值更的人：用原来那份着色器和人模型，站位在 ownWatch 里已经挪好
    if(v.duty&&!least&&pipe!=mirror&&pipe!=transmit83&&pipe!=touchPS88&&pipe!=aimPS&&!apart){
      const bool afar=!hero&&(mate||count||shot==1),east=v.hull>=7&&v.hull<=9,jp=Chart::jp(v.hull);const int slot=jp?afar?45:44:east?afar?25:24:afar?5:2;const unsigned n=jp?dutyJPIndices[afar?0:1][v.duty]:east?dutyEastIndices[afar?0:1][v.duty]:dutyIndices[afar?0:1][v.duty];

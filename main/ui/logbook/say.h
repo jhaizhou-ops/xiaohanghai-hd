@@ -59,16 +59,38 @@ static void sayWarm(int bust){
 void lb_sayWarm(void){dispatch_async(easel(),^{sayWarm(-1);});}
 static int sayNext[8],saySoon;void lb_sayNext(const int *bust,int n){saySoon=MIN(n,8);for(int i=0;i<saySoon;i++)sayNext[i]=bust[saySoon-1-i];}      // 等会儿要一个接一个说话的人。每画好一页，趁玩家在看，备下一位
 static void sayAhead(void){if(saySoon<=0)return;const int b=sayNext[--saySoon];dispatch_async(easel(),^{sayWarm(b);});}
+// 剧情里右上角的签（tale.h）：看过的这一句写“按住跳过”，按满半秒，一路跳到没看过的、要选的、要动手的地方；没看过的写“按住快进”，按着就一句接一句过，一句四分之一秒，松手停在眼前这句。
+// 平时淡着，不抢戏；头一回见到亮一下。一回按下只当一样用，跳到站住了，松开再按才算
+enum{SKIP_MS=500,RUSH_MS=250};
+static struct{int kind,hot,lit;float p;}tag;static struct{int mode,turn;uint64_t since;}hold;static CGRect tagSpot;
+static uint64_t msNow(void){return clock_gettime_nsec_np(CLOCK_UPTIME_RAW)/1000000;}
+static void tagDraw(void){
+    if(!tag.kind)return;const char *key=hand_word(ACT_MAIN);NSString *w=tag.kind==1?@"跳过":@"快进",*s=*key?F(@"按住 ⟦%s⟧ %@",key,w):F(@"按住%@",w);
+    const CGFloat h=66,l=widthOf(s,BRUSH,30)+64;const CGRect r=CGRectMake(1920-28-l,28,l,h);pin(EDGE_TOP|EDGE_RIGHT,r);CGContextSetAlpha(cx,tag.hot||tag.lit?1:.5);CGContextBeginTransparencyLayer(cx,NULL);slip(r,0);
+    if(tag.p>0){CGContextSaveGState(cx);CGContextSetRGBFillColor(cx,.60,.16,.13,.20);CGContextFillRect(cx,CGRectMake(r.origin.x+7,r.origin.y+7,(l-14)*tag.p,h-14));CGContextRestoreGState(cx);rule(r.origin.x+14,CGRectGetMaxY(r)-11,r.origin.x+14+(l-28)*tag.p,CGRectGetMaxY(r)-11,WINE,3);}
+    text(s,CGRectGetMidX(r),r.origin.y+44,BRUSH,30,INK,C_);CGContextEndTransparencyLayer(cx);spot(CGRectInset(r,-16,-16),HIT_KEY,X_);tagSpot=hit[nHit-1].r;unpin();
+}
+static int inTag(float x,float y){return tag.kind&&CGRectContainsPoint(tagSpot,CGPointMake(x,y));}
+// 这一帧手按着没有，按出了什么。还 1：这一句到此为止。at：这一句摊开多久了
+static int tagHold(int at){
+    const int turn=atomic_load(&lbTaleTurn);if(turn!=hold.turn)hold.turn=turn,hold.mode=0;const uint64_t v=atomic_load(&lbPen),now=msNow();const int pen=v>>63,on=pen&&inTag((v>>16&0xffff)/65535.f*canvas.w-MX,(v&0xffff)/65535.f*canvas.h-MY),down=on||(pen&&hold.mode)||atomic_load(&lbDown)&X_;
+    if(!down){if(hold.mode==2)lb_taleSet(0);hold.mode=0;tag.hot=0;tag.p=0;return 0;}
+    if(atomic_load(&lbTaleLift))return 0;if(!hold.mode){if(!tag.kind)return 0;hold.mode=tag.kind;hold.since=now;}const int t=(int)(now-hold.since);tag.hot=1;
+    if(hold.mode==1){tag.p=MIN(1,floorf(t*6.f/SKIP_MS)/6);if(t<(getenv("TALE_MS")?40:SKIP_MS))return 0;lb_taleSet(1);hold.mode=0;tag.p=0;tag.hot=0;return 1;}
+    lb_taleSet(2);tag.p=1;static int beat=-1;if(beat<0)beat=getenv("TALE_MS")?atoi(getenv("TALE_MS")):RUSH_MS;return at>=beat&&t>=beat;      // TALE_MS：对账时快一点
+}
 static void (^sayOn)(void);                                // 说话时垫在底下的整页；空着就露出游戏画面
 static void sayNow(void){sayTall=0;
     surface();nHit=0;CGContextSaveGState(cx);CGContextClearRect(cx,whole());if(saying()->dark)wash(HEX(0,1));if(sayOn){sayOn();CGContextRestoreGState(cx);CGContextSaveGState(cx);nHit=0;}sayOpen();const CGRect p=sayHome();
-    if(byTouch())seal(CGRectGetMaxX(p)-44,CGRectGetMaxY(p)-38,30);else knob(@"A",CGRectGetMaxX(p)-46,CGRectGetMaxY(p)-40);unpin();CGContextRestoreGState(cx);hand();
+    if(byTouch())seal(CGRectGetMaxX(p)-44,CGRectGetMaxY(p)-38,30);else knob(@"A",CGRectGetMaxX(p)-46,CGRectGetMaxY(p)-40);unpin();tagDraw();CGContextRestoreGState(cx);hand();
 }
 void logbook_say(const LBSay *s,int (*ask)(void*),void *with,int *got){   // ask 不空：话说完停在纸上，由它把答话问出来
     const LBSay *outer=sy_;sy_=s;if(ask){*got=ask(with);sy_=outer;atomic_store(&lbSayTop,0);return;}
-    int k=0,done=0,draw=1;lb_pad();seal_.spot=-1;          // 底下那页的印章这会儿点不着
-    do{float x,y;const unsigned b=lb_pad_as(atomic_load(&lbStroll)?B_:0);if(k&&(b&(A_|B_)||tapOn(&x,&y)))done=1;else if(overdue(!k))done=1;if(resized())draw=1;
-        if(draw){draw=0;painted(!k,^{sayNow();});}if(!k++)atomic_store(&lbOpen,1);
+    if(lb_taleRush()==1){sy_=outer;return;}      // 跳着：得了什么、谁上船了，也不停下来说
+    int k=0,done=0,draw=1;lb_pad();seal_.spot=-1;uint64_t from=0;tag.kind=lb_tale();tag.lit=tag.kind&&lb_taleGlow();          // 底下那页的印章这会儿点不着
+    do{float x,y;const unsigned b=lb_pad_as(atomic_load(&lbStroll)?B_:0);if(k&&(b&(A_|B_)||(tapOn(&x,&y)&&!inTag(x,y))))done=1;else if(overdue(!k))done=1;if(resized())draw=1;
+        const float p=tag.p;const int hot=tag.hot,lit=tag.lit;if(k&&tagHold((int)(msNow()-from)))done=1;if(lit&&msNow()-from>2500)tag.lit=0;if(tag.kind&&(p!=tag.p||hot!=tag.hot||lit!=tag.lit))draw=1;
+        if(draw&&!done){draw=0;painted(!k,^{sayNow();});}if(!k++)atomic_store(&lbOpen,1),from=msNow();
     }while(!done&&turnOver());
     atomic_store(&lbStay,3);atomic_store(&lbOpen,0);atomic_store(&lbSayTop,0);sy_=outer;dirty=1;
 }

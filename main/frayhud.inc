@@ -8,6 +8,7 @@
 #include "app/screen.h"
 #include "app/input.h"
 #include "coasts/sailing/source/hudcost.h"
+#include "model/stocktab.h"
 #include "prism.h"      // 敌方旗舰头上的红棱锥
 extern "C" void sv_frayRoll(double half);extern "C" void sv_frayRoom(int tight,int finger,double w,double h);   // 图解用：手机排法、是不是用手指、画布多大，按设计单位
 typedef struct{int won,bust[2],fell[2];char name[2][64],say[128];}SVVerdict;      // 单挑收场那一页，画法在 coasts/sailing/source/verdict.inc
@@ -325,8 +326,8 @@ static constexpr double Own130=5;
 -(void)padHit:(uint64_t)b{
     if(!sea||!fit||ring)return;auto &g=*sea->fight;const bool ok=b&PAD_A,back=b&PAD_B;const int dx=b&PAD_LEFT?-1:b&PAD_RIGHT?1:0,dy=b&PAD_UP?-1:b&PAD_DOWN?1:0;
     if(menu){
-        if(back||b&PAD_PLUS){[self open:NO];return;}static const int K[7]={18,19,20,21,23,22,26};const int from=display_here()?0:2,n=(home?6:7)-from;int at=-1;for(int i=0;i<n;i++)if(hot==K[from+i]+1)at=i;      // 次序同 fray.inc 的 drawFrayMenu
-        if(ok&&at>=0){SVHit h{};h.key[0]=char('1'+from+at);h.pick=-1;[self act:h];}else if(dy||at<0){hot=K[from+(at<0?0:(at+dy+n)%n)]+1;readAt=0;}return;}
+        if(back||b&PAD_PLUS){[self open:NO];return;}static const int K[8]={18,19,27,20,21,23,22,26};const int from=display_here()?0:3,n=(home?7:8)-from;int at=-1;for(int i=0;i<n;i++)if(hot==K[from+i]+1)at=i;      // 次序同 fray.inc 的 drawFrayMenu
+        if(ok&&at>=0){SVHit h{};h.key[0]="12-34567"[from+at];h.pick=-1;[self act:h];}else if(dy||at<0){hot=K[from+(at<0?0:(at+dy+n)%n)]+1;readAt=0;}return;}
     if(plate){if(ok||back||b&PAD_MINUS)[self shutPlate];return;}
     if(!sea->battleHUD){if(ok||back||b&PAD_LS){sea->battleHUD=true;cueEnd=0;readAt=0;}return;}
     if(b&PAD_PLUS){[self open:YES];return;}
@@ -382,7 +383,7 @@ static constexpr double Own130=5;
         if([s isEqualToString:@"1"]){[self open:NO];press(@"f",3);}
         else if([s isEqualToString:@"2"])display_fine_set(-1);
         else if([s isEqualToString:@"3"])press(@"m",46);
-        else if([s isEqualToString:@"5"])steadySet(!steadyView),readAt=0;else if([s isEqualToString:@"4"])[self trimFlip];else if([s isEqualToString:@"6"]){[self open:NO];[self showPlate];}else if([s isEqualToString:@"7"]&&!home){[self open:NO];press(@"r",15);}
+        else if([s isEqualToString:@"5"])steadySet(!steadyView),readAt=0;else if([s isEqualToString:@"-"]){if(display_here())display_drag_flip();readAt=0;}else if([s isEqualToString:@"4"])[self trimFlip];else if([s isEqualToString:@"6"]){[self open:NO];[self showPlate];}else if([s isEqualToString:@"7"]&&!home){[self open:NO];press(@"r",15);}
     }else if(h.code==0x101)[self open:YES];else if(h.code==0x102)sea->fight->bold=true;else if(h.code==0x103)[self openDeck];else press(s,h.code);
     if(sea&&!sea->battleHUD)[self say:@"点一下　面板回来" at:CGPointMake(board.w/2,board.top+172*board.ui) mark:0 of:0];
     readAt=0;
@@ -407,7 +408,7 @@ static constexpr double Own130=5;
     if(grip==5&&self.fighting)[self push:u];
     else if((grip==1||grip==6||grip==7)&&self.fighting){      // 海面上左右拖：转头看；上下拖：推远、拉近。横竖一开头就认定
         const double dx=u.x-from.x,dy=u.y-from.y;if(grip==1){if(hypot(dx,dy)<14*board.ui)return;grip=fabs(dx)>fabs(dy)?6:7;from=u;return;}
-        from=u;if(grip==6)sea->drag116-=dx*1.43/board.w;else [self lensBy:-dy/(560*board.h/1080)];}
+        from=u;if(grip==6)sea->drag116-=dx*1.43*display_drag()/board.w;else [self lensBy:-dy/(560*board.h/1080)];}
 }
 // 推拉远近，和航行同一个数（compass.hpp）
 -(void)lensBy:(double)by{
@@ -422,7 +423,7 @@ static constexpr double Own130=5;
 }
 // 按住右键拖，和航行一个规矩（gesture.inc 的 stageTurn）
 -(void)turn:(NSPoint)by first:(BOOL)on{
-    static int way;if(on)way=fabs(by.x)>fabs(by.y)?1:2;if(!sea||!fit||!self.fighting)return;if(way==1)sea->drag116-=by.x/fit*1.43/board.w;else [self lensBy:-by.y/(fit*560*board.h/1080)];
+    static int way;if(on)way=fabs(by.x)>fabs(by.y)?1:2;if(!sea||!fit||!self.fighting)return;if(way==1)sea->drag116-=by.x/fit*1.43*display_drag()/board.w;else [self lensBy:-by.y/(fit*560*board.h/1080)];
 }
 -(void)scrollWheel:(NSEvent*)e{[self lensBy:-e.scrollingDeltaY*(e.hasPreciseScrollingDeltas?.0022:.06)];}
 -(void)magnifyWithEvent:(NSEvent*)e{[self open116:1+e.magnification];}
@@ -562,7 +563,7 @@ static __weak UITouch *helm116,*other116,*third116;static CGFloat span116;      
 -(void)read{
     HudStep cost("战·读数");sea->slack129();
     auto &g=*sea->fight;auto &p=sea->p;const int aim=g.aim129();const bool hunt=g.prey129>=0;float light=p.skyTime.y*(1-.35f*p.climate.y);dusk=round((1-clamp(light,0.f,1.f))*10)/10;
-    if(menu){SVFight v;memset(&v,0,sizeof v);v.full=display_full();v.steady=steadyView;v.loud=!*mute;v.home=home;v.trim=g.hand112;display_fine_say(v.look,sizeof v.look);
+    if(menu){SVFight v;memset(&v,0,sizeof v);v.full=display_full();v.steady=steadyView;v.loud=!*mute;v.home=home;v.trim=g.hand112;v.drag=display_drag();display_fine_say(v.look,sizeof v.look);
         [self part:SF_MENU of:&v size:sizeof v paint:^(const void *p,double k){return sv_frayMenu((const SVFight*)p,k);}];}
     if(plate){SVPlan v;memset(&v,0,sizeof v);CGPoint c;const double u=board.ui,w=board.w/u,h=board.h/u;v.at[0]=CGPointMake(w*.36,h*.59);v.at[1]=CGPointMake(w*.6,h*.44);for(int i=0;i<2;i++)if([self project:g.b[i?aim:0].at up:9 to:&c unit:nullptr])v.at[i]=CGPointMake(clamp(round(c.x/u/8)*8,w*.24,w*.74),clamp(round(c.y/u/8)*8,h*.42,h*.74));[self part:SF_PLATE of:&v size:sizeof v paint:^(const void *p,double k){return sv_frayPlate((const SVPlan*)p,k);}];}
     // 顶条
@@ -627,9 +628,9 @@ static __weak UITouch *helm116,*other116,*third116;static CGFloat span116;      
         if(g.result)return w;
     }
     if(g.beast){
-        const bool white=g.kin==0xcd;float since=g.clock;NSString *s=white?@"原版台词，不在这份代码里":@"哇！妖，妖怪！！";
+        const bool white=g.kin==0xcd;float since=g.clock;NSString *s=white?@STOCK_WHALE_SEEN:@"哇！妖，妖怪！！";
         // 一直不去惹它，每 26 秒就有人催；它走了，大家又各有想法
-        if(white&&!g.fish.roused&&g.clock>20){const float calm=g.fish.calm;if(g.fish.leaving){static NSString *const L[3]={@"原版台词，不在这份代码里",@"原版台词，不在这份代码里",@"原版台词，不在这份代码里"};since=calm-132+g.fish.age;const int turn=min(2,max(0,int(since/4.4f)));s=L[turn];since-=4.4f*turn;}else{since=fmodf(calm,26.4f);s=@"原版台词，不在这份代码里";}}
+        if(white&&!g.fish.roused&&g.clock>20){const float calm=g.fish.calm;if(g.fish.leaving){static NSString *const L[3]={@STOCK_WHALE_GONE,@STOCK_WHALE_KIND,@STOCK_WHALE_PITY};since=calm-132+g.fish.age;const int turn=min(2,max(0,int(since/4.4f)));s=L[turn];since-=4.4f*turn;}else{since=fmodf(calm,26.4f);s=@STOCK_WHALE_IDLE;}}
         if(since<4.f){tell(s);return w;}w.bad=0;
     }
     static NSString *const W[3]={@"",@"降旗投降",@"逃离战场"};const int k=g.wordShip102;
@@ -766,7 +767,7 @@ else show97(tag,0);
         if((e.keyCode==123||e.keyCode==124)&&!*halt&&!sea->fight->result){const int way=e.keyCode==123?-1:1;[self takeHelm];if(keyWay!=way&&!e.isARepeat)keyWay=way,keyFrom=sea->fight->clock,goal=sea->heading-way*helm120::Key::Tap;return YES;}if(e.keyCode==48&&!e.isARepeat&&[self nextFoe])return YES;      // 停着时方向键不转舵，定好的航向也别丢
         auto &g=*sea->fight;if(e.keyCode==36&&g.beast&&!g.fish.roused&&!g.result){g.bold=true;return YES;}
         if(!esc)return NO;if(g.result&&home){if(g.finish>2)press(@"\r",36);}else if(!e.isARepeat)[self open:YES];return YES;}
-    if(e.isARepeat)return YES;NSString *s=e.charactersIgnoringModifiers;if(esc)[self open:NO];else if(s.length&&[@"1234567" containsString:s]){SVHit h{};strlcpy(h.key,s.UTF8String,4);h.pick=-1;[self act:h];}return YES;
+    if(e.isARepeat)return YES;NSString *s=e.charactersIgnoringModifiers;if(esc)[self open:NO];else if(s.length&&[@"1234567-" containsString:s]){SVHit h{};strlcpy(h.key,s.UTF8String,4);h.pick=-1;[self act:h];}return YES;
 }
 // 出片用的右手：FRAY_TRIM=auto，按住右下那圈追着绿段转，手有快慢；走的就是手指那条路
 -(void)handTrimAuto{

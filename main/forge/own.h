@@ -20,6 +20,7 @@ int forge_tell(void);                                       // 这回起动知�
 namespace forge {
 struct Own{Plan plan;std::shared_ptr<const Built> near,far,tiny;unsigned seq=0;};
 std::shared_ptr<const Own> own(int shell);                  // 空着的格子给一条现成的，不会是空
+bool ready(int shell);                                       // 长好了没有，不等
 float metre(int shell);                                     // 一格几米
 // 船形表压进海战瞄准那六十格的前三十格：每个数 16 位，千分之一一档。读的那头在 own.metal.inc
 inline void pack(float *to,const float *form,int from=0,int count=240){auto *q=reinterpret_cast<int16_t*>(to);for(int i=from;i<from+count;i++)q[i]=int16_t(std::lround(std::fmin(32.7f,std::fmax(-32.7f,form[i-from]))*1000));}

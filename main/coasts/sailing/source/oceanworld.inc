@@ -292,10 +292,7 @@
             // Expand the sparse drainage field only at load. The moving
             // sediment cache consults it on a chart-cell crossing.
             vector<unsigned char> suspended(2500*1250);
-            std::ifstream file("assets/plumes.bin",std::ios::binary);
-            if(!file)throw runtime_error("missing sediment data");
-            uint32_t pixel;
-            while(file.read((char*)&pixel,sizeof pixel))suspended.at(pixel&0xffffffu)=pixel>>24;
+            passage::firm("plumes.bin",[&](const string& at){std::ifstream file(at,std::ios::binary);if(!file)return false;uint32_t pixel;size_t n=0;for(;file.read((char*)&pixel,sizeof pixel);n++)suspended.at(pixel&0xffffffu)=pixel>>24;return n>0;});
             auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR8Unorm width:2500 height:1250 mipmapped:NO];
             desc.storageMode=MTLStorageModeShared;desc.usage=MTLTextureUsageShaderRead;
             plumes=[dev newTextureWithDescriptor:desc];

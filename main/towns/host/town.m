@@ -83,6 +83,7 @@ static BOOL glassStill(BOOL quiet) {
     if (held < 40 && ++held == 40) fillDrop(), lbSettled();   // 停久了，四张成品也不用占着
     return YES;
 }
+int town_half(void) { return display_hz() == 30 && alone() && atomic_load(&plazaUp) + 8 < atomic_load(&g_cur_frame); }      // 小游戏、仪式、换画面、广场那几样照数格子走，不隔
 BOOL town_laid(CGSize *canvas) { *canvas = CGSizeMake(laid.on.w, laid.on.h); return straight && !laid.same; }
 void town_lay(id<MTLRenderCommandEncoder> e, MTLPixelFormat f) {
     Pile q = {.n = 0}; if (!laidOnly) q = laid.q; laidPages(&q);

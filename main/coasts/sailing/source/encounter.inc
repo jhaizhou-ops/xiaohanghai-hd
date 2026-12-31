@@ -175,11 +175,11 @@ static bool sailSeen=false;static double sailAt=0,sailInView=0;static int raced=
     const auto foe=sea->escorts[sea->mine97()].at;const double now=CACurrentMediaTime();
     if(!sailSeen){
         sailSeen=true;sailInView=0;sailAt=sea->foe104.sworn?-99:now;      // 找上门来的，原程序已经让了望手报过
-        const auto q=passage::rel(sea->chart97(foe),n.pos);if(!n.cameraRig.still())n.cameraRig.glance(n.view+passage::delta(q.angle()+M_PI_2,n.view));
+        n.look(sea->chart97(foe),true);
         put97(hud->hail.text,word(sea->call104()));fprintf(stderr,"SAILS %s range=%.0f\n",hud->hail.text,sea->range97*sea->p.stow.z);
     }
     if(sea->chased104()&&sea->foe104.id!=raced){               // 碰上了：说清谁快，跑不跑得掉
-        raced=sea->foe104.id;sailAt=now;sailInView=0;const double k=sea->nav.urge/max(1.,sea->foe104.legs);const auto q=passage::rel(sea->chart97(foe),n.pos);if(!n.cameraRig.still())n.cameraRig.glance(n.view+passage::delta(q.angle()+M_PI_2,n.view));
+        raced=sea->foe104.id;sailAt=now;sailInView=0;const double k=sea->nav.urge/max(1.,sea->foe104.legs);n.look(sea->chart97(foe),true);
         put97(hud->hail.text,k>1.03?@"他们比我们慢，甩得开！":k<.97?@"他们比我们快，躲不掉了！":@"他们跟我们差不多快，不好甩！");fprintf(stderr,"RACE %d 她 %.2f 我 %.2f 离 %.0f 问 %d 尺 %.4f\n",raced,sea->foe104.legs,sea->nav.urge,sea->range97,int(sea->asking104()),sea->Open104/sea->open104());
     }else if(!sea->foe104.sworn)raced=-1;
     auto &p=sea->p;NSSize z=self.sheet;const double size=sea->unit(sea->caravel),m=1.015*MIDDLE_H/p.distance*size;const CGPoint deck=[self glass:p.focus.x deep:p.distance up:0],a=[self spot:sea->chart97(foe)];

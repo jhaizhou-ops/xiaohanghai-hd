@@ -47,7 +47,7 @@ PS scarred98(PS x)const{return x==canvasPS34||x==vessel?scars98.canvas:x==opaque
 // Off the main thread, while the fight is on. Hulls already there stay.
 void scarYard98(uint64_t hulls){
  if(!scars98.escort){
-   NSError *err=nil;id<MTLLibrary> yard=[dev newLibraryWithURL:[NSURL fileURLWithPath:@"bin/duel.metallib"] error:&err];if(!yard){NSLog(@"%@",err);abort();}yard.label=@"duel";
+   id<MTLLibrary> yard=goods_lib(dev,@"bin/duel.metallib");yard.label=@"duel";
    auto kernel=[&](NSString *name){NSError *bad=nil;CS c=[dev newComputePipelineStateWithFunction:made108(yard,name) error:&bad];if(!c){NSLog(@"%@ %@",name,bad);abort();}return c;};
    scars98.opaque=shipPass(@"shipV",@"opaqueF",yard);scars98.pit=shipPass(@"shipV",@"pitF",yard);scars98.canvas=shipPass(@"shipV",@"canvasF34",yard);
    scars98.cast=shipPass(@"castV51",@"castF51",yard);scars98.mirror=shipPass(@"mirrorV",@"mirrorF",yard);scars98.layer=shipPass(@"layerV",@"hardF",yard);scars98.sheet=shipPass(@"layerV",@"layerF",yard);scars98.mixed=shipPass(@"layerV",@"hardMixedF",yard);scars98.shade=shipPass(@"castV",@"castF",yard);

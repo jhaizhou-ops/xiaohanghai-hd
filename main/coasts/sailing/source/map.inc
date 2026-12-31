@@ -17,10 +17,13 @@
     links.clear();for(auto &r:row){if(links.empty()||[self seaOf:links.back()]!=r.sea)links.push_back(SEA_HEAD+r.sea);links.push_back(r.id);}
     // 照原版：在港里看这座城归的那片海（503f0 靠港时记下，1163f0 出港照它翻），在海上看船在的这片，出了七海才是全世界。两片海叠着的地方不照原版的次序，见 app/link.h 的 sea_here（内测 某位玩家）
     const bool home=n.berthed||n.outward;      // 码头上点“自动移动”，是先起锚再摊开海图：刚出港、还没走出两格半，也算在港里
-    area=lastArea=home?[self seaOf:n.last]:seaHere(n,n.pos);drift=asea=leapDry=NO;selected=0;[self turn:area];
+    area=lastArea=home?[self seaOf:n.last]:seaHere(n,n.pos);drift=asea=leapDry=NO;selected=0;slim=NO;sv_chartSlim(0);[self turn:area];
     const int to=n.landmark>=0?CHART_SITES+n.landmark:n.goal!=n.last||!n.berthed?n.goal:-1;if(auto at=std::find(links.begin(),links.end(),to);to>=0&&at!=links.end())selected=at-links.begin();
     chart=YES;self.needsDisplay=YES;
 }
+// 右边那张纸收、放：图不动，只是露多少。点了城、船队、图上一处，自己放出来，选中的那处不许又被纸盖住
+-(void)fold:(BOOL)on{if(slim==on)return;slim=on;sv_chartSlim(on);if(on){const Screen s=self.screen;sv_chartShy(&s);}self.needsDisplay=YES;}
+-(void)unfold{if(slim){[self fold:NO];turnKey=0;}}
 -(void)wholeChart{zoom=1;tx=ty=0;}
 -(void)grow:(double)by at:(CGPoint)u{const Screen on=self.screen;if(!(zoom>=1))[self wholeChart];sv_chartGrow(&on,u.x,u.y,by,&zoom,&tx,&ty);self.needsDisplay=YES;}      // 手指底下那一处不动
 -(void)grow:(double)by{                                     // 没有手指、光标可认的：手柄、键盘，照着选中的那处放大
@@ -60,6 +63,7 @@
 }
 -(void)tellChart {                                         // CHART_LOG=1：走查用，翻到哪片海、选着谁变了就写一行
     static const bool on=getenv("CHART_LOG");if(!on||links.empty())return;using namespace passage;auto &n=*snapshot;const int id=links[selected];char t[160];snprintf(t,sizeof t,"CHART 海=%d 选=%d 归=%d 船=%d 见过=%d",area,id,[self seaOf:id],seaHere(n,n.pos),int(count(n.discovered.begin(),n.discovered.begin()+97,true)));if(sail)snprintf(t+strlen(t),sizeof t-strlen(t)," 舰队=%d",sail-1);if(asea||leapDry)snprintf(t+strlen(t),sizeof t-strlen(t)," 点%s=%.2f,%.2f,%d",asea?"海":"陆",seaAt.x/cell,seaAt.y/cell,seaTick);
+    if(slim)snprintf(t+strlen(t),sizeof t-strlen(t)," 收=1");
     static std::string was;if(was==t)return;const bool anew=was.empty();was=t;fprintf(stderr,"%s\n",t);if(anew){fprintf(stderr,"CHARTLIST");for(int i:links)i>=SEA_HEAD?fprintf(stderr," [%d]",i-SEA_HEAD):i<CHART_SITES?fprintf(stderr," %s",n.sea.ports[i].name.c_str()):fprintf(stderr," #%d",i-CHART_SITES);fprintf(stderr,"\n");}
 }
 static dispatch_queue_t sv_plotter(void){static dispatch_queue_t q=dispatch_queue_create("plotter",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));return q;}      // 排路排在一条队上，草稿只占一份
@@ -90,7 +94,7 @@ static dispatch_queue_t sv_plotter(void){static dispatch_queue_t q=dispatch_queu
         }
         if(legs.size())points=Rail::sketch(n.sea,n.pos,std::move(legs));
     }
-    c.leap=leaps;c.quay=quay;c.lost=lost;if(goodAt!=desired)good=0;c.good=good;if(asea||leapDry){c.sea=asea?1:2;c.sx=seaAt.x/cell;c.sy=seaAt.y/cell;strlcpy(c.name,seaName,sizeof c.name);}c.from=n.last;c.moored=n.berthed;c.to=desired;c.ok=eligible;c.wait=!spot&&no==4;c.book=diary;c.legs=int(chain.size());c.area=area;c.at=int(selected);c.count=int(links.size());c.tick=seaTell;c.group=[self seaOf:links[c.at]];const Screen on=[self screen];const int rows=sv_rows(&on);if(listAt!=selected)c.first=[self listFrom:rows];else c.first=max(0,min(listTop,c.count-rows));for(int i=0;i<c.count;i++)if(links[i]<SEA_HEAD)c.all++,c.nth+=i<=selected;c.hull=fame?100+fame:hull;c.x=n.pos.x/cell;c.y=n.pos.y/cell;c.sail=sail;c.zoom=max(1.f,zoom);c.tx=tx;c.ty=ty;
+    c.leap=leaps;c.slim=slim;c.quay=quay;c.lost=lost;if(goodAt!=desired)good=0;c.good=good;if(asea||leapDry){c.sea=asea?1:2;c.sx=seaAt.x/cell;c.sy=seaAt.y/cell;strlcpy(c.name,seaName,sizeof c.name);}c.from=n.last;c.moored=n.berthed;c.to=desired;c.ok=eligible;c.wait=!spot&&no==4;c.book=diary;c.legs=int(chain.size());c.area=area;c.at=int(selected);c.count=int(links.size());c.tick=seaTell;c.group=[self seaOf:links[c.at]];const Screen on=[self screen];const int rows=sv_rows(&on);if(listAt!=selected)c.first=[self listFrom:rows];else c.first=max(0,min(listTop,c.count-rows));for(int i=0;i<c.count;i++)if(links[i]<SEA_HEAD)c.all++,c.nth+=i<=selected;c.hull=fame?100+fame:hull;c.x=n.pos.x/cell;c.y=n.pos.y/cell;c.sail=sail;c.zoom=max(1.f,zoom);c.tx=tx;c.ty=ty;
     for(int i=0;i<c.legs-1&&i<28;i++)c.via[i]=chain[i];
     for(int j=0;j<min(rows+1,10);j++){int k=c.first+j;if(k>=c.count)continue;c.row[j]=links[k];c.far_[j]=links[k]>=SEA_HEAD?0:links[k]>=CHART_SITES?!n.crewGate:n.verdict(links[k])==4?-1:n.verdict(links[k])?0:int(route(links[k]).size());}
     if(eligible&&points.size()>1){

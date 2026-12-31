@@ -6,7 +6,7 @@ static int hpFull(void){return casino_due(0);}              // 七件齐了，�
 // 最后一桌：坐到离桌，开场那段话听完了记下来，往后推门直接进屋。散场那一屏化完才算收桌，不然牌桌的画面没人放
 static void hpLast(void){if(!hpFull())return;const int met=home_met();if(casino_last(home_site(),(unsigned)hpHave(),met)&&!met){home_meet();saveSoon=1;}
     for(int i=0;i<90&&casino_showing()&&lb_pump();i++);atomic_store(&lbOpen,0);}
-static void hpTell(CoreBooks *b){if(!hp.has)return;proofTell(b);const HomeMore m=homeMore();b->homeLevel=home_level();b->homeOwed=m.owed;b->homeHave=hpHave();{const int g=love_gift();const LoveLine *l=love_line(love_mate());if(g>=0&&l&&casino_have()>>g&1){b->homeGift=g+1;snprintf(b->homeMate,sizeof b->homeMate,"%s",l->mate);}}b->homeTable=hpFull()&&home_met();b->homeCall=loveWaits()||casino_due(home_met());utf8(b->homeName,sizeof b->homeName,home_name());}
+static void hpTell(CoreBooks *b){if(!hp.has)return;proofTell(b);const HomeMore m=homeMore();b->homeLevel=home_level();b->homeOwed=m.owed;{const uint8_t *y=hp.on?hpDyn(hp.city):hp.dyn;b->homeDev=*(const uint16_t*)(y+0x1e);b->homeArms=*(const uint16_t*)(y+0x20);}b->homeHave=hpHave();{const int g=love_gift();const LoveLine *l=love_line(love_mate());if(g>=0&&l&&casino_have()>>g&1){b->homeGift=g+1;snprintf(b->homeMate,sizeof b->homeMate,"%s",l->mate);}}b->homeTable=hpFull()&&home_met();b->homeCall=loveWaits()||casino_due(home_met());utf8(b->homeName,sizeof b->homeName,home_name());}
 // 日志的宝物页：赌场赢来的七件排在最前头，只给看（内测 某位玩家：赢了金碗，收下以后哪儿都找不到）。它们不在原版的宝物表里，号从 LB_HEIR 起，次序同 gems.h；bonus 记送没送人
 static void heirs(void){
     const unsigned have=casino_have();const int gift=love_gift();const LoveLine *l=love_line(love_mate());

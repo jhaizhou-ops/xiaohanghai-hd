@@ -73,3 +73,26 @@ __pycache__/
 # 随编译用零件来的，里头是原版台词
 /main/talk119.inc
 /main/roster105.h
+/main/coasts/sailing/source/seaflow.inc
+/main/coasts/sailing/source/tradewind.inc
+/main/model/sails34.h
+/main/model/stockrig.h
+/main/model/hd41.json
+/main/model/stocktab.h
+/main/model/complements.h
+/main/model/complements.json
+/main/model/compartments.json
+/main/model/sockets34.json
+/main/coasts/reference/atlas/sites.csv
+/main/coasts/sailing/assets/ports.tsv
+/main/coasts/sailing/assets/edges.tsv
+/main/coasts/sailing/source/shore_sites.json
+/main/ui/logbook/dues.inc
+/main/ui/logbook/retold.h
+/main/play/tavern/ending.inc
+/main/towns/ports/atlas/ports.csv
+/main/coasts/reference/atlas/game.csv
+/main/coasts/reference/atlas/ports.js
+/main/coasts/atlas/ports.js
+/main/towns/ports/atlas/products.json
+/main/towns/ports/atlas/survey.json

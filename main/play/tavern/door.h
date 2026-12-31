@@ -61,4 +61,5 @@ static const char *loveEnding(const char *s){
     return s;
 }
 static int lovePicture(int i){const int m=love_mate();return i==52&&m==1?51:i==309&&m==4?308:i;}      // 结局里塞拉靠在赫德拉姆肩上、佐伯搂着塞西莉雅的两幅，全剧都只用这一回。定下了弗兰西斯卡、樱子的就不放，停在前一幅码头远景上
-static void (*oldLine)(unsigned,int,unsigned,const char*);static void storyLine(unsigned who,int kind,unsigned side,const char *s){oldLine(who,kind,side,loveEnding(reprint(s)));}
+static void (*oldLine)(unsigned,int,unsigned,const char*);static int taleLine(unsigned,int,unsigned,const char*);static void taleSaid(const char*);      // ui/logbook/tale.h
+static void storyLine(unsigned who,int kind,unsigned side,const char *s){if(taleLine(who,kind,side,s))return;oldLine(who,kind,side,loveEnding(reprint(s)));taleSaid(s);}

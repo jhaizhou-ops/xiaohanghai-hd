@@ -79,9 +79,9 @@ static void trackRound(CGPoint *q,int n,int dash,double span){      // 绕得远
 }
 // ---------- 航线图的底：没探明的地方、航线、七片海的框。at：原版的世界坐标落在图上哪一点 ----------
 // 只要影子不要本体：本体画在左边 9000 开外，前后几圈的都挪得出去
-static void seaFog(const LBChart *c,CGPoint (*at)(float,float),CGRect all){      // 世界图上还没找到的地方：留白，边缘晕开
-    CGContextSaveGState(cx);CGContextClipToRect(cx,all);CGContextBeginTransparencyLayer(cx,NULL);CGContextSaveGState(cx);CGColorSpaceRef cs=CGColorSpaceCreateDeviceRGB();CGFloat v[4]={0,0,0,1};CGColorRef k=CGColorCreate(cs,v);CGContextSetShadowWithColor(cx,CGSizeMake(9000*zoomOf(),0),30*dens,k);CGColorRelease(k);CGColorSpaceRelease(cs);
-    CGContextBeginPath(cx);for(int i=0;i<24;i++)if(!c->site[i].known)for(int j=0;j<2;j++){const float *f=c->site[i].fog[j];if(f[2]<=0)continue;for(int m=-2;m<3;m++){CGPoint a=at(f[0]+m*40000,f[1]),b=at(f[0]+f[2]+m*40000,f[1]+f[3]);CGContextAddRect(cx,CGRectMake(a.x-9004,a.y-4,b.x-a.x+8,b.y-a.y+8));}}
+static void seaFog(const LBChart *c,CGPoint (*at)(float,float),CGRect all,CGFloat k_){      // 世界图、太平洋图上还没找到的地方：留白，边缘晕开。k_：同一段海在这张图上比世界图上长几倍，晕开的宽窄跟着长
+    CGContextSaveGState(cx);CGContextClipToRect(cx,all);CGContextBeginTransparencyLayer(cx,NULL);CGContextSaveGState(cx);CGColorSpaceRef cs=CGColorSpaceCreateDeviceRGB();CGFloat v[4]={0,0,0,1};CGColorRef k=CGColorCreate(cs,v);CGContextSetShadowWithColor(cx,CGSizeMake(9000*zoomOf(),0),30*k_*dens,k);CGColorRelease(k);CGColorSpaceRelease(cs);
+    CGContextBeginPath(cx);for(int i=0;i<24;i++)if(!c->site[i].known)for(int j=0;j<2;j++){const float *f=c->site[i].fog[j];if(f[2]<=0)continue;for(int m=-2;m<3;m++){CGPoint a=at(f[0]+m*40000,f[1]),b=at(f[0]+f[2]+m*40000,f[1]+f[3]);CGContextAddRect(cx,CGRectMake(a.x-9000-4*k_,a.y-4*k_,b.x-a.x+8*k_,b.y-a.y+8*k_));}}
     fill(HEX(0,1));CGContextFillPath(cx);CGContextRestoreGState(cx);CGContextSetBlendMode(cx,kCGBlendModeSourceIn);image(art(@"chart/blank.jpg"),CHART);if(all.size.width>CHART.size.width)for(int k=0;k<2;k++){CGContextSaveGState(cx);CGContextTranslateCTM(cx,2*(k?CGRectGetMaxX(CHART)-1:CHART.origin.x+1),0);CGContextScaleCTM(cx,-1,1);image(art(@"chart/blank.jpg"),CHART);CGContextRestoreGState(cx);}      // 两头照镜子接，看不出缝
     CGContextEndTransparencyLayer(cx);CGContextRestoreGState(cx);
 }
@@ -138,4 +138,27 @@ static CGFloat cardSail(const LBSail *s,CGFloat x,CGFloat x2,CGFloat y){
     if(s->cash){head(F(@"收支　上月结余 %@",num(s->last)),x,y+34,x2);y+=44;NSString *N[3]={@"收入额",@"支出额",@"投资额"};int64_t v[3]={s->in,s->out,s->put};for(int k=0;k<3;k++){pair(N[k],num(v[k]),x,x2,y+28,INK);y+=42;}}
     if(s->due||s->toll){head(@"每月进账",x,y+34,x2);y+=44;if(s->due)pair(@"城市上缴",num(s->due),x,x2,y+28,INK),y+=42;if(s->toll)pair(@"过河税",num(s->toll),x,x2,y+28,INK),y+=42;}      // 月初那两句话自动航行时三秒自己收，数目在这儿翻得着
     return y;
+}
+// 海图右边那张纸能收：左上角折着一个小角，点它收到只剩一条边，再点放出来。城里、海上两张图同一个样子。
+// 先 earCut 把那个角裁掉再画纸，画完 earFold 把折过来的角盖上
+enum{EAR=44};
+// 安卓：从屏幕边上往里划是返回。纸收着的时候右边那条要能往里拉，请系统把那一条让给我们；放出来、合上就还回去。四个数是屏幕的几分之几，全 0 是还
+#if defined(__ANDROID__)
+extern
+#ifdef __cplusplus
+"C"
+#endif
+void shell_shy(float l,float t,float r,float b);
+static void edgeShy(float l,float t,float r,float b){static float was[4];const float now[4]={l,t,r,b};if(!memcmp(was,now,sizeof was))return;memcpy(was,now,sizeof was);shell_shy(l,t,r,b);}
+#else
+#define edgeShy(l,t,r,b) ((void)0)
+#endif
+static CGFloat slimOf(CGFloat k,CGFloat tap,CGFloat right){return MAX(46*k,tap)+MIN(right,tap/2);}      // 收起来露多宽一条边：不小于一根手指。那头有开孔、圆角的再往里让半根手指，折角才露得全；安卓从屏幕边上往里划是返回，也躲开那一条
+static void earCut(CGRect r){const CGFloat x=r.origin.x,y=YY(r.origin.y),e=EAR+300,R=x+r.size.width+300,B=y+r.size.height+600;const CGPoint p[5]={{x+e,y-300},{R,y-300},{R,B},{x-300,B},{x-300,y+e}};CGContextSaveGState(cx);CGContextBeginPath(cx);CGContextAddLines(cx,p,5);CGContextClosePath(cx);CGContextClip(cx);}
+static void earFold(CGRect r,int slim){
+    CGContextRestoreGState(cx);const CGFloat x=r.origin.x,y=YY(r.origin.y),s=EAR;const CGPoint a={x+s,y},b={x,y+s},c={x+s-3,y+s-3};CGMutablePathRef p=CGPathCreateMutable();CGPathMoveToPoint(p,NULL,a.x,a.y);CGPathAddLineToPoint(p,NULL,b.x,b.y);CGPathAddQuadCurveToPoint(p,NULL,x+s*.5,y+s-1,c.x,c.y);CGPathAddQuadCurveToPoint(p,NULL,x+s-1,y+s*.5,a.x,a.y);CGPathCloseSubpath(p);
+    CGContextSaveGState(cx);lift(4,9,.5);fill(HEX(0xcfae74,1));CGContextAddPath(cx,p);CGContextFillPath(cx);CGContextRestoreGState(cx);
+    CGContextSaveGState(cx);CGContextAddPath(cx,p);CGContextClip(cx);for(int i=0;i<14;i++){const CGFloat t=i/14.,q=s*(1+t);const CGPoint v[4]={{x+q,y},{x+q+s/14+1,y},{x,y+q+s/14+1},{x,y+q}};fill(HEX(i<3?0xb08a52:0xe9d3a0,i<3?.55-.16*i:.10+.05*i));CGContextBeginPath(cx);CGContextAddLines(cx,v,4);CGContextFillPath(cx);}CGContextRestoreGState(cx);
+    ink(HEX(0x7a5430,.75),1.2);CGContextAddPath(cx,p);CGContextStrokePath(cx);CGPathRelease(p);
+    const CGFloat m=x+s*.68,n=y+s*.68,d=slim?-1:1;CGContextSaveGState(cx);CGContextSetLineCap(cx,kCGLineCapRound);CGContextSetLineJoin(cx,kCGLineJoinRound);ink(HEX(0x9a2a1e,1),3.2);CGContextBeginPath(cx);CGContextMoveToPoint(cx,m-d*3.5,n-6.5);CGContextAddLineToPoint(cx,m+d*3.5,n);CGContextAddLineToPoint(cx,m-d*3.5,n+6.5);CGContextStrokePath(cx);CGContextRestoreGState(cx);
 }

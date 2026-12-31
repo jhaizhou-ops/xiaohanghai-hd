@@ -1420,21 +1420,31 @@ WaterV waterSeat(float4 pos,float2 flat,constant Params& p,texture2d_array<half>
 // 上色按 16 像素见方一块一块来。主画面里真露出水的块，pasteNoteF 会记上是第几回；之后只画
 // 最近一回露过水的块和它的八个邻居。被船、岸、城挡住的不算
 // 远处的水横着只算一半的点：斜着看过去波纹全是横条，横向本来就没有细节。算好的挤在底图左半边，贴的时候再拉开。ask.x 高 16 位：到第几行块为止
+// “老电脑”那档竖着也只算一半（ask.y 的第 16 位）：四个点算一个，挤在左上那四分之一里
+// 手机没有那一档，编的时候带 PHONE_SEA，这几样整个不在里头（app/ios/build.py、port/gpu/all.sh）
+#ifdef PHONE_SEA
+#define QUARTER(...)
+#define WASH_ROW in.pos.yzw
 struct WashV{float4 pos [[position]];float wide [[flat]];};
+#else
+#define QUARTER(...) __VA_ARGS__
+#define WASH_ROW in.pos.y*in.high+.5*(in.high-1.),in.pos.zw
+struct WashV{float4 pos [[position]];float wide [[flat]];float high [[flat]];};
+#endif
 constant int washSide=16;      // 和 sea_draw.mm 里 ask97 的 16 是同一个数
 vertex WashV washV(uint i [[vertex_id]],uint b [[instance_id]],constant Params& p [[buffer(0)]],constant uint4& ask [[buffer(4)]],device const uint* shown [[buffer(5)]]){
- const int wide=int(ask.x&65535u);const int2 at=int2(int(b)%wide,int(b)/wide),size=int2(wide,int(ask.y));
+ const int wide=int(ask.x&65535u);const int2 at=int2(int(b)%wide,int(b)/wide),size=int2(wide,int(ask.y QUARTER(&65535u)));
  bool need=ask.w>0u&&(at.y+1)*washSide>=int(ask.w);
  if(!ask.w)for(int y=max(0,at.y-1);y<=min(size.y-1,at.y+1);y++)for(int x=max(0,at.x-1);x<=min(size.x-1,at.x+1);x++)need=need||shown[y*wide+x]==ask.z;
- if(!need)return {float4(0.,0.,-1.,1.),1.};
- const float broad=at.y<int(ask.x>>16)?2.:1.;
- const float2 q=float2(at+int2(i&1,i>>1))*float(washSide)/float2(p.width*broad,p.height);
- return {float4(q.x*2.-1.,1.-q.y*2.,0.,1.),broad};
+ if(!need)return {float4(0.,0.,-1.,1.),1. QUARTER(,1.)};
+ const float broad=at.y<int(ask.x>>16)?2.:1. QUARTER(,high=ask.y>>16&1u?broad:1.);
+ const float2 q=float2(at+int2(i&1,i>>1))*float(washSide)/float2(p.width*broad,p.height QUARTER(*high));
+ return {float4(q.x*2.-1.,1.-q.y*2.,0.,1.),broad QUARTER(,high)};
 }
 // Let Metal drop night, shaft, rain, lightning and gale work in full daylight.
 #define WATER_INPUT KIN_INPUT BED_INPUT82 LANES_INPUT texture3d<half> vapour [[texture(15)]],texture2d<half> distant74 [[texture(13)]],texture2d<half> wakeSlope [[texture(7)]],WashV in [[stage_in]],texture2d<ushort> seat [[texture(16)]],texture2d_array<half> mesh [[texture(17)]],constant Params& p [[buffer(0)]],constant HullRow *flagRows [[buffer(12)]],  texture2d_array<half> w [[texture(0)]],texture2d<half> noise [[texture(1)]],texture2d<half> history [[texture(2)]],texture2d<half> clouds [[texture(3)]],texture2d<half> mir [[texture(4)]],depth2d<float> cast [[texture(5)]],texture2d<half> wake [[texture(6)]],SHORE_INPUT device const Pose& pose [[buffer(1)]] OMEN_INPUT
 #define WATER_ARGS KIN_ARG 1.f/in.wide,BED_ARG82 LANES_ARG vapour,distant74,wakeSlope,waterSeat(spot,flat,p,mesh),p,w,noise,history,clouds,mir,cast,wake,SHORE_ARG pose OMEN_ARG,flagRows
-#define WATER_SEAT const float4 spot=float4(in.pos.x*in.wide+.5*(in.wide-1.),in.pos.yzw);const float2 flat=seatAt(seat,spot.xy,p);
+#define WATER_SEAT const float4 spot=float4(in.pos.x*in.wide+.5*(in.wide-1.),WASH_ROW);const float2 flat=seatAt(seat,spot.xy,p);
 fragment half4 waterF(WATER_INPUT){WATER_SEAT return waterColor<false>(WATER_ARGS);}
 fragment half4 daylightF(WATER_INPUT){WATER_SEAT return waterColor<true>(WATER_ARGS);}
 fragment half4 squallF(WATER_INPUT){WATER_SEAT return waterColor<false,true>(WATER_ARGS);}
@@ -1442,7 +1452,7 @@ fragment half4 squallF(WATER_INPUT){WATER_SEAT return waterColor<false,true>(WAT
 #undef WATER_ARGS
 #undef WATER_INPUT
 // 贴色。浪尖的边上，像素正中那一处未必是自己：从四邻里找和自己同在一处的那个颜色
-half4 paste(SeatV v,texture2d<ushort> seat,texture2d<half> tint,uint broad,constant Params& p){
+half4 paste(SeatV v,texture2d<ushort> seat,texture2d<half> tint,uint broad QUARTER(,bool quarter),constant Params& p){
  const int2 at=int2(v.pos.xy);
  float2 here=seatOpen(seat.read(uint2(at)).xy,p);
  float miss=here.y>0.?abs(here.y/v.flat.y-1.):9.;int2 best=at;
@@ -1455,6 +1465,14 @@ half4 paste(SeatV v,texture2d<ushort> seat,texture2d<half> tint,uint broad,const
    }
  }
  if(best.y>=int(broad)*washSide)return half4(tint.read(uint2(best)).rgb,1.h);
+
+#ifndef PHONE_SEA
+ if(quarter){                                               // 第 (i,j) 点算的是第 (2i+1,2j+1) 个像素：四邻里和自己同在一处水面的拉平
+   const int2 lo=max((best+1)/2-1,int2(0)),hi=min(best/2,int2(int(seat.get_width())/2,int(broad)*washSide/2)-1);float3 sum=0.;float all=0.;
+   for(int k=0;k<4;k++){const int2 c=int2(k&1?hi.x:lo.x,k&2?hi.y:lo.y);const float off=abs(seatOpen(seat.read(uint2(2*c+1)).xy,p).y/v.flat.y-1.),w=off<.02?1.:1e-3/(off+.1);sum+=w*float3(tint.read(uint2(c)).rgb);all+=w;}
+   return half4(half3(sum/all),1.h);
+ }
+#endif
  // 远处那几行横着只有一半的点：第 i 点算的是第 2i+1 个像素，两点之间拉直。浪脊边上两点可能一前一后两层水，只取和自己同在一处的
  if(best.x&1)return half4(tint.read(uint2(best.x>>1,best.y)).rgb,1.h);
  const int most=int(seat.get_width())/2-1,i=max(0,(best.x>>1)-1),j=min(best.x>>1,most);
@@ -1462,10 +1480,10 @@ half4 paste(SeatV v,texture2d<ushort> seat,texture2d<half> tint,uint broad,const
  const half w=a<.02&&b<.02?.5h:a<b?0.h:1.h;
  return half4(mix(tint.read(uint2(i,best.y)).rgb,tint.read(uint2(j,best.y)).rgb,w),1.h);
 }
-[[early_fragment_tests]] fragment half4 pasteF(SeatV v [[stage_in]],constant Params& p [[buffer(0)]],constant uint4& ask [[buffer(4)]],texture2d<ushort> seat [[texture(0)]],texture2d<half> tint [[texture(1)]]){return paste(v,seat,tint,ask.x>>16,p);}
+[[early_fragment_tests]] fragment half4 pasteF(SeatV v [[stage_in]],constant Params& p [[buffer(0)]],constant uint4& ask [[buffer(4)]],texture2d<ushort> seat [[texture(0)]],texture2d<half> tint [[texture(1)]]){return paste(v,seat,tint,ask.x>>16 QUARTER(,ask.y>>16&1u),p);}
 // 贴色，顺手记下露出水的块。带着写内存的活显卡就不肯先挑掉盖住的，慢半毫秒，所以不是格格都记
 [[early_fragment_tests]] fragment half4 pasteNoteF(SeatV v [[stage_in]],constant Params& p [[buffer(0)]],constant uint4& ask [[buffer(4)]],device uint* shown [[buffer(5)]],texture2d<ushort> seat [[texture(0)]],texture2d<half> tint [[texture(1)]]){
- const int2 at=int2(v.pos.xy);shown[at.y/washSide*int(ask.x&65535u)+at.x/washSide]=ask.z;return paste(v,seat,tint,ask.x>>16,p);
+ const int2 at=int2(v.pos.xy);shown[at.y/washSide*int(ask.x&65535u)+at.x/washSide]=ask.z;return paste(v,seat,tint,ask.x>>16 QUARTER(,ask.y>>16&1u),p);
 }
 #include "whitecaps77.inc"
 #include "atom71.inc"

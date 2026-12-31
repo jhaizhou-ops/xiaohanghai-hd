@@ -14,13 +14,14 @@ enum{NOITEM=0xe8,NOGOODS=0x6a,LB_PEOPLE=48,LB_SHIPS=100,LB_ITEMS=231,LB_HEIR=300
 typedef struct{int id,sex,level,hp,hpmax,bust,sign,health,mood,own,fleet;int st[6],skill[10],base[10],item[5];char name[96],post[96],healthName[24],moodName[24],signName[24];unsigned able;}LBPerson;
 typedef struct{int skill,need;char name[32],cabin[32];}LBPost;       // 船室岗位：用哪项技能、要多少
 extern LBPost lbPost[21];
-typedef struct{int id,type,face,group,water,food,stores,guns,marines,cargo,crew,need,cap,sailA[2],sailB[2],dur,durMax,gun,gunCount,figure;char name[48],typeName[48],gunName[24],where[48];struct{int id,n;char name[32];}goods[5];}LBShip;     // 船结构里只有 5 个货位
-typedef struct{int id,kind,skill,bonus,owner;uint64_t value;char name[48],kindName[32],text[640],skillName[24],post[32],holder[96];int used;char usedAt[64];int ship;}LBItem;    // post：派在这个岗位上才生效；used：这张图用过了，1 遗迹去过 2 证挖到了，usedAt 是哪处遗迹（UTF-8）；ship：装在哪条船上的船首像，-1 不在船上
+typedef struct{int id,type,face,group,water,food,stores,guns,marines,cargo,crew,need,cap,sailA[2],sailB[2],dur,durMax,gun,gunCount,figure;char figureName[48],name[48],typeName[48],gunName[24],where[48];struct{int id;char name[32];}goods[5];}LBShip;     // 船结构里只有 5 个货位
+typedef struct{int id,kind,skill,bonus,owner;uint64_t value;char name[48],kindName[32],text[640],skillName[24],post[32],holder[96];int used;char usedAt[64];int ship;char fleet[96],dock[64];}LBItem;    // post：派在这个岗位上才生效；used：这张图用过了，1 遗迹去过 2 证挖到了，usedAt 是哪处遗迹（UTF-8）；ship：装在哪条船上的船首像，-1 不在船上；fleet：带着它的人正领着自家哪支船队在外，空的是没有，船首像是装着它的船编在哪支舰队里；dock：装着它的船停在哪座城的船坞
 typedef struct{int id,leader,bust,mine,ships;char name[64],leaderName[96],where[48];struct{int type,dur,durMax,crew,cap;char name[48],typeName[48];}ship[10];}LBFleet;
 typedef struct{
     int nPeople,nShips,nItems,nFleets;
     int year,month,day;uint64_t gold;
     LBPerson people[LB_PEOPLE];LBShip ships[LB_SHIPS];LBItem items[LB_ITEMS+8];LBFleet fleets[LB_FLEETS];
+    int nWorn;LBItem worn[LB_ITEMS];                      // 上面这些人身上、不在 items 里的：items 只收宝物页该列的，人身上有什么要问人
     int owed;char owedTo[48];                             // 手上这件委托要交的宝物（没有是 NOITEM），和托的那座城：一进那儿的行会，原版当场收走
 }LBState;
 extern LBState lb;
@@ -42,8 +43,9 @@ int lb_touch(float x,float y,int down);int lb_holds(void);      // lb_holds：�
 void lb_gesture(int kinds,int row);                      // 这一页收哪些手势：1 竖拖滚列表 2 横甩翻页 4 正拿着东西拖，从屏幕左边起手也不算返回 16 上面几样都不要，只要等抬起才算点中；row 一行多高（画布单位）。进页时说一声，出页还原成 0
 int lb_rolled(void);void lb_roll(int rows);
 // 有一张能推拉的图（lb_gesture 带 8，页里再说图占到屏幕横着几分之几）：捏、拖、滚轮、右摇杆都攒着，页一圈来取一回。x、y 是屏幕的几分之几；x 小于 0 是照选中的那处放大
-typedef struct{float grow,x,y,dx,dy;}LBMap;
+typedef struct{float grow,x,y,dx,dy;int side;}LBMap;      // side：这一拖是从图外头（右边那张纸上）起手的
 void lb_map_room(float right);int lb_map_over(float x);void lb_map_grow(float by,float x,float y),lb_map_drag(float dx,float dy);int lb_map_take(LBMap *to);
+void lb_spent(void);                                      // 手指这一拖已经办了事，剩下的不算，到抬手为止
 void lb_let(void);                                        // 第二根手指落下：头一根这一下不算点
 int lb_pump(void);                                        // 走一帧；返回 0 表示游戏要退出
 unsigned lb_pad(void);                                    // 这一帧新按下的键
@@ -65,7 +67,7 @@ const char *lb_song(int i,int *ours);void lb_tune(int i),lb_noise(int i);     //
 void logbook_songs(void),logbook_salon(void);int logbook_album(const unsigned char *won),logbook_album_rest(int ticks);
 int logbook_menu(LBMenu *m);                              // 返回选中的 item[].id，-1 没有选
 // 交易：原程序的交易对象照常建立、照常记账，只是它的窗口不上屏；买卖都翻成原窗口的按钮指令
-typedef struct{int id,grade,fresh;int64_t price,cost;char name[32],kindName[24];}LBHold;   // price 在此地的卖价（刚买的是买价），cost 进价，0 是战利品
+typedef struct{int id,grade,fresh,gold;int64_t price,cost;char name[32],kindName[24];}LBHold;   // price 在此地的卖价（刚买的是买价），cost 进价，0 是战利品；gold：卖了就评得上黄金航线，有会计才算
 typedef struct{int type,cargo;char name[48],typeName[48];LBHold hold[5],tray[5];}LBTradeShip;   // tray：待卖
 typedef struct{int id,grade,left,rate,star,dear;int64_t price;char name[32],kindName[24];}LBWare;      // dear：自家的份额买完了，会计替你匀别家的，单价加倍（原函数 157e90）
        // rate：这类货在本地的行情 %
@@ -143,10 +145,14 @@ void logbook_roads(LBRoads *r);
 typedef struct{int accept,state,goods,item,known,hand;LBSpot home,to;int64_t pay;char name[96],text[512],sea[32];}LBQuest;   // sea：讨伐海盗，他在哪片海出没，没办妥才写； accept：酒馆公会里决定接不接；state 0 待接 1 委托中 2 已达成；to：文字里点了名的城市才有；hand：找宝物的委托，交差时东西归行会，1 还没到手 2 在手上了
 int logbook_quest(LBQuest *q);
 // 还没办完的事：委托、奇观要的料、剧情里有人开口要的、伴侣托的、手里有图的宝物。字都是 UTF-8
-enum{DUE_QUEST,DUE_WONDER,DUE_TALE_,DUE_LOVE,DUE_HUNT,DUE_MAPS,DUE_GIFT,DUES_MAX=60};
+enum{DUE_QUEST,DUE_WONDER,DUE_TALE_,DUE_LOVE,DUE_HUNT,DUE_MAPS,DUE_GIFT,DUE_OLDMAP,DUES_MAX=60};
 typedef struct{int kind,ready,good,item,bust,have,need,days,wide;LBSpot to;char who[96],by[48],what[96],left[64],where[48],place[48],say[640];}LBDue;      // ready：现在去就能办；days 还要等几天，-1 没有期限；wide：只知道在这片海里
 typedef struct{int n,heard;LBDue d[DUES_MAX];}LBDues;      // heard：光听说过、手里没图的宝物有几件
 void logbook_dues(const LBDues *q);
+// 分占有率给麾下，见 grantrules.h。own、his：自家、他们各占几成；most：最多能分几成；due：分了就没有了的每月上缴
+enum{GRANT_STEP=10,GRANT_KEEP=10};                         // 一成一成地拨；自家至少留一成
+typedef struct{LBSpot at;int own,his,most,due;}LBGrantTown;typedef struct{int house,n,towns;char name[64],mine[64];LBGrantTown c[97];}LBGrant;
+int logbook_grant(const LBGrant *g,int *town,int *give);void lb_grant(int house);
 // 船只详细 / 选一艘船：造船厂买卖、修理、改造，舰队里看船都走这一页
 typedef struct{int choose,buy,n,at;LBShip ship[LB_SHIPS];int64_t price[LB_SHIPS];char state[LB_SHIPS][64];}LBPick;   // price<0 不谈价钱；state：系留在哪、谁当舰长
 int logbook_ships(LBPick *p);                             // 返回选中的序号，-1 不选
@@ -264,6 +270,7 @@ enum{TP_NONE,TP_POUR,TP_TALK,TP_GIFT};                     // 女招待在跟前
 enum{LB_SAID=40};
 typedef struct{char who[64],say[512];int bust,her,ask;}LBWord;
 typedef struct{char who[64],text[512];int bust,side,art,dark;}LBSay;     // 弹出来的一句话。bust -1 是旁白；side：1 人在右边；art：底下是剧情插图，脸印在纸上，不站出来；dark：戏刚收场，整屏垫黑（宽屏上原程序只黑中间那块，两边的街景还亮着）
+int lb_tale(void),lb_taleRush(void),lb_taleGlow(void);void lb_taleSet(int r);extern _Atomic int lbTaleLift,lbTaleTurn;extern _Atomic unsigned lbDown;      // 剧情按住跳过、快进：tale.h
 void logbook_say(const LBSay *s,int (*ask)(void*),void *with,int *got);int lb_sage(int item,LBSay *q);      // 懂行的人讲一件宝物，见 hunt.h；请不到返回 0
 typedef struct{LBPerson p;char say[300];int back;}LBEnlist;      // 伙伴入队：是谁、刚说的那句原话（可以没有）、是不是离开过又回来
 int logbook_enlist(const LBEnlist *q);
@@ -292,10 +299,11 @@ enum{GD_TAKE,GD_BUY,GD_SELL,GD_LETTER,GD_QUIT,GD_JOB};     // 行会：接一件
 enum{DK_SAIL,DK_AUTO,DK_RATIO,DK_SHIPS,DK_LOAD};           // 码头：出港、自动移动、水粮比例、船坞、分配货物；ref 1 是先补足水粮
 enum{HL_ROWS=80,LB_JOBS=70,HL_LEAVE=-1,HL_YES=-2,HL_NO=-3};
 typedef struct{int act,ref,on;int64_t pay,earn;char name[96],note[96];}LBLine;   // note：旁注；办不到时是原因
-typedef struct{int place,room,keeper,fresh,asking,pose,act,ref,nSaid,from,told,n,bags,tired,mine;      // pose 1：事情办妥（旅馆是夜里）；told：台面上那个框正写着第几句，后头还有就按一下听下一句
+typedef struct{int place,room,keeper,fresh,asking,pose,act,ref,nSaid,from,told,n,bags,tired,ill,mine;      // ill：旅馆，几个人带着伤
+         // pose 1：事情办妥（旅馆是夜里）；told：台面上那个框正写着第几句，后头还有就按一下听下一句
     int job,jobDone,sale,nSale,saleId[3],goods,nights,slept,was;                                         // 行会：手上有委托、摆着的宝物；旅馆：住几天、住了几天、来时的疲劳
     int ratio,hold,water,food,wantW,wantF,getW,getF,part,low,days,daysFull,short_,worn,empty,nShips,shipType[5];int64_t fill,jobPay;   // 码头：水粮、补足要多少、能走几天、几艘缺人、几艘该修
-    char town[48],keeperName[64],jobName[96],jobHome[48],kindName[24],ship[5][48];char hint[320];LBCourt c;LBLine row[HL_ROWS];LBWord said[LB_SAID];}LBHall;      // hint：选单底下一句提醒，平时是空的
+    char town[48],keeperName[64],jobName[96],jobHome[48],kindName[24],ship[5][48];char hint[320];int grow[21];char next[2][200];LBCourt c;LBLine row[HL_ROWS];LBWord said[LB_SAID];}LBHall;      // hint：选单底下一句提醒，平时是空的；grow：交易所投几袋，下月初发展度到多少；next：柜台上还能多出哪样货、差什么
 extern LBHall hall;
 void logbook_ahead(int room,int keeper,const int *type,int n);   // 刚进城，后台先把码头要用的图解好
 int logbook_hall(LBHall *h);                              // 返回第几条，HL_LEAVE 离开；asking 时返回 HL_YES / HL_NO
@@ -311,7 +319,7 @@ int logbook_heroes(LBHeroes *q);                          // 0 返回 1 启程 2
 typedef struct{int mode,n,at,tab;LBItem *item;}LBGoods;     // mode：0 挑 1 买 2 卖 3 只看 4 标题里的博物馆；tab：0 全部，1～6 照原窗口的六类
 int logbook_goods(LBGoods *g);                            // 返回第几件，-1 不选
 // 挑人：名单先放进 lb.people；rank 是十二种排法各自的分数
-typedef struct{int n,key,at,helm,fire;char say[512];int rank[LB_PEOPLE][12];}LBFolk;      // helm：正给一条船挑舰长时是主角的编号，挑自己就等于换旗舰，页上要写明；别的时候 -1。fire：正挑舰长的这条船已经有舰长，可以撤下；点了撤下变 2。say：刚点的那位（at）不肯去，说的话
+typedef struct{int n,key,at,helm,fire,lead;char say[512];int rank[LB_PEOPLE][12];}LBFolk;      // helm：正给一条船挑舰长时是主角的编号，挑自己就等于换旗舰，页上要写明；别的时候 -1。fire：正挑舰长的这条船已经有舰长，可以撤下；点了撤下变 2。lead：正给地方舰队挑提督，页上写明东西跟着人走。say：刚点的那位（at）不肯去，说的话
 int logbook_people(LBFolk *f);                            // 返回人物编号，-1 不选
 // 编组船队：in 是船队次序，out 是停在港里的，都指向 ship[]
 typedef struct{int mode,was,n,m,in[5],out[LB_SHIPS+5];const char *title;char fleet[64],town[48];LBShip ship[LB_SHIPS+5];}LBSquad;   // mode：0 换船 1 换次序 2 地方舰队；was：原来的旗舰是哪艘，-1 不管

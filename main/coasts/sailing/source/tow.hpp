@@ -33,11 +33,16 @@ struct Tow{
             const double u=double(i)/n;const V a=was+rel(lead,was)*u;const double y=wasYaw+delta(leadYaw,wasYaw)*u;
             if(!adrift)rope=max(want,rope-(4+.35*max(0.,rope-want))*t*max(1.,haste*.5));else if(ready)rope=max(want,rope-min(6.,2+.1*(rope-want))*t*max(1.,haste*.5));
             const V stern=a-unit(y)*(End*half);V bow=h.at+unit(h.yaw)*(End*h.half);const V d=rel(stern,bow);const double l=d.len();
-            if(l>rope){bow=stern-d*(rope/l);const V back=rel(h.at,bow);const V c=bow+back*(End*h.half/max(1e-6,back.len()));const V held=h.at;put(sea,all,c,rel(bow,c).angle(),l>(adrift?rope+60:want*1.7+30)&&!(adrift&&dry(sea,c,rel(bow,c).angle(),h.half)<9.5));
-                if(adrift&&h.at.x==held.x&&h.at.y==held.y){const V go=rel(c,h.at);const double far=min(go.len(),12.);for(double e:{.4,-.4,.8,-.8,1.2,-1.2,1.5,-1.5}){const V q=h.at+unit(go.angle()+e)*far;put(sea,all,q,h.yaw+clamp(delta(rel(stern,q).angle(),h.yaw),-.6*t,.6*t),false);if(h.at.x!=held.x||h.at.y!=held.y)break;}}}      // 直着拽要上岸、要碰人：斜着绕过去
+            if(l>rope){bow=stern-d*(rope/l);const V back=rel(h.at,bow);const V c=bow+back*(End*h.half/max(1e-6,back.len()));const V held=h.at;const double cy=rel(bow,c).angle();bool force=l>(adrift?rope+60:want*1.7+30),stuck=false;
+                // 硬拽过去要上岸的不拽：落到前船走过的航迹上，那条水一定走得过；航迹还没有，就先斜着绕，落下太远了才重摆到前船身后。要压着谁的，航迹上空着也改落那儿
+                if(const bool land=dry(sea,c,cy,h.half)<9.5;force&&adrift&&land)force=false;
+                else if(force&&(land||beside(hull(c,cy,h.half),all)<.5)&&track&&dry(sea,track->at,track->yaw,h.half)>=9.5&&(land||beside(hull(track->at,track->yaw,h.half),all)>=.5)){put(sea,all,track->at,track->yaw,true);continue;}
+                else if(force&&land){if(l>want*1.7+230){lay(sea,lead,leadYaw,half,all);return;}force=false;stuck=true;}
+                put(sea,all,c,cy,force);
+                if((adrift||stuck)&&h.at.x==held.x&&h.at.y==held.y){const V go=rel(c,h.at);const double far=min(go.len(),12.);for(double e:{.4,-.4,.8,-.8,1.2,-1.2,1.5,-1.5}){const V q=h.at+unit(go.angle()+e)*far;put(sea,all,q,h.yaw+clamp(delta(rel(stern,q).angle(),h.yaw),-.6*t,.6*t),false);if(h.at.x!=held.x||h.at.y!=held.y)break;}}}      // 直着拽要上岸、要碰人：斜着绕过去
             // 往航迹上靠：平常轻轻地，离岸近了用力
             if(track&&l>=rope*.98){const V off=rel(track->at,h.at);const double q=off.len();if(q<60&&q>.02){const double near=dry(sea,h.at,h.yaw,h.half),pull=(near<20?.9+.25*(20-near):.25)*max(1.,haste*.6);put(sea,all,h.at+off*min(1.,pull*t),h.yaw+delta(track->yaw,h.yaw)*min(1.,.4*pull*t),false);}}
-            shove(sea,all,t,haste);
+            shove(sea,all,t,haste,1.3*go/n);      // 前船掉了头正冲着她开回来：让得至少和前船一样快，不然当场压上去
         }
         const double all_=max(dt,1e-6);h.way=rel(h.at,from).len()/all_;h.rudder=clamp(delta(h.yaw,yaw0)/all_,-1.,1.);was=lead;wasYaw=leadYaw;
     }
@@ -56,8 +61,8 @@ private:
         const Hull m=hull(at,yaw,h.half),k=hull(h.at,h.yaw,h.half);const double w=dry(sea,at,yaw,h.half),g=beside(m,all);
         if(force||((w>=9.5||w>=dry(sea,h.at,h.yaw,h.half)-1e-6)&&(g>=.5||g>=beside(k,all)-1e-6)))h.at=at,h.yaw=yaw;
     }
-    void shove(const Ocean &sea,const vector<Hull> &all,double t,double haste){
-        const Hull m=hull(h.at,h.yaw,h.half);const double g=beside(m,all);if(g>=1.5)return;double best=g;V to=h.at;const double step=min(1.5-g+.05,7*max(1.,haste)*t),w0=dry(sea,h.at,h.yaw,h.half);
+    void shove(const Ocean &sea,const vector<Hull> &all,double t,double haste,double least){
+        const Hull m=hull(h.at,h.yaw,h.half);const double g=beside(m,all);if(g>=1.5)return;double best=g;V to=h.at;const double step=min(1.5-g+.05,max(least,7*max(1.,haste)*t)),w0=dry(sea,h.at,h.yaw,h.half);
         for(int k=0;k<16;k++){const V p=h.at+unit(h.yaw+k*M_PI/8)*step;const double w=dry(sea,p,h.yaw,h.half);if(w<min(9.5,w0))continue;const double q=beside(hull(p,h.yaw,h.half),all);if(q>best)best=q,to=p;}
         h.at=to;
     }

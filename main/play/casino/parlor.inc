@@ -69,7 +69,7 @@ static void settle(int won,int half,NSString *why){        // won 0 我赢 1 对
     else if(free_)note=@(at_->toast[won]);
     else if(final_){note=me?@(at_->gemWon):F_(@"%@ 赢了回去",cash(GB_PURSE));gambler_last(him,&gold,me);piles();ring(N_COIN,1);}
     else{int64_t fine=0,back=half?stake_/2:0;if(caught_)fine=stake_<him->purse?stake_:him->purse;if(me){if(bonus_>him->purse)bonus_=him->purse;him->purse-=bonus_;if(fine>him->purse)fine=him->purse;gold+=stake_*2+bonus_+fine;}else{gold+=back;him->purse+=stake_*2-back;}him->purse-=fine;
-        note=caught_?F_(@"抓了现行，赔双倍：＋%@",cash(stake_+bonus_+fine)):wrong?F_(@"抓错了，这把算你输：－%@",cash(stake_)):half?F_(@"弃牌，赔一半：－%@",cash(stake_-back)):F_(me?@"＋%@":@"－%@",cash(stake_+(me?bonus_:0)));if(why&&!caught_&&!wrong&&!half)note=F_(@"%@　%@",why,note);
+        note=caught_?F_(fine<stake_?@"抓了现行，赔到光：＋%@":@"抓了现行，赔双倍：＋%@",cash(stake_+bonus_+fine)):wrong?F_(@"抓错了，这把算你输：－%@",cash(stake_)):half?F_(@"弃牌，赔一半：－%@",cash(stake_-back)):F_(me?@"＋%@":@"－%@",cash(stake_+(me?bonus_:0)));if(why&&!caught_&&!wrong&&!half)note=F_(@"%@　%@",why,note);
         for(int i=0;i<2;i++){Stack *s=stack+ST_BET_HIS+i;push(ST_BET_HIS+i,s->tx,s->ty,left(lay(me,0))+lay(me,2)*(i+1),lay(me,1),s->n,.1f*i);}ring(N_SLIDE,1);ring(N_COIN,.9f);}
     mood_=me?LOSE:WIN;go(P_PAY);
 }

@@ -14,7 +14,18 @@ static bool open(const std::string &s,std::string &o){o.clear();for(size_t i=0;i
 static std::string brief(const Plan &p){std::string s=write(p),o;size_t i=0;while(i<s.size()){const size_t e=std::min(s.find('\n',i),s.size());std::string l=s.substr(i,e-i);i=e+1;if(l.rfind("name",0)&&l.rfind("mark",0)){std::string q;size_t a=0;while(a<=l.size()){const size_t b=std::min(l.find(' ',a),l.size());std::string w=l.substr(a,b-a);if(w.find('.')!=std::string::npos){char t[32];snprintf(t,32,"%.4g",atof(w.c_str()));w=t;}q+=w;if(b<l.size())q+=' ';a=b+1;}l=q;}o+=l+'\n';}return o;}
 // 一段字切成几块码，每块开头：谁的（XCC 船，XCW 纹章）、第几块、共几块、五位对暗号。能摊到四块就摊到四块：一块里字少，格子就大，聊天软件把图压小了也认得出
 static std::vector<std::string> deal(const std::string &s,const char *who,size_t most,size_t full=600){const size_t K=std::clamp<size_t>((s.size()+3)/4,200,full);const size_t n=(s.size()+K-1)/K;if(n>most)return {};uint32_t id=2166136261u;for(char c:s)id=(id^uint8_t(c))*16777619u;std::vector<std::string> a;for(size_t i=0;i<n;i++){char h[16];snprintf(h,16,"%s%c%c%05X:",who,T[i],T[n],id&0xfffff);a.push_back(h+s.substr(i*K,K));}return a;}
-std::vector<std::string> pack(const Plan &p){return deal(wrap(squeeze::pack(brief(p))),"XCC",8);}
+// 帆上的笔画存粗一档：弯得不到 e 的点不留（画布是 1 见方，细笔宽 .018），位置落到第 step 个小格上，同样的字多了压得更小。写法没变，老版本照样收得了
+static Plan rough(Plan p,float e,int step){
+  for(auto &m:p.art.marks)if(m.kind<2){auto &a=m.at;if(a.size()>2){std::vector<char> keep(a.size());keep.front()=keep.back()=1;std::vector<std::pair<size_t,size_t>> todo{{0,a.size()-1}};
+      while(todo.size()){const auto [i,j]=todo.back();todo.pop_back();const float x=a[j].first-a[i].first,y=a[j].second-a[i].second,l2=x*x+y*y;float far=e;size_t at=0;for(size_t k=i+1;k<j;k++){const float u=a[k].first-a[i].first,v=a[k].second-a[i].second,t=l2>0?std::clamp((u*x+v*y)/l2,0.f,1.f):0,d=hypotf(u-t*x,v-t*y);if(d>far)far=d,at=k;}if(at)keep[at]=1,todo.push_back({i,at}),todo.push_back({at,j});}
+      size_t n=0;for(size_t i=0;i<a.size();i++)if(keep[i])a[n++]=a[i];a.resize(n);}
+    for(auto &q:a)for(float *v:{&q.first,&q.second})*v=std::clamp(std::lround((*v+.1f)/1.2f*4095/step)*step,0l,4095l/step*step)/4095.f*1.2f-.1f;}
+  return p;}
+std::vector<std::string> pack(const Plan &p,int *over){
+  static const struct{float e;int step;size_t most;}way[]={{0,1,8},{.0015f,4,8},{.003f,8,8},{.003f,8,CODES},{.0045f,8,CODES}};size_t full=0;      // 先一点不动；装不下就抹粗，再不行才多印几块
+  for(auto &w:way){const std::string s=wrap(squeeze::pack(brief(w.e>0?rough(p,w.e,w.step):p)));auto a=deal(s,"XCC",w.most);if(a.size())return a;full=s.size();}
+  if(over){Plan bare=p;bare.art.marks.clear();const size_t rest=wrap(squeeze::pack(brief(bare))).size(),room=CODES*600;*over=rest<room&&full>rest?std::clamp(int(100-100*(room-rest)/(full-rest))+1,1,99):100;}
+  return {};}
 using Got=std::map<std::string,std::map<char,std::string>>;using Take=std::function<bool(char who,const std::string&)>;      // who：C 船，W 纹章
 static bool join(const std::vector<std::string> &got,Got &all,const Take &take){
   for(auto &s:got)if(s.size()>=12&&!s.rfind("XC",0)&&s[10]==':')all[s.substr(4,6)+s[2]][s[3]]=s.substr(11);

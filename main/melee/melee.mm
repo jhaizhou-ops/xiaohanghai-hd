@@ -309,6 +309,12 @@ struct Player:Melee{
   auto quad=[&](const Quad&q,Tex t){set(e,q,1);[e setFragmentTexture:t atIndex:0];strip(e);};auto P=[&](const char*a,const char*b,Mix m){[e setRenderPipelineState:pipe(a,b,fmt,m)];};Aff eye;auto look=[&](Aff a){eye=a;set(e,view(a,size,f),0);};
   auto layer=[&](int which){this->layer(e,*f.ops,strokes,which,fmt,[&](auto draw){[e endEncoding];draw(cb);e=pass(cb,out,false);look(eye);});};
   auto stand=[&](int i){look(ship.on(spot(spots[i],U,f.deck)));};
+#if defined(PLAIN_GPU)
+  auto under=[&]{[e endEncoding];Tex t=target(("under"+to_string(out.height)).c_str(),int(out.width),int(out.height),fmt);auto b=[cb blitCommandEncoder];[b copyFromTexture:out toTexture:t];[b endEncoding];e=pass(cb,out,false);look(eye);[e setFragmentTexture:t atIndex:5];};      // 画到这里抄一份，见 melee.metal 的 BENEATH
+#define COPIED under(),
+#else
+#define COPIED
+#endif
   auto planks=[&]{int i=0;
   for(NSDictionary*l in hull[@"layers"]){NSString*k=l[@"kind"];Tex t=plate[i++];const bool broad=lens.back&&l[@"ww"];const double h_=val(l,broad?@"wh":@"h_"),rate=val(l,@"rate");float4 r={float(val(l,broad?@"wx":@"x")),float(204.15-val(l,broad?@"wy":@"y")-h_),float(val(l,broad?@"ww":@"w")),float(h_)};      // 全景用宽的那张
    if([k isEqual:@"flat"]){if(lens.back&&val(l,@"h"))r.w=-.2f*r.y;      // 舱口盖的画没按真透视画：全景里照“远边比近边窄两成”定它有多深
@@ -333,9 +339,9 @@ struct Player:Melee{
   if(!f.scene)shade();for(int i:deep){stand(i);shapes(f.duel[i].dust,OVER);}
   // 收声、铺纸、换景、道具都是奥义用的，只有单挑有，跟着第一对的画布走
   stand(0);
-  if(f.mood>0){P("fullV","hushF",REPLACE);float4 h={f.mood,float(cx-640),0,0};[e setFragmentBytes:&h length:16 atIndex:1];full(e);}
+  if(f.mood>0){COPIED P("fullV","hushF",REPLACE);float4 h={f.mood,float(cx-640),0,0};[e setFragmentBytes:&h length:16 atIndex:1];full(e);}
   if(f.ink>0){P("quadV","quadF",OVER);quad(standing({},{-600+f.duel[0].at,-300,2480,1400},tint(0xe4ddca,f.ink),{3,0,0,0}),flat);}
-  if(f.scene&&!f.over)world("sceneF",f.world,*f.paint,REPLACE);
+  if(f.scene&&!f.over)COPIED world("sceneF",f.world,*f.paint,REPLACE);
   if(f.over||(f.scene&&!f.noshade)){shade();stand(0);}
   if(!f.props.empty()){P("quadV","quadF",OVER);for(auto&p:f.props)quad(p.first,p.second);}
   if(f.shatter)bits(f.back);
@@ -343,7 +349,7 @@ struct Player:Melee{
   for(int i:deep){auto&d=f.duel[i];stand(i);
    for(int j=0;j<2;j++){int s=j?d.attacker:1-d.attacker;auto&S=d.side[s];if(j&&f.ops)layer(MID);if(!S.shown)continue;if(S.mirror)figure(e,S,S.refl,fmt);figure(e,S,S.fig,fmt);}
    if(f.shatter)bits(f.fore);
-   if(f.over)world("sceneF",f.world,*f.paint,REPLACE);else if(f.front)world("curtainF",f.world,*f.front,OVER);
+   if(f.over)COPIED world("sceneF",f.world,*f.paint,REPLACE);else if(f.front)world("curtainF",f.world,*f.front,OVER);
    if(f.ops)layer(FRONT),layer(GLOW);
    if(!d.fan.empty()){P("fanV","fanF",SCREEN);Buf b=many(d.fan);[e setVertexBuffer:b offset:0 atIndex:1];[e setFragmentBuffer:b offset:0 atIndex:1];strip(e,d.fan.size());}
    if(!d.arc.empty()){P("arcV","arcF",ADD);Buf b=many(d.arc);[e setVertexBuffer:b offset:0 atIndex:1];[e setFragmentBuffer:b offset:0 atIndex:1];strip(e,d.arc.size());}

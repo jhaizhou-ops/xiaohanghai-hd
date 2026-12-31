@@ -25,6 +25,18 @@ KEEP(0x10c40,copyPic,oldCopy)
 KEEP(0x3ff30,unfold,oldUnfold)
 KEEP(0x40c60,story,oldStory)
 KEEP(0x3e740,storyLine,oldLine)                           // 剧情里的每一句话：play/tavern/door.h 换大结局的几句
+KEEP(0x3e4c0,taleRun,oldTale)                             // 按住跳过、按住快进：tale.h。一段从头到尾；音乐；停几拍、等一下键、问话、小游戏、黑场、片子、移画那八处
+KEEP(0x4a100,taleTune,oldTune)
+SEND(0x4984c,talePause)
+SEND(0x498cc,taleKey)
+SEND(0x4998c,taleAsk)
+SEND(0x496ac,taleHands)
+SEND(0x49e98,taleVeil)
+SEND(0x49b2c,taleUnveil)
+SEND(0x49ce0,taleFilm)
+SEND(0x49d40,taleGlide)
+SEND(0x90d04,taleCaption)
+SEND(0x90cd4,taleCaption)                                  // 原程序自己的字幕条等按键
 KEEP(0x14e2b0,chamber,oldRoom)
 KEEP(0x48240,reel,oldReel)
 KEEP(0x46f00,beat,oldBeat)
@@ -119,6 +131,17 @@ HOOK(0x101b30,quest)
 KEEP(0x117850,foePick,oldFoe)
 KEEP(0x1174a0,portPick,oldPort)
 KEEP(0xb7370,piece,oldPiece)
+// 拿走麾下最后一座城的占有率以前先问一声：lastrules.h
+KEEP(0x1454c0,shareMove,oldShare)
+KEEP(0x145970,portTaken,oldTaken)
+KEEP(0x10cf10,plotRun,oldPlot)
+KEEP(0xa7b40,letterIn,oldLetter)
+SEND(0xa7fec,offerAsk)
+SEND(0xa800c,offerAsk)
+SEND(0xab5dc,offerAsk)
+SEND(0xab6ac,offerAsk)
+SEND(0xa2f94,shareThanks)
+SEND(0x10cc34,bribeAsk)
 KEEP(0x7fc70,belongTo,oldBelong)                           // 东西归谁都从这里过：gains.h
 SEND(0x3c36c,curtain)                                      // 3c300 里一段戏演完、叫 3c3b0 撤场的那一条（3c3b0 开头搬不动，挂不上）：enlistrules.h
 KEEP(0x4c1f0,enlist,oldEnlist)                            // 伙伴入队、离队都从这里过：enlistrules.h
@@ -129,6 +152,7 @@ HOOK(0x7faf0,known)
 KEEP(0x8bc10,degrees,oldDegrees)                           // 报宝物的经纬度：hunt.h、retold.h
 HOOK(0xb9a60,pieceSet)
 HOOK(0xb9f30,pieceShow)
+SEND(0xb7678,nothing)                                     // 得残片那一屏，原版先摊开旧图等人点一下，再演新的一块落上去。旧图不画了，这一下等的是全黑一屏，跳过（2026-12-31）
 HOOK(0xfe360,ruinView)
 SEND(0xb4304,ruinReveal)                                    // 揭画时那段水波，见 hunt.h
 HOOK(0xbfa90,cubPicture)

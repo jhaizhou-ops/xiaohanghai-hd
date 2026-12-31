@@ -70,6 +70,7 @@ static int seaTell;                                       // 海图要的那一�
     int aboard,needed;              // 全舰队的水手
     BOOL lamp;                      // 靠着的、这会儿按得进的这座城，地下黑市的灯亮着（play/lantern/sea.inc）
     char routeSay[4][160];          // 自动航行走不通时，船上的人怎么说
+    BOOL slow;double slowAt;        // 提一句“老电脑”画质，一辈子只说一回
     BOOL probe;                     // 够得着岸，能派人上去探索
     int raid;                       // 点过的那座城攻得动：港号加一
     BOOL spy;                       // 眼前那支船队，内核里有它的底细，望远镜看得
@@ -95,7 +96,7 @@ static int seaTell;                                       // 海图要的那一�
     double pending97;                                         // 离屏出图要放大几倍
     double turn,inkedTurn;int turnKey;                           // 世界图往东转了几格（0 是欧洲在当中），记号是照转多少画的；上回是为谁转的
     float zoom,tx,ty,inked[3];int inkedArea,floorArea;           // 海图放大几倍、挪了多少；记号那一层是照多少画的、画的是哪片海；底图是哪片海
-    int area,lastArea;BOOL drift;                             // 海图翻在哪片海：0–6，7 全世界，8 太平洋；上回看的那片；选中的在七海之外，临时翻到了全世界
+    int area,lastArea;BOOL drift,slim;                             // 海图翻在哪片海：0–6，7 全世界，8 太平洋；上回看的那片；选中的在七海之外，临时翻到了全世界
     BOOL leapsShown;
     int cachedSelection,good,goodAt;                          // good：点着特产的第几格，加一；goodAt：是哪座港的
     std::vector<passage::V> points;
@@ -181,16 +182,19 @@ static std::array<float,CANALS> dugShown{-1,-1};static std::array<float,CANALS> 
     double off=fabs(remainder(wind-n.course,2*M_PI))*180/M_PI;s.wind=gain<.2f?5:off<32?0:off<76?1:off<106?2:off<150?3:4;s.knots=int(lround(n.shownKnots()));s.set=int(lround(n.sail*100));s.resume=!n.automatic&&!n.berthed&&!n.legs.empty()&&n.authorized(n.legs);if(n.landmark>=0&&!n.berthed&&!n.riding()&&!n.swing&&!n.crewGate)s.resume=1;
     s.dock=n.berthed?-1:n.door;s.docking=s.dock<0?0:n.bound&&n.harbour==s.dock?2:n.canDock()&&!n.outward?0:1;s.lamp=lamp&&s.dock>=0;
     if(n.notice.rfind("已出港",0)!=0)parted=0;else if(!parted)parted=CACurrentMediaTime();      // 出港的条子看过就收
+#ifdef PLAIN_GPU
+    if(mac_own_just())sayUnsaved(3);                      // Intel Mac 停了不用重开，当场退成底船，当场说
+#endif
 #ifdef PORT_GAME
     static bool bareSaid;if(!bareSaid&&!unsaved&&!n.berthed&&gpu_shore_bare())bareSaid=true,sayUnsaved(4);
 #endif
     if(unsaved&&!unsavedAt)unsavedAt=CACurrentMediaTime();if(unsaved&&CACurrentMediaTime()-unsavedAt>20)unsaved=0;
     const bool stale=parted&&CACurrentMediaTime()-parted>9;
     NSString *note=!n.notice.empty()&&!stale?word(n.notice):!s.foes&&n.nearby>=0&&n.nearby!=n.last&&n.nearby!=n.door&&n.discovered[n.nearby]?[@"发现" stringByAppendingString:word(n.sea.ports[n.nearby].name)]:@"";
-    if(!n.berthed)strlcpy(s.omen,omen,sizeof s.omen);s.unsaved=unsaved;s.lost=lost;s.spy=spy;s.raid=raid;s.probe=probe;s.leap=leaps&&n.bound&&n.landmark<0&&rel(n.mark,n.pos).len()>(n.harbour<0?30:passage::Pilot::Offer);put97(s.note,[note stringByReplacingOccurrencesOfString:@" · " withString:@"　"]);return s;
+    if(!n.berthed)strlcpy(s.omen,omen,sizeof s.omen);s.unsaved=unsaved;s.lost=lost;s.spy=spy;s.raid=raid;s.probe=probe;s.slow=slow;s.leap=leaps&&n.bound&&n.landmark<0&&rel(n.mark,n.pos).len()>(n.harbour<0?30:passage::Pilot::Offer);put97(s.note,[note stringByReplacingOccurrencesOfString:@" · " withString:@"　"]);return s;
 }
 -(SVMenu)menuNow{
-    SVMenu m;memset(&m,0,sizeof m);m.full=display_full();m.steady=steadyView;m.cycle=cycle;m.hand=hand_fixed();m.book=diary;display_fine_say(m.look,sizeof m.look);return m;
+    SVMenu m;memset(&m,0,sizeof m);m.full=display_full();m.steady=steadyView;m.drag=display_drag();m.cycle=cycle;m.hand=hand_fixed();m.book=diary;display_fine_say(m.look,sizeof m.look);return m;
 }
 -(SVHelm)helmNow{
     auto &n=*snapshot;SVHelm h;memset(&h,0,sizeof h);auto turn=[](double a,double by){return float(round(remainder(a+M_PI_2,2*M_PI)/by)*by);};
@@ -209,7 +213,7 @@ static std::array<float,CANALS> dugShown{-1,-1};static std::array<float,CANALS> 
     for(auto &q:omens104)if(m.omens<7){m.ox[m.omens]=snap(q.x);m.oy[m.omens++]=snap(q.y);}return m;
 }
 -(SVBerth)berthNow{
-    auto &n=*snapshot;SVBerth b;memset(&b,0,sizeof b);b.port=n.last;b.town=townSlots[n.last];b.supply=n.last>=97;b.home=homeStage;b.plot=!homeStage&&plotted;strlcpy(b.name,homeName.c_str(),sizeof b.name);b.gold=gold;b.lamp=lamp;
+    auto &n=*snapshot;SVBerth b;memset(&b,0,sizeof b);b.port=n.last;b.town=townSlots[n.last];b.supply=n.last>=97;b.home=homeStage;if(homeStage){CoreBooks k;core_books(&k);b.dev=k.homeDev;b.arms=k.homeArms;}b.plot=!homeStage&&plotted;strlcpy(b.name,homeName.c_str(),sizeof b.name);b.gold=gold;b.lamp=lamp;
     put97(b.say,[townMessage stringByReplacingOccurrencesOfString:@"   ·   " withString:@"　"]);if(unsaved&&unsaved!=4)put97(b.say,sv_unsaved(unsaved));return b;
 }
 #include "map.inc"
@@ -358,7 +362,7 @@ static dispatch_queue_t band97(){static dispatch_queue_t q=dispatch_queue_create
     static int spread=-1;if(spread!=port)fprintf(stderr,"[港务页] %s\n",(spread=port)?"摊开":"收着");
     if(chart){                                              // 三层各看各的数，变了才重画：捏、拖只动图层，记号跟着补画；翻名册不碰图
         const SVChart c=[self chartNow];auto of=[](const SVChart &q){return [NSData dataWithBytes:&q length:sizeof q];};
-        SVChart f;memset(&f,0,sizeof f);f.area=c.area;if(c.area==7)f.tick=c.tick;SVChart m=c;m.at=m.count=m.first=m.nth=m.all=m.book=m.group=0;memset(m.row,0,sizeof m.row);memset(m.far_,0,sizeof m.far_);SVChart t=c;t.zoom=c.zoom>1.001?2:1;t.tx=t.ty=0;t.turn=0;t.path=0;memset(t.px,0,sizeof t.px);memset(t.py,0,sizeof t.py);
+        SVChart f;memset(&f,0,sizeof f);f.area=c.area;if(c.area>6)f.tick=c.tick;SVChart m=c;m.at=m.count=m.first=m.nth=m.all=m.book=m.group=0;memset(m.row,0,sizeof m.row);memset(m.far_,0,sizeof m.far_);SVChart t=c;t.zoom=c.zoom>1.001?2:1;t.tx=t.ty=0;t.turn=0;t.path=0;memset(t.px,0,sizeof t.px);memset(t.py,0,sizeof t.py);
         [self part:SV_FLOOR data:of(f) paint:^(const void *p,double k){return sv_chart_floor((const SVChart*)p);}];[self part:SV_CHART data:of(m) paint:^(const void *p,double k){return sv_chart_marks((const SVChart*)p,k);}];
         [self part:SV_CTOP data:of(t) paint:^(const void *p,double k){return sv_chart_top((const SVChart*)p,k);}];[self layChart];
     }else for(int i:{SV_FLOOR,SV_CHART,SV_CTOP})if(slot[i].layer.contents){slot[i].layer.contents=nil;slot[i].key.clear();}
@@ -390,9 +394,9 @@ static dispatch_queue_t band97(){static dispatch_queue_t q=dispatch_queue_create
     auto data=[](const void *p,size_t n){return [NSData dataWithBytes:p length:n];};
     struct Page{SVSea s;SVBerth b;};Page page;memset(&page,0,sizeof page);page.s=s;auto &log=page.s;log.rate=0;log.held=log.zoom=log.fixed=log.blocked=log.foes=log.hunting=log.mates=log.sight=log.dock=log.docking=log.lamp=log.hull=0;memset(log.note,0,sizeof log.note);if(port)page.b=[self berthNow];int in=port;
     // 只有写在纸上的才算变了：手机上那张小日志没有里程，别为它重画；经纬度是取整了的，过一度才变，测量不出来时不写
-    log.spy=log.raid=log.probe=log.leap=log.unsaved=0;log.tired=log.tired<20?0:log.tired<50?20:50;if(port)log.wind=log.knots=log.set=0;else{if(sv_finger())log.set=0;if(!log.automatic||sv_tight())log.via=log.leg=log.legs=0,log.left=log.sailed=0;if(sv_tight()){log.off=log.resume=log.automatic=0,log.all=-1;if(log.lost)log.x=log.y=0;}}
+    log.spy=log.raid=log.probe=log.slow=log.leap=log.unsaved=0;log.tired=log.tired<20?0:log.tired<50?20:50;if(port)log.wind=log.knots=log.set=0;else{if(sv_finger())log.set=0;if(!log.automatic||sv_tight())log.via=log.leg=log.legs=0,log.left=log.sailed=0;if(sv_tight()){log.off=log.resume=log.automatic=0,log.all=-1;if(log.lost)log.x=log.y=0;}}
     SVTools tool;memset(&tool,0,sizeof tool);tool.rate=s.rate;tool.automatic=snapshot->gear>0&&snapshot->clock()>snapshot->cruise()*1.05;tool.held=s.held;tool.fixed=s.fixed;tool.log=diary;if(diary&&!plate)tool.dues=dues,tool.ready=min(ready,dues);tool.hand=trim.on;SVMenu set=[self menuNow];
-    SVSea note;memset(&note,0,sizeof note);note.blocked=s.blocked;note.dock=s.dock;note.docking=s.docking;note.lamp=s.lamp;note.land=s.land;note.foes=s.foes;note.fled=s.fled;note.hunting=s.hunting;note.sight=s.sight;memcpy(note.foe,s.foe,sizeof note.foe);note.spy=s.spy;note.raid=s.raid;note.probe=s.probe;note.leap=s.leap;note.berthed=port;note.unsaved=s.unsaved;memcpy(note.note,s.note,sizeof note.note);
+    SVSea note;memset(&note,0,sizeof note);note.blocked=s.blocked;note.dock=s.dock;note.docking=s.docking;note.lamp=s.lamp;note.land=s.land;note.foes=s.foes;note.fled=s.fled;note.hunting=s.hunting;note.sight=s.sight;memcpy(note.foe,s.foe,sizeof note.foe);note.spy=s.spy;note.raid=s.raid;note.probe=s.probe;note.slow=s.slow;note.leap=s.leap;note.berthed=port;note.unsaved=s.unsaved;memcpy(note.note,s.note,sizeof note.note);
     [self part:SV_LOG data:data(&page,sizeof page) paint:^(const void *p,double k){auto &g=*(const Page*)p;return sv_log(&g.s,in?&g.b:NULL,k);}];
     [self part:SV_NOTE data:data(&note,sizeof note) paint:^(const void *p,double k){return sv_note((const SVSea*)p,k);}];
     struct{float wind;int hold;}rose={h.wind,trim.hand&&!s.berthed};[self part:SV_ROSE data:data(&rose,sizeof rose) paint:^(const void *p,double k){return sv_rose(*(const float*)p,((const int*)p)[1],k);}];
@@ -461,7 +465,7 @@ void stillHUD(Sea &sea,int w,int h,float points){       // points：按手机、
     if(int have=0;sscanf(see,"room:%d:%d:%d",&v->parlour.site,&have,&v->parlour.table)>=2){v->parlour.have=have;v->parlour.look=getenv("ROOM_LOOK")?atoi(getenv("ROOM_LOOK")):-1;if(const char *g=getenv("ROOM_PROOF")){static const char *const S[7]={"北海","地中海","非洲","印度洋","东南亚","东亚","新大陆"},*const N[7]={"狩猎之神乌勒尔的弓箭","肯毕西斯的王冠","阿克斯姆王的金印","吠陀本集","库德里的永久护符","秦始皇的长信宫灯","水晶头骨"};for(int i=0;i<7;i++){auto &q=v->parlour.proof[i];strlcpy(q.sea,S[i],sizeof q.sea);if(g[i]=='1'||g[i]=='2')q.item=149+i,q.day=g[i]=='1'?400+i*77:0,strlcpy(q.name,N[i],sizeof q.name);}}put97(v->parlour.name,@"望海居");if(const char *g=getenv("ROOM_GONE")){char m[32]="";sscanf(g,"%d:%31s",&v->parlour.gone,m);strlcpy(v->parlour.mate,m,sizeof v->parlour.mate);}char z[60];snprintf(z,sizeof z,"%dx%d@%f",w,h,points);const Screen on=screen_named(z);__block CGImageRef m;dispatch_sync(sv_desk(),^{sv_screen(&on);m=sv_room(&v->parlour,w/on.w);});[stage_png(m) writeToFile:@(file) atomically:YES];CGImageRelease(m);return;}
     if(int a=0,b=0,c=0,d=0;getenv("HUD_CREW")&&sscanf(getenv("HUD_CREW"),"%d,%d,%d,%d",&a,&b,&c,&d)==4)v->aboard=a,v->needed=b,v->snapshot->weary=c,v->snapshot->casks=v->snapshot->bread=d;      // 水手几名、要几名、疲劳、水粮几天
     if(!strcmp(see,"berth"))v->hot=36;if(!strcmp(see,"plate"))v->plate=YES;if(!strcmp(see,"menu"))v->menu=YES;if(!strcmp(see,"bare"))v->bare=YES;if(getenv("HUD_FIXED"))v->snapshot->cameraRig.fixed=true;if(getenv("HUD_HELD"))v->held=YES;if(!strcmp(see,"sky")){put97(v->cue.text,@"多云涌浪");v->cue.at=2/6.;v->cue.marks=6;}
-    if(sscanf(see,"chart:%d",&id)==1||sscanf(see,"globe:%d",&id)==1){if(getenv("HUD_LEAP"))v->leaps=YES;if(getenv("HUD_QUAY"))v->quay=YES;if(getenv("SEAS_KEEP"))sv_seas([](LBSeas*){return false;});[v openChart];if(const auto at=std::find(v->links.begin(),v->links.end(),id);at!=v->links.end())[v choose:at-v->links.begin()];if(see[0]=='g')[v turn:7];if(const char *q=getenv("HUD_SAIL")){v->sail=atoi(q)+1;}if(double x,y;getenv("HUD_SEA")&&sscanf(getenv("HUD_SEA"),"%lf,%lf",&x,&y)==2){v->asea=YES;v->seaAt=passage::V{x,y}*passage::cell;strlcpy(v->seaName,"一处海面",sizeof v->seaName);}if(const char *q=getenv("HUD_ZOOM"))v->pending97=atof(q);}      // HUD_ZOOM=几倍：照着选中的那处放大；HUD_SAIL=几号舰队：看它的牌子
+    if(sscanf(see,"chart:%d",&id)==1||sscanf(see,"globe:%d",&id)==1){if(getenv("HUD_LEAP"))v->leaps=YES;if(getenv("HUD_QUAY"))v->quay=YES;if(getenv("SEAS_KEEP"))sv_seas([](LBSeas*){return false;});[v openChart];if(const auto at=std::find(v->links.begin(),v->links.end(),id);at!=v->links.end())[v choose:at-v->links.begin()];if(see[0]=='g')[v turn:7];if(const char *q=getenv("HUD_SAIL")){v->sail=atoi(q)+1;}if(double x,y;getenv("HUD_SEA")&&sscanf(getenv("HUD_SEA"),"%lf,%lf",&x,&y)==2){v->asea=YES;v->seaAt=passage::V{x,y}*passage::cell;strlcpy(v->seaName,"一处海面",sizeof v->seaName);}if(getenv("HUD_SLIM"))[v fold:YES];if(const char *q=getenv("HUD_ZOOM"))v->pending97=atof(q);}      // HUD_SLIM：右边那张纸收着；HUD_ZOOM=几倍：照着选中的那处放大；HUD_SAIL=几号舰队：看它的牌子
     if(int what=0;sscanf(see,"view:%d",&what)==1){v->sight=vistaOf(what,getenv("VIEW_FOUND")?atoi(getenv("VIEW_FOUND")):0,3);char z[60];snprintf(z,sizeof z,"%dx%d@%f",w,h,points);const Screen on=screen_named(z);__block CGImageRef m;      // 全幅画：view:第几张（编号见 vista.h）
         dispatch_sync(sv_desk(),^{sv_screen(&on);CGContextRef c=CGBitmapContextCreate(NULL,w,h,8,0,CGColorSpaceCreateWithName(kCGColorSpaceSRGB),kCGImageAlphaPremultipliedLast);for(int k=0;k<2;k++){CGImageRef q=k?sv_plate_words(&v->sight,w/on.w):sv_plate_art(&v->sight,w/on.w);CGContextDrawImage(c,CGRectMake(0,0,w,h),q);CGImageRelease(q);}m=CGBitmapContextCreateImage(c);CGContextRelease(c);});[stage_png(m) writeToFile:@(file) atomically:YES];CGImageRelease(m);return;}
     if(char name[60],note[160];sscanf(see,"rank:%59[^:]:%159[^\n]",name,note)==2){v->rank.low=1;put97(v->rank.name,@(name));put97(v->rank.note,@(note));char z[60];snprintf(z,sizeof z,"%dx%d@%f",w,h,points);const Screen on=screen_named(z);__block CGImageRef m;dispatch_sync(sv_desk(),^{sv_screen(&on);m=sv_rank(&v->rank,w/on.w);});[stage_png(m) writeToFile:@(file) atomically:YES];CGImageRelease(m);return;}      // 天上那行名号：rank:名字:底下一行

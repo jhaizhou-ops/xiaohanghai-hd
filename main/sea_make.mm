@@ -57,8 +57,7 @@ Sea::Sea(int w,int h,bool yard):W(w),H(h){
    if(getenv("MEASURE48"))fprintf(stderr,"TARGET79 %d %d MSAA %d native %d\n",w,h,samples,int(getenv("NATIVE_4K")!=nullptr));
    // 几片海共用一条队列：显卡给每条队列各留一份暂存顶点的地方，一片海一两百兆，各开各的就各占一份。一次能排的比默认的多，走 45 格时别把画面那头堵住
    if(!(queue=shelf_find(@"queue")))shelf_put(@"queue",queue=[dev newCommandQueueWithMaxCommandBufferCount:256]);
-   NSError* err=nil;
-   lib=[dev newLibraryWithURL:[NSURL fileURLWithPath:(duel?@"bin/duel.metallib":@"bin/ocean.metallib")] error:&err];if(!lib){NSLog(@"%@",err);abort();}lib.label=duel?@"duel":@"ocean";
+   lib=goods_lib(dev,duel?@"bin/duel.metallib":@"bin/ocean.metallib");lib.label=duel?@"duel":@"ocean";
 #ifdef VOYAGE97
    if(yard){slipMake();return;}
 #endif

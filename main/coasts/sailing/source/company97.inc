@@ -129,7 +129,8 @@
     bool sighted104()const{return hostile104()&&!(joined97&~(1u<<31))&&!nav.berthed&&range97<1.9f*open104();}
     // 倍速遇事自己让一让，过了自己升回去：望见敌队、说好了要打、正追着谁，落到海战那个钟；岸上有古迹（glimpse97，由画面那边报）、难得一见的海豚和美人鱼，只落到 1 倍。有人说话不在里头：那时船本来就停着等人点（hold104），再把倍速打回平常，关掉话还得重新爬，白等（内测 某位玩家）
     bool glimpse97=false,twain104=false;                  // twain104：望见了名胜、画还没摊开，旁边又有一处等着，或者眼看要进港（play/landmark/wonder.inc）
-    void heed97(){const auto &o=omen104;const bool rare=!strangers97&&((o.state==0xe&&o.since<17)||(o.state==0xc&&o.since<15));
+    void heed97(){const auto &o=omen104;const bool rare=(o.state==0xe&&o.since<17)||(o.state==0xc&&o.since<15);      // 旁边有路过的船队也照样慢；敌对的走 wary，更慢
+       
         nav.wary=hostile104();nav.abroad=strangers97>0||also104.size()||o.since<4;nav.glimpse=glimpse97||rare;nav.heed=opening97>=0||twain104||hunt97||o.hunt||foe104.accept||(foe104.sworn?range97<1.1f*open104():sighted104());nav.chased=chased104();}
     void accept104(){nav.manual();foe104.accept=true;if(foe104.id>=0&&!foe104.sworn)foe104.ask=true;}      // 原程序里还没翻脸的，先由它宣战
     string call104()const{                                 // 了望手的原话，只到「发现了谁」；后半句「进入战斗状态」等真要打
@@ -300,7 +301,7 @@
                 bool room=open97>3&&nav.lastGap>105&&!line97.gathering()&&mine97()==int(wanted97.size())&&nav.speed>1.;
                 room|=ashore114&&summon97&&frame>200;
                 if(foe104.come&&!rushing104()&&(foe104.sworn||(foe104.heard>1&&open97>3&&!line97.gathering()&&mine97()==int(wanted97.size())))&&fitted104()){foe104.come=false;const auto rest=liftAlso104();const bool up=board104();behind104(rest);if(up)foe104.wait=0;else{if(siege104of.on)engaged97=true,foe104={},ally104={};else if(foe104.sworn){if((foe104.wait+=dt)<8)foe104.come=true;else foe104.missed=true,ally104={};}else foe104={},ally104={};}}      // 说好要打的，眼下这一带摆不开就往前走走再试，八秒还不成才算各走各的
-                if(strangers97&&ally104.come){const auto rest=liftAlso104();rally104();behind104(rest);}
+                if(strangers97&&ally104.come&&fitted104()){const auto rest=liftAlso104();rally104();behind104(rest);}
                 if(room&&((roving97&&!ledger103)||summon97))lull97-=dt;
                 if(room&&(summon97||lull97<0)){
                     if(!muster97(summon97))lull97=6;
@@ -308,7 +309,7 @@
                     summon97=0;
                 }
             }else{
-                if(ally104.come&&foe104.sworn&&!foe104.come){const auto rest=liftAlso104();rally104();behind104(rest);}
+                if(ally104.come&&foe104.sworn&&!foe104.come&&fitted104()){const auto rest=liftAlso104();rally104();behind104(rest);}
                 const int from=mine97(),foes=foes104()?from+foes104():end97();range97=1e6f;bool gone=true;
                 for(int j=from;j<end97();j++){auto d=escorts[j].at-track;if(j<foes)range97=min(range97,simd_length(d));gone&=unseen97(d);}
                 auto d=(escorts[from].at-track)*sea97;auto to=passage::seaEye({d.x,d.y},nav.view);
@@ -326,7 +327,8 @@
                 static const bool drill=getenv("LAMP_DRILL");if(drill&&!joined97&&!spared97)hunt97=true;      // 测试用：遇上谁都自己追上去打，见 play/lantern/door.h
                 if(foe104.sworn&&!joined97&&!spared97){                                            // 说好要打的：点了、追上了、贴上了就开；甩掉了算各走各的
                     const bool dark=foe104.id>=LAMP_FOE;if((dark||foe104.now)&&foe104.wait==0)hunt97=true;                                  // 黑市那条船是我们自己要截的：船自己追上去
-                    foe104.wait+=dt;if((foe104.accept&&!wide)||met||((hunt97||dark||foe104.now)&&near&&(!foe104.now||foe104.wait>2.5)))engaged97=true;
+                    foe104.wait+=dt;if(ally104.come){}      // 友军的船还没备好，等它上了座再开打，晚不了几拍
+                    else if((foe104.accept&&!wide)||met||((hunt97||dark||foe104.now)&&near&&(!foe104.now||foe104.wait>2.5)))engaged97=true;
                     else if(dark?foe104.wait>60&&range97>2.4f*open104():away104of(dt))foe104.missed=spared97=foe104.shaken=true;
                 }else if(hostile104()&&!foe104.ask&&!foe104.accept&&hunt97&&near)accept104();
                 else if(foe104.id<0&&!spared97&&(foe104.accept||(met&&!nav.automatic&&nav.speed>.2)))engaged97=true;
@@ -338,7 +340,7 @@
                 auto anew=[&]{const auto f=foe104,a=ally104;const auto rest=liftAlso104();strike97();foe104=f;ally104=a;foe104.come=true;behind104(rest);gone=false;};
                 if(wide&&!joined97&&!engaged97)foe104.seated=true,anew();
                 else if(foe104.sworn&&!spared97&&!joined97&&!engaged97){if(rushing104())foe104.wait=0,rushed104=true,closest97=range97,gone=false;else if(rushed104){rushed104=false;if(range97>1.8f*open104()&&foe104.id>=0)foe104.gap=foe104.spent=0,foe104.day=0,anew();}}else rushed104=false;
-                if(gone&&!joined97&&!guided104()&&!chased104()&&range97>330&&(foe104.lost||range97>closest97+30)){if(foe104.sworn&&foe104.id>=0&&foe104.id<0x45)foe104.missed=spared97=true;else shed104();}      // 说好要打的走散了，照“各走各的”报回去：剧情等着这一仗的结果
+                if(gone&&!joined97&&!ashore114&&!guided104()&&!chased104()&&range97>330&&(foe104.lost||range97>closest97+30)){if(foe104.sworn&&foe104.id>=0&&foe104.id<0x45)foe104.missed=spared97=true;else shed104();}      // 说好要打的走散了，照“各走各的”报回去：剧情等着这一仗的结果
             }
             step104();
         }
@@ -419,7 +421,9 @@
     vector<Mark104> marks104()const{                    // 记到小海图上：露着面的就是海面上那条旗舰，没露面的在她要露面的地方，海图和海面对得上
         vector<Mark104> to;if(nav.berthed)return to;
         static const char *const drawn=getenv("NEAR_TEST");if(drawn){int t,at=0,n;float x,y,a;for(const char *c=drawn;sscanf(c,"%d,%f,%f,%f;%n",&t,&x,&y,&a,&n)==4;c+=n)to.push_back({nav.pos+passage::V{x*passage::cell,y*passage::cell},a,t,at,at==1}),at++;return to;}      // 出图用：关系,东几格,南几格,船头;
+        const Foe104 *first=nullptr;const auto far=[](const Foe104 &q){return worth104(q,max(abs(q.off.x),abs(q.off.y)));};for(auto &f:near104)if(!first||far(f)<far(*first))first=&f;      // 下一支露面的，和 watch.inc 挑的一样
         for(auto &f:near104){const int also=found104(f.id);int j=also>=0?first104(also):strangers97?f.id==foe104.id?mine97():f.id==ally104.id&&friendly104?end97()-friendly104:-1:-1;if(j>=0&&joined97>>j&1)j=-1;
+            if(j<0&&f.kind&&lone104()&&(strangers97||&f!=first))continue;      // 只露一支的机器：别的不露面，图上也不标，不让人照着记号扑空。敌对的照标
             const auto at=j>=0?chart97(escorts[j].at):nav.pos+shown104(f);to.push_back({at,j>=0?(also>=0?also104[also].course:f.id==foe104.id?foeCourse97:allyCourse104):f.way.len()>.5?f.way.angle():NAN,f.tie,f.id,strangers97&&f.id==foe104.id});}
         return to;
     }
@@ -776,7 +780,7 @@
         const bool beaten=q.result==2;wiped103=false;
         const float war=nav.beat;nav.pos={q.x,q.y};nav.course=nav.order=q.course;nav.speed=max(0.f,q.speed)*sea97*war;nav.haste=nav.offing();      // 战钟的秒换回来，眼前的快慢接得上
         for(auto &s:q.ship)s.way*=war;nav.lastGap=nav.sea.distance(nav.pos,true);
-        nav.manual();nav.sail=1;takeTrim(handTrim());lookRound112(true);      // 海战里贴岸能贴得更近（炮击港口），交回来先挪到航行站得住的地方，僚舰跟着她摆
+        nav.manual();nav.sail=1;nav.settled=0;takeTrim(handTrim());lookRound112(true);      // 海战里贴岸能贴得更近（炮击港口），交回来先挪到航行站得住的地方，僚舰跟着她摆
         hunt97=engaged97=false;back98=true;prowler=0;siege104of.on=false;if(q.fort){siege104of.armed=false;if(q.struck)struckAt104=q.fort-1;}
         joined102=0;fallen100=0;for(int k=0;k<=mine;k++){auto &s=q.ship[k?k+1:0];if(!s.lost)fallen100+=max(0,crew100(k).current-s.scars.men);}
         settle103(q,mine,all);

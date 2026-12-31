@@ -36,7 +36,7 @@ void bench_specs(float *metres,float *beam,float *draft,float *tons,int *guns,in
 #import <Metal/Metal.h>
 #import <CoreGraphics/CoreGraphics.h>
 CGImageRef bench_portrait(void);                            // 给眼下这条船拍一张，不带把手和纸。船还没长好回空
-int bench_codes(CGImageRef *to,int most);                   // 图纸压成几块码，一格一个像素；画得太满装不下回 0。都要自己放
+int bench_codes(CGImageRef *to,int most);                   // 图纸压成几块码（最多 16），一格一个像素；帆上画得太满装不下回负数：要擦掉百分之几。都要自己放
 id<MTLTexture> bench_draw(int w,int h,double now);          // 画一张，回成品；船还没长好回空
 void bench_icon(CGContextRef c,const BenchItem *i,CGFloat side,int on);      // 把图标或色块画在左上角为原点、42×34（色块 side 见方）的地方
 void bench_ramp(CGContextRef c,CGFloat w,CGFloat h,CGFloat *x,CGFloat *y);int bench_cloth(CGContextRef c,CGRect *at);

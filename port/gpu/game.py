@@ -154,7 +154,7 @@ def content():
     return L
 def free():
     """没有“同一点按次序读回再写”的显卡用的那几个，和安卓版同一个办法出（port/android/shade.py），放在各库的 free/ 底下，mtl.mm 开机看显卡再挑。安卓另有垫底的（*Plain）、印颜色的（*Ink）、位置先算好的（*Seat），都是给骁龙的，这边不带"""
-    import json;at=os.getcwd();s=win.load('shade_',PORT/'android/shade.py');s.ALL=PORT/'gen/gpu/all';s.OUT=PORT/'gen/gpu/free'      # 安卓那边用的是不带 64 位整数的一套，电脑显卡用原来的
+    import json;at=os.getcwd();s=win.load('shade_',PORT/'android/shade.py');s.ALL=PORT/'gen/gpu/all';s.OUT=PORT/'gen/gpu/free';s.SEA=[]      # 安卓那边用的是不带 64 位整数的一套，电脑显卡用原来的
     try:F=s.files()
     finally:os.chdir(at)
     # 单挑那两个要读屏上原来的颜色：老英特尔核显读不了没写明格式的图，目标又是写不明的 BGRA8，改从普通贴图表里读同一点（mtl.mm 的 fill 把号填在 63）
@@ -251,14 +251,21 @@ def parcel():
     if win.ps(f'(Get-Item {p.name} -EA 0).Length',60)[1].strip()!=str(p.stat().st_size):print('送资源包',p.name,flush=True);sp.run(['scp','-q',*win.SSH,str(p),f'{win.HOST}:{win.FAR}/new.part'],check=True);print(win.ps(f'if((Get-Item new.part).Length -eq {p.stat().st_size}){{[IO.File]::Delete("$pwd\\{p.name}");[IO.File]::Move("$pwd\\new.part","$pwd\\{p.name}");"换上了"}}else{{"没送全"}}',300)[1])      # 先送成另一个文件再顶替：桌面那份和留底都是旧包的硬链接，直接写进去会把它们一起改掉
     return p.name
 def push():
-    """没变的不送：大小和改动时间没变就当没变。素材两个多 G，压不动，直接流过去解"""
+    """没变的不送：大小和改动时间没变就当没变；只有改动时间变了的（取回来的着色器回回都是新时间），再比内容。素材两个多 G，压不动，直接流过去解"""
     import json,tarfile
     L=ship();lost=[n for n,p in L.items() if not p.exists()]
     if lost:sys.exit(f'缺 {len(lost)} 个：'+' '.join(lost[:12]))
     k={n:[p.stat().st_size,p.stat().st_mtime_ns] for n,p in L.items()};note=O/'sent.json';was=json.loads(note.read_text()) if note.exists() and win.ps(f'Test-Path {FAR}/小航海时代.exe',60)[1].strip()=='True' else {}
-    new=[n for n in L if was.get(n)!=k[n]];gone=[n for n in was if n not in k]
+    import hashlib;md=lambda n:hashlib.md5(L[n].read_bytes()).hexdigest();new=[]
+    for n in L:
+        w=was.get(n,[]);s=w[2] if len(w)>2 else ''
+        if w[:2]!=k[n]:s2=md(n);(w[:1]!=k[n][:1] or s!=s2) and new.append(n);s=s2
+        k[n].append(s)
+    gone=[n for n in was if n not in k]
     parcel()
-    if not new and not gone:return
+    if not new and not gone:
+        if was:note.write_text(json.dumps(k))
+        return
     print(f'要送 {len(new)} 个，{sum(k[n][0] for n in new)/1e6:.0f} MB',flush=True);win.ps(f'mkdir {FAR} -Force|Out-Null',60)
     c=sp.Popen(['ssh',*win.SSH,win.HOST,f'cd /d %USERPROFILE%\\{win.FAR}\\{FAR} && tar --options hdrcharset=UTF-8 -xf -'],stdin=sp.PIPE,stderr=sp.PIPE)
     with tarfile.open(fileobj=c.stdin,mode='w|',format=tarfile.PAX_FORMAT,bufsize=1<<20) as z:
@@ -297,7 +304,7 @@ def qa():
     """main/ 里各处的走查脚本，摆法不变"""
     import tarfile;t=O/'qa.tgz'
     with tarfile.open(t,'w:gz') as z:
-        for f in [MAIN/'coasts/sailing/townwalk.py',*MAIN.glob('play/*/qa/*.py'),*MAIN.glob('figure/qa/*.py'),MAIN/'qa/长跑/soak.py',MAIN/'qa/认行.py',*(MAIN/'qa/运河').glob('*.py'),*(MAIN/'qa/海图').glob('*.py'),*(MAIN/'qa/修这批').glob('*.py'),*(MAIN/'qa/停泊').glob('*.py'),*(MAIN/'qa/拖船').glob('*.py'),*(MAIN/'qa/捏船').glob('*.py'),*(MAIN/'qa/捏船/图纸').glob('*.ship'),MAIN/'ui/logbook/art/paper.jpg',*MAIN.glob('play/cheat/qa/*.py'),*MAIN.glob('play/landmark/*.h'),MAIN/'qa/长跑/城里存.py',MAIN/'qa/长跑/卡不卡.py',MAIN/'qa/长跑/翻船.py',MAIN/'qa/输入/删存档.py',MAIN/'qa/输入/右键.py',MAIN/'qa/输入/喂.m',MAIN/'qa/长跑/换画.m',*MAIN.glob('play/shells/*.h'),*MAIN.glob('towns/ports/coast/qa/session.py'),*(p for p in (MAIN/'towns/ports/atlas/cases/P59').rglob('*') if p.is_file()),*(ROOT/'交接/创新/新船型/工具').glob('*.py')]:z.add(f,str(f.relative_to(ROOT)))
+        for f in [MAIN/'coasts/sailing/townwalk.py',*MAIN.glob('play/*/qa/*.py'),*MAIN.glob('figure/qa/*.py'),MAIN/'qa/长跑/soak.py',MAIN/'qa/认行.py',MAIN/'qa/红字.py',*(MAIN/'qa/运河').glob('*.py'),*(MAIN/'qa/海图').glob('*.py'),*(MAIN/'qa/修这批').glob('*.py'),*(MAIN/'qa/停泊').glob('*.py'),*(MAIN/'qa/拖船').glob('*.py'),*(MAIN/'qa/捏船').glob('*.py'),*(MAIN/'qa/捏船/图纸').glob('*.ship'),MAIN/'ui/logbook/art/paper.jpg',*MAIN.glob('play/cheat/qa/*.py'),*MAIN.glob('play/landmark/*.h'),MAIN/'qa/长跑/城里存.py',MAIN/'qa/长跑/卡不卡.py',MAIN/'qa/长跑/翻船.py',MAIN/'qa/输入/删存档.py',MAIN/'qa/输入/右键.py',MAIN/'qa/输入/喂.m',MAIN/'qa/长跑/换画.m',*MAIN.glob('play/shells/*.h'),*MAIN.glob('towns/ports/coast/qa/session.py'),*(p for p in (MAIN/'towns/ports/atlas/cases/P59').rglob('*') if p.is_file()),*(ROOT/'交接/创新/新船型/工具').glob('*.py')]:z.add(f,str(f.relative_to(ROOT)))
     return t
 def walk(args,g='Intel',env={},wait=100,run='walkwin.py'):
     """走查：townwalk.py 原样搬过去在那边的桌面里跑，回来看它的话。wait 秒内没走完就先回来，再用 走着 看"""

@@ -2,6 +2,7 @@
 #include "play/shells/shells.h"
 #include <unistd.h>
 #include <array>
+#include <chrono>
 #include <condition_variable>
 #include <future>
 #include <mutex>
@@ -16,6 +17,7 @@ static std::shared_ptr<const Own> grow(Plan p,unsigned seq){const Turn t;auto o=
 static Seat &at(int shell){return seats[size_t(shell-SHELL_OWN)];}
 std::shared_ptr<const Own> own(int shell){
   std::shared_future<std::shared_ptr<const Own>> f;{std::lock_guard<std::mutex> l(gate);Seat &s=at(shell);if(!s.made.valid())s.made=std::async(std::launch::async,grow,Plan{},0u).share();f=s.made;}return f.get();}
+bool ready(int shell){std::lock_guard<std::mutex> l(gate);const auto &f=at(shell).made;return !f.valid()||f.wait_for(std::chrono::seconds(0))==std::future_status::ready;}
 float metre(int shell){std::lock_guard<std::mutex> l(gate);return at(shell).metre;}
 }
 using namespace forge;
@@ -24,8 +26,8 @@ extern "C" void forge_put(int shell,const char *plan){
   std::shared_future<std::shared_ptr<const Own>> old;std::lock_guard<std::mutex> l(gate);Seat &s=at(shell);if(s.text==(good?t:std::string()))return;old=std::move(s.made);
   s.text=good?t:"";s.seq=good?++turns:0;s.metre=good?Shape(p.hull).metre:1;s.made=good?std::async(std::launch::async,grow,p,s.seq).share():std::shared_future<std::shared_ptr<const Own>>();
 }
-#ifdef PORT_GAME
-extern "C" int kit_own_lost(void);extern "C" int kit_own_tell(void);extern "C" void kit_own_again(void);      // 安卓、Windows 的画图层（port/gpu/mtl.mm）说的
+#if defined(PORT_GAME)||defined(PLAIN_GPU)
+extern "C" int kit_own_lost(void);extern "C" int kit_own_tell(void);extern "C" void kit_own_again(void);      // 安卓、Windows 的画图层（port/gpu/mtl.mm）说的，Intel Mac 是 port/mac/fell.mm
 extern "C" int bench_on(void);extern int (*own_table)(void);static const int told_=(own_table=bench_on,0);      // 停的时候是不是正开着捏船台，它要问
 extern "C" int forge_lost(void){return kit_own_lost();}
 extern "C" int kit_own_shut(void);extern "C" int forge_shut(void){return kit_own_shut();}

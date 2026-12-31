@@ -347,7 +347,7 @@ void gate_present_shot(id<MTLTexture> src,const char *path,const int crop[4],uin
 }
 // ---------- 上屏 ----------
 // 一帧画完，交给单独一条线：先合上我们自己的画（town.m），再送上屏幕。原程序下回要用这张画布之前，会等这一帧送完。
-extern int town_rest(uint64_t frame),town_quiet(void);
+extern int town_rest(uint64_t frame),town_quiet(void),town_half(void);
 Under *underNow;int edgeNow;
 static id<MTLCommandBuffer> page,flying;                     // 上屏这一帧攒着的那张；最近交出去的一张
 id<MTLCommandBuffer> gate_page(void){if(!page)page=[queue commandBuffer];return page;}
@@ -356,9 +356,9 @@ static uint64_t queued,over;static _Atomic int still;        // still：退到�
 static int asking,unmoved;int gate_asked(void){return asking;}         // 这一帧有人要截图：得有整张的成品
 int gate_same(void){return unmoved;}
 static void show(id<MTLTexture> src,int blank,int same,int edge,Under *lay,uint64_t frame,uint64_t ev,uint64_t ticket,const int crop[4]){
-    static CGSize was;static int hid;CAMetalLayer *layer=(__bridge CAMetalLayer*)front_metal_layer();const int covered=front_window_covered();const CGSize size=layer.drawableSize;
-    pthread_mutex_lock(&askLock);const int asked=asking=asks;if(!asked)shown++;unmoved=same;pthread_mutex_unlock(&askLock);
-    if(town_rest(frame)&&!asked&&covered==hid&&CGSizeEqualToSize(size,was))return;if(hidden[frame%64]==frame&&!asked&&!town_hidden())return;const int anew=covered!=hid||!CGSizeEqualToSize(size,was);was=size;hid=covered;      // 屏幕上已经是这一张了；这一格是盖着的时候走的、没画，盖子刚拿开：等下一格
+    static CGSize was;static int hid,owed;CAMetalLayer *layer=(__bridge CAMetalLayer*)front_metal_layer();const int covered=front_window_covered();const CGSize size=layer.drawableSize;
+    pthread_mutex_lock(&askLock);const int asked=asking=asks;if(!asked)shown++;unmoved=same&&!owed;pthread_mutex_unlock(&askLock);
+    if(town_rest(frame)&&!asked&&covered==hid&&CGSizeEqualToSize(size,was))return;if(hidden[frame%64]==frame&&!asked&&!town_hidden())return;const int anew=covered!=hid||!CGSizeEqualToSize(size,was);if(!anew&&!asked&&frame&1&&town_half()){owed|=!same;return;}owed=0;was=size;hid=covered;/* “老电脑”：隔一格一画。歇的那格要是变了，记着，下一格不许当没变 */      // 屏幕上已经是这一张了；这一格是盖着的时候走的、没画，盖子刚拿开：等下一格
     static const int whole[4];int ready=-1;underNow=lay;edgeNow=edge;id<MTLTexture> out=town_present(src,blank,anew,frame,ev,ticket,crop,&ready);const int *cut=out==src?crop:whole;
     pthread_mutex_lock(&askLock);if(asked)shown++;for(int i=0;i<asks;)if(shown>=ask[i].at){char path[1024];strlcpy(path,ask[i].path,1024);ask[i]=ask[--asks];pthread_mutex_unlock(&askLock);gate_present_shot(out,path,cut,ev,&ready);pthread_mutex_lock(&askLock);}else i++;pthread_mutex_unlock(&askLock);
     if(town_glass(out,frame,ev)||atomic_load(&still)||covered)return;if(!layer)return;CGSize z=CGSizeMake(out.width,out.height);if(!out&&!town_laid(&z))return;

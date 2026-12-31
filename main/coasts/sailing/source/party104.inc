@@ -68,28 +68,32 @@ void yield130(){
 void garrison130(){
     int at=0,foes=5,aid=0,port=58;sscanf(getenv("GUARD104"),"%d,%d,%d,%d",&at,&foes,&aid,&port);strike97();static const unsigned roll[5]={15,14,8,20,4};
     for(int side=0;side<2;side++){const int n=side?aid:foes;if(!n)continue;Deal104 d;auto &f=d.a.f;f.id=side?901:900;f.kind=f.tie=side?0:6;f.name="走查";auto h=eye97(nav.course);const simd_float2 o=bearing(float(M_PI_2)+(side?.6f:-.2f))*(side?300.f:850.f);f.off=passage::seaEye({o.x,o.y},nav.view);
-        for(int k=0;k<n;k++){f.hulls.push_back(roll[k]);auto b=berth97(k)/unit(p.hull);d.at.push_back({o+h*b.x+across(h)*b.y,atan2f(h.y,h.x),6.1f});d.code.push_back(roll[k]);d.kit.push_back({});d.scars.push_back({});}
+        for(int k=0;k<n;k++){f.hulls.push_back(roll[k]);auto b=berth97(k)/unit(p.hull);d.at.push_back({o+h*b.x+across(h)*b.y,atan2f(h.y,h.x),6.1f});d.code.push_back(roll[k]);Kit111 q;if(side&&forge_seq(SHELL_PEER+k)){q.fit.gun=1;q.fit.flags=shellBits(SHELL_PEER+k);q.fit.need=40;q.fit.cap=120;q.fit.stout=q.hp=80;q.crew=60;}d.kit.push_back(q);f.kits.push_back(q);d.scars.push_back({});}      // 友军：FORGE_TEST 给了图纸的是捏的
         if(!side)seat104(d,true);else{ally104=f;ally104.come=true;foe104.sworn=true;rally104();}}
     auto &q=siege104of;q.port=port;q.arms=2780;q.nerve=17;q.armed=q.on=true;foe104.sworn=foe104.accept=true;yield130();
     const auto m=meeting97(0);fprintf(stderr,"GUARD104 自家 %d 守军 %d 友军 %d｜战场上 友 %d 敌 %d，一共 %d 座，最多 %d%s\n",1+mine97(),foes,aid,m.friends,m.enemies,2+m.friends+m.enemies,seats97,m.enemies<0||2+m.friends+m.enemies>seats97?"　[RED] 坐不下":"");
 }
-// 走查用：SHELLS104=1，船队一支接一支换着露面，新船壳、旧船型混着来，每支只待十二拍。船模没备好就去画的，在这儿崩
+// 走查用：SHELLS104=1，船队一支接一支换着露面，新船壳、旧船型、捏的（FORGE_TEST 摆在 24 往后五格）混着来，每支只待十二拍。船模没备好就去画的，在这儿崩
 void shells104(unsigned turn){
     unsigned dice=turn*2654435761u;auto cast=[&](int n){dice=dice*1664525u+1013904223u;return int((dice>>16)%unsigned(n));};strike97();if(turn%5==4)return;
     const int many=1+cast(3);for(int i=0;i<many;i++){Deal104 d;auto &f=d.a.f;f.id=900+i;f.kind=f.tie=6;const float a=float(M_PI_2)+.3f*(i-1);const simd_float2 at=bearing(a)*float(110+cast(3)*200);f.at=chart97(track+at);f.when=nav.time;f.way=passage::unit(nav.course)*2.;d.a.course=nav.course;auto h=eye97(nav.course);
-        for(int k=0,n=1+cast(5);k<n;k++){const int s=(k+int(turn))%3?1+int(turn+k*5+i*7)%(KEEL_ALL-1):0;Kit111 q;unsigned code=s?unsigned(SHELL[s].type):unsigned(cast(34));if(s){q.fit.gun=1;q.fit.flags=shellBits(s);q.fit.need=40;q.fit.cap=120;q.fit.stout=q.hp=80;q.crew=60;}
-            auto b=berth97(k)/unit(p.hull);f.hulls.push_back(code);d.at.push_back({at+h*b.x+across(h)*b.y,atan2f(h.y,h.x),6.1f});d.code.push_back(code);d.kit.push_back(q);d.scars.push_back({});if(s)fprintf(stderr,"SHELL104 %u %d\n",turn,s);}
-        seat104(d,!i);}
+        for(int k=0,n=1+cast(5);k<n;k++){int s=(k+int(turn))%3?1+int(turn+k*5+i*7)%(KEEL_ALL-1):0;if(const int o=SHELL_PEER+(k+int(turn))%5;(k+i)%2&&forge_seq(o))s=o;Kit111 q;      // FORGE_TEST 给了图纸的，隔一条是一条捏的
+            unsigned code=s?unsigned(SHELL[s].type):unsigned(cast(34));if(s){q.fit.gun=1;q.fit.flags=shellBits(s);q.fit.need=40;q.fit.cap=120;q.fit.stout=q.hp=80;q.crew=60;}
+            auto b=berth97(k)/unit(p.hull);f.hulls.push_back(code);d.at.push_back({at+h*b.x+across(h)*b.y,atan2f(h.y,h.x),6.1f});d.code.push_back(code);d.kit.push_back(q);f.kits.push_back(q);d.scars.push_back({});if(s)fprintf(stderr,"SHELL104 %u %d\n",turn,s);}
+        fits104(f);seat104(d,!i);}      // 后台先备一回，和真露面走同一道；不等它备好，考的就是没备好就去画
 }
-void step104(){
-    if(strangers97&&foe104.id>=900)return;
-    // iPhone 三支量过，过线（交接/交付/附近船队.md）。老手机和安卓没量，先只露一支；THREE_FLEETS=1 量数时放开。ONE_FLEET=1 比着看
+// 只露一支的机器。iPhone 三支量过，过线（交接/交付/附近船队.md）。老手机和安卓没量，先只露一支；THREE_FLEETS=1 量数时放开。ONE_FLEET=1 比着看
+static bool lone104(){
 #if defined(__ANDROID__)
     static const bool one=getenv("THREE_FLEETS")==nullptr;
 #else
     static const bool one=getenv("ONE_FLEET")||(old_phone()&&!getenv("THREE_FLEETS"));
 #endif
-    if(nav.berthed||one){soon104.clear();return;}
+    return one;
+}
+void step104(){
+    if(strangers97&&foe104.id>=900)return;
+    if(nav.berthed||lone104()){soon104.clear();return;}
     for(size_t k=0;k<also104.size();k++)if(also104[k].f.lost){                // 原程序除了名：走出画面才收
         bool gone=true;for(int j=first104(int(k)),e=j+also104[k].n;j<e;j++)gone&=!(joined97>>j&1)&&unseen97(escorts[j].at-track);
         if(gone){auto rest=liftAlso104();rest.erase(rest.begin()+k);behind104(rest);return;}

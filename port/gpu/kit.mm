@@ -220,6 +220,7 @@ std::atomic<bool> kit_front{true};std::atomic<double> kit_touch{0};static std::a
 static bool lazy(){static const char *const e=getenv("LAZY");static const bool on=e?atoi(e)!=0:!getenv("REMOTE");static const double after=getenv("LAZY_AFTER")?atof(getenv("LAZY_AFTER")):180;const double t=now_();return on&&(!kit_front||(t-kit_touch>after&&t-sailed>after));}
 #endif
 std::atomic<bool> kit_awake{false};void kit_await(id<MTLRenderPipelineState>);      // 合成自己的画法编好了，准备页画得出来了
+extern "C" int display_hz(void);
 static void forge(){                                        // 合成线程。节拍和 stage.mm 那份一样：开工时刻等距、交活时刻固定，慢慢对齐屏幕刷新
  pics=new std::map<uint64_t,Pic>;Paint p;p.dev=MTLCreateSystemDefaultDevice();p.q=[p.dev newCommandQueue];NSError *er=nil;id<MTLLibrary> lib=[p.dev newLibraryWithURL:[NSURL fileURLWithPath:@(getenv("KIT_LIB")?:"bin/kit.metallib")] error:&er];if(!lib){fprintf(stderr,"[合成] 着色器没找到\n");abort();}
  MTLRenderPipelineDescriptor *d=[MTLRenderPipelineDescriptor new];d.vertexFunction=[lib newFunctionWithName:@"quadV"];d.fragmentFunction=[lib newFunctionWithName:@"quadF"];auto a=d.colorAttachments[0];a.pixelFormat=stage_format();a.blendingEnabled=YES;a.sourceRGBBlendFactor=a.sourceAlphaBlendFactor=MTLBlendFactorOne;a.destinationRGBBlendFactor=a.destinationAlphaBlendFactor=MTLBlendFactorOneMinusSourceAlpha;p.ps=[p.dev newRenderPipelineStateWithDescriptor:d error:&er];kit_await(p.ps);kit_awake=true;
@@ -235,7 +236,7 @@ static void forge(){                                        // 合成线程。�
   if(away||W<2||H<2){stage_until(now_()+.05);due=now_();continue;}
   double tick=1/hz.load();double span0=tick*std::max(1,int(lround(hz.load()/60)));
 #if !SYS_PHONE
-  {static bool was=false;const bool now=lazy();if(now)span0*=2;if(now!=was){was=now;static int n=0;if(++n<=20)fprintf(stderr,now?"[歇着] 每秒 30 张\n":"[歇着] 有人碰了，回到 60 张\n");}}
+  {static const char *const fps=getenv("FPS");static bool was=false;const bool now=lazy();if(fps)span0=tick*std::max(1,int(lround(hz.load()/atof(fps))));/* 走查：放开张数把显卡喂满，或者压到几张 */else if(now||display_hz()==30)span0*=2;if(now!=was){was=now;static int n=0;if(++n<=20)fprintf(stderr,now?"[歇着] 每秒 30 张\n":"[歇着] 有人碰了，回到 60 张\n");}}
 #endif
   const double said=stage_wait(back),up=said?said:now_();double told=said;
 #if !SYS_PHONE

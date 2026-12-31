@@ -198,6 +198,14 @@ static void soulOf118(const RulesPerson &p,int hero,std::vector<Soul105> &to){if
 }
 // ---------- 探索 ----------
 -(BOOL)callVillage {if(sea->nav.nearby<97||(sea->home.mine&&sea->nav.nearby==sea->home.site)||!sea->ledger103||!townAsleep)return NO;duty.call=duty.sure=true;return YES;}
+// 跑得很慢时在纸条上提一句，点了就换。不自己换。记在偏好里，只说一回，露面二十秒就收；眼前有事（港口、别家船、能探索）先让着，不算说过
+-(void)slowSign {
+    if(!hud||!display_here())return;static int said=-1;if(said<0)said=!getenv("SLOW_SAY")&&[NSUserDefaults.standardUserDefaults boolForKey:@"slowTold"];
+    if(hud->slow){if(display_fine()!=LOOK_FAST||CACurrentMediaTime()-hud->slowAt>20){hud->slow=NO;hud.needsDisplay=YES;}return;}
+    if(said||!sea||!FrameBudget::crawling()||display_fine()!=LOOK_FAST||hud->chart||hud->menu||hud->probe)return;auto &n=sea->nav;if(!sea->ledger103||!townAsleep||n.berthed||n.door>=0||n.foes||duty.up)return;      // 标题底下那片海也是海，账没读进来就不说
+    
+    said=1;hud->slow=YES;hud->slowAt=CACurrentMediaTime();hud.needsDisplay=YES;[NSUserDefaults.standardUserDefaults setBool:YES forKey:@"slowTold"];fprintf(stderr,"[画质] 跑得很慢，提一句老电脑\n");
+}
 // 纸条上要不要给「探索」：远近照原版判“船边是不是陆地”那道（beac0：船那一格和上下左右四格），约一格；找宝物的半径是它两倍，拿来用的话开阔海面上也挂着。喊着岸上有古迹时让给小艇那句；快进赶路时一路贴着岸，不闪。离开时放宽一点再收，免得船晃一下就没了
 -(void)probeSign {
     BOOL can=NO;if(sea&&hud){std::lock_guard<std::recursive_mutex> lock(sceneGate);auto &n=sea->nav;

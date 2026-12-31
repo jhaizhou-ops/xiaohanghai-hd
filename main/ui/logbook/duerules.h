@@ -1,7 +1,7 @@
 // “还没办完的事”那一页的数据，由 bridge.c 引入，跟在 risen.h 后面。
 // 每回翻开都从原程序和现成的小账现读，不另记账：老存档直接有，办完的下回翻开就没有了。只列有人亲口说过的。
 #pragma once
-enum{DUE_CROWN=0x89,DUE_MAP=162};                          // 新罗的金冠；去遗迹的十二张图从几号起
+enum{DUE_CROWN=0x89,DUE_MAP=162,DUE_OLD=191};              // 新罗的金冠；去遗迹的十二张图从几号起；古老地图借“藏宝图”那件的样子
 #include "dues.inc"
 static LBDues dueAll;
 static LBDue *dueNew(int kind,int ready){                    // 办得了的排前头，其余照进来的次序
@@ -48,7 +48,14 @@ static void dueRead(void){
         const uint8_t *g=dueGirl(i),*p=person(g[0]);if(p[0x2a]!=1||!KNOWN(g[2])||g[2]==DUE_CROWN||(hero()<4&&(g[2]==0x83||g[2]==0x8b)))continue;      // 前四位主角一开局就“得知”徽宗的画、翡翠大珠，姑娘在他们面前不会说这句；金冠在剧情那类里
         int own=0;for(int k=0;k<2&&love_on()&&!own;k++){const LoveNow w=loveNowOf(0,k);const LoveLine *l=love_line(love_id(w.hero,k));own=l&&l->bust>=0&&l->town==g[1]&&love_wish(&w);}if(own)continue;      // 有爱情线的那位上头已经列了，还写着去哪儿拿
         const int has=dueHas(g[2]);LBDue *d=dueNew(DUE_GIFT,has);if(!d)break;d->item=g[2];d->bust=p[0x30];char who[64],fmt[256];utf8(who,sizeof who,VT(const char*,p,8,void*)(p));utf8(t,sizeof t,itemName(g[2]));utf8(fmt,sizeof fmt,CALL(const char*,0x8e9c0,int)(0x3d9));
-        DUE(what,"%s",t);dueGo(d,g[1],"酒馆");DUE(who,"酒馆的%s喜欢的",who);DUE(by,"%s",who);DUE(left,has?"在手里了，请她喝一杯就能送":"还没到手");char *at=strstr(fmt,"%s");if(at)DUE(say,"%.*s%s%s",(int)(at-fmt),fmt,t,at+2);
+        DUE(what,"%s",t);dueGo(d,g[1],"酒馆");DUE(who,"酒馆的%s喜欢的",who);DUE(by,"%s",who);const int put=TAKEN(g[2])?ownerOf(g[2]).kind==4?ownerOf(g[2]).who:98:99;DUE(left,has?"在手里了，请她喝一杯就能送":put<97?"卖在%s了，去那儿的行会买回来":put==98?"到过手，眼下不在手上":"还没到手",put<97?(utf8(who,sizeof who,townName(put)),who):"");char *at=strstr(fmt,"%s");      // 挖到过又卖掉的，姑娘照样会提，“传闻”页却不列（内测 某位玩家 的水壶）
+        if(at)DUE(say,"%.*s%s%s",(int)(at-fmt),fmt,t,at+2);
+    }
+    if(lbRumors.map>=0){                                      // 正在凑的古老地图。送残片的人只说这是藏宝图，原程序再没人教下一步：还缺就接着跑港口，齐了去“传闻”页对海岸，对上了开过去
+        const int got=lbRumors.got,all=got==4,found=lbRumors.found;LBDue *d=dueNew(DUE_OLDMAP,all&&!found);if(d){d->item=DUE_OLD;d->have=got;d->need=4;DUE(what,"古老地图");DUE(who,"进港时有人送的残片，四块拼成一张");DUE(by,"残片 %d / 4",got);
+            if(found){d->to=(LBSpot){.id=0x300,.area=dueSea(lbRumors.x,lbRumors.y),.x=lbRumors.x,.y=lbRumors.y};const char *a=d->to.area<7?areaName(d->to.area):"";cp(d->to.name,48,a);utf8(t,sizeof t,a);DUE(where,"%s",t);DUE(left,"开过去，登岸");DUE(say,"海岸已经对上，地方在海图上标着。水里多半有怪物守着，先把船修好、水手补足。");}
+            else if(all){DUE(where,"航海日志");DUE(place,"传闻");DUE(left,"齐了，去对海岸");DUE(say,"四块都到手了。去“传闻”那页拿它和海图比一比，海岸对上了，就知道宝物在哪。");}
+            else{DUE(where,"各处港口");DUE(left,"还差 %d 块",4-got);DUE(say,"多走几个港口，剩下的残片会陆续到手。拼到哪儿了，在“传闻”那页看。");}}
     }
     for(int i=0;i<lbRumors.n;i++){                            // 宝物只列手里有图的；光听说过的有几十件，在“传闻”那页
         const LBRumor *r=lbRumors.list+i;if(!r->plate){dueAll.heard++;continue;}LBDue *d=dueNew(DUE_HUNT,0);if(!d)break;d->item=r->item;utf8(t,sizeof t,r->name);DUE(what,"%s",t);utf8(t,sizeof t,r->areaName);DUE(where,"%s",t);DUE(place,"");DUE(who,"听来的宝物，图在你手里");DUE(by,"地图在手");

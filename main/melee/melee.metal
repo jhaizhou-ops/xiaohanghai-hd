@@ -223,7 +223,15 @@ static float3 painted(constant World&g,texture2d<float> P,texture2d<float> C,flo
   o=mix(o,mix(float3(.10,.105,.12),float3(.875,.85,.775),z),m)+rim*float3(.34,.22,.06);}
  float flash=g.more.w;if(flash>0)o=o*(1+3.2*flash*(v>H0?1:.55))+flash*(v>H0?.26*cloud(u/260+t,V/150):.03)*float3(.62,.74,1);
  return o*(1-g.how.y*(g.flags.w>0?float3(1.18,.98,.70):float3(1)));}
-fragment float4 sceneF(Full in[[stage_in]],float4 dst[[color(0)]],constant View&view[[buffer(0)]],constant World&g[[buffer(1)]],texture2d<float> P[[texture(0)]],texture2d<float> C[[texture(1)]]){
+// 要照着画布上已有的颜色再画的两样。苹果的显卡能当场读回来；Intel、AMD 读不了，先抄一份放在 5 号（melee.mm 的 under）
+#if defined(PLAIN_GPU)
+#define BENEATH texture2d<float> under[[texture(5)]]
+#define DST const float4 dst=under.read(uint2(in.pos.xy));
+#else
+#define BENEATH float4 dst[[color(0)]]
+#define DST
+#endif
+fragment float4 sceneF(Full in[[stage_in]],BENEATH,constant View&view[[buffer(0)]],constant World&g[[buffer(1)]],texture2d<float> P[[texture(0)]],texture2d<float> C[[texture(1)]]){DST
  float2 w=toWorld(view,in.pos.xy);float u=w.x-640,v=w.y-160,cam=view.cam;float3 o=dst.rgb;float kind=g.how.x,t=g.in_.w,I=g.in_.x,ox=g.in_.y,oy=g.in_.z,Q=g.out_.x,qx=g.out_.y,qy=g.out_.z,dir=g.how.w;bool leaving=g.out_.w>0;
  if(kind==0){const float rod=30,edge=46;float s=I-abs(u-ox);if(leaving)s=min(s,abs(u-qx)-Q);float side=s>0?0:-s;
   if(s>=0){float3 n=painted(g,P,C,cam,u,v);if(s<edge){float z=s/edge;bool line=abs(z-.12)<.035||abs(z-.88)<.035;float br=.5+.5*sin((u*.9+v)*.34)*sin((u*.9-v)*.34);n=line?float3(.80,.64,.34):float3(.115,.165,.245)*(.85+.35*br)+(br>.93?.18:0)*float3(.9,.7,.35);}o=n*(1-.45*(1-ramp(0,34,s)));}
@@ -254,7 +262,7 @@ fragment float4 bitF(BV in[[stage_in]],constant View&view[[buffer(0)]],constant 
  int2 l=int2(round(float2((a-qx+1600)/2,(b+260)/2)));if(any(l<0)||l.x>=1600||l.y>=640||lab.read(uint2(l)).r!=uint(o.more.z))discard_fragment();constexpr sampler s(filter::linear,address::clamp_to_edge,coord::pixel);float e=rim.sample(s,float2((a-qx+1600)/2,(b+260)/2)+.5).r;
  float W=P.get_width(),H=P.get_height(),X=g.img.x,U=a-X-(view.cam-X)*.86*(b>363?1:b/363);float2 t=float2(clamp((U/g.img.y+.5)*W-.5,0.,W-1.001),mirrorV((g.img.w-(b-363)/g.img.z)*H-.5,H));float3 n=P.sample(s,t+.5).rgb;
  float seam=o.spin.z>0?ramp(.4,1.9,e):1-.75*(1-ramp(.4,2.2,e))*ramp(0,3,core.w-o.spin.w*.35+1);if(o.spin.x<0)n=n*.34+core.rgb*.13;if(o.spin.z>0)n=(n*seam+core.rgb*1.12*(1-seam))*o.spin.y;else n*=seam;return float4(saturate(n),1);}
-fragment float4 hushF(Full in[[stage_in]],float4 dst[[color(0)]],constant View&v[[buffer(0)]],constant float4&q[[buffer(1)]]){      // 行久出招时世界褪成墨色：hush＋vignette
+fragment float4 hushF(Full in[[stage_in]],BENEATH,constant View&v[[buffer(0)]],constant float4&q[[buffer(1)]]){DST      // 行久出招时世界褪成墨色：hush＋vignette
  float3 c=dst.rgb;float l=dot(c,float3(.30,.59,.11)),a=q.x;c=mix(c,float3(l),.88*a);c*=mix(float3(1),float3(.30,.335,.43),a);float2 w=toWorld(v,in.pos.xy);float r=length(w-float2(640+q.y,340)),z=saturate((r-300)/520)*.62*a;return float4(mix(c,float3(0,0,.03),z),1);}
 
 // ———— 刀光、火星、血、扬尘：矢量小图形，边缘按像素化开 ————

@@ -40,8 +40,29 @@ static const char *hBarred(uint8_t *y,const LBCourt *c){
     static char t[96];if(!c->full||!c->shut)return "没有份额，先去签合约";if(c->parties==3)return "已经有三家签了约，进不去";
     snprintf(t,sizeof t,"份额分完了，拿%s去%s",CALL(int,0x143120,void*)(y)&255?"推荐信":"介绍信",ming(CALL(int,0x14ef40,void)())?"衙门":CALL(int,0x143470,void*,int)(y,6)&255?"王宫":"总督府");return t;
 }
+// 投的钱月初一并算进发展度（146dc0）：第几个一千里，一点就是几个二十金币，独占的城减半；零头也算一点。照它的整数算，投以前就写得出到多少
+static int grown(const uint8_t *y,int64_t put,int sole){
+    int dev=*(const uint16_t*)(y+0x1e);const int per=sole?10:20;put+=*(const int64_t*)(y+0x28);
+    while(put>0){const int step=dev/1000+1,room=step*1000-dev,n=MIN(room,MAX(1,(int)(put/(step*per))));put-=(int64_t)n*step*per;dev+=n;}
+    return MIN(9999,dev);
+}
+// 柜台上还差哪几样：一样是发展度没到；一样是这座城还没开发过，要拿那件宝物来交易所（1577c0 一进门就问，投多少都不顶事，内测 某位玩家）。
+// 后一样只在自己家说：那六座城是照真城抄来的，原程序没有别处可打听；别的城照旧由玩家自己碰上
+static void hStalls(LBHall *h,uint8_t *y){
+    memset(h->next,0,sizeof h->next);const int dev=*(uint16_t*)(y+0x1e);int need=1<<30,id=NOGOODS;char g[48],t[48];
+    for(int k=0;k<5;k++){const uint8_t *f=CALL(const uint8_t*,0x143350,void*,int)(y,k);if(f[0]>=NOGOODS)continue;const int due=*(const uint16_t*)(f+2),raw=CALL(int,0x147690,void*,int)(y,k)&1;
+        if(!raw&&goodOf(f[0])[0x16]&1&&due>dev&&due<need)need=due,id=f[0];
+        if(raw&&hpShop()&&!*h->next[1]&&goodOf(f[0])[0x15]<LB_ITEMS){const int it=goodOf(f[0])[0x15];const Owner w=ownerOf(it);utf8(g,sizeof g,VT(const char*,goodOf(f[0]),2,void*)(goodOf(f[0])));utf8(t,sizeof t,(const char*)ITEM(it)+0x10);const int have=ITEM(it)[0x4c]>>2&1;
+            char lack[64]="";if(due>dev)snprintf(lack,sizeof lack,"发展度还要涨到 %d，",due);
+            if(w.kind==6&&TAKEN(it))snprintf(h->next[1],sizeof *h->next,"%s要有%s才开得出来，那一件已经用掉了。",g,t);
+            else if(have&&!w.kind)snprintf(h->next[1],sizeof *h->next,due>dev?"%s%s要用%s开发，东西已经在手里。":"%s%s要用%s开发，东西已经在手里，再进一次门，掌柜就会问。",lack,g,t);
+            else snprintf(h->next[1],sizeof *h->next,"%s这儿也能出产，%s要找到%s，带到这间交易所来开发。",g,lack,t);}
+    }
+    if(id<NOGOODS){utf8(g,sizeof g,VT(const char*,goodOf(id),2,void*)(goodOf(id)));snprintf(h->next[0],sizeof *h->next,"发展度涨到 %d，柜台上多一样%s，还差 %d。",need,g,need-dev);}
+    for(int n=0;n<=20;n++)h->grow[n]=grown(y,h->c.pay[CT_ARMS]*n,h->c.mine?h->c.mine+h->c.get[n]>=100:y[0x18]!=0x1a&&y[0x19]==100);
+}
 static void hMart(const LBMenu *m){
-    LBHall *h=&hall;uint8_t *y=YARD;shareRead(&h->c);int64_t unit=CALL(int,0x146c90,void*,int)(y,0);h->c.pay[CT_ARMS]=unit;
+    LBHall *h=&hall;uint8_t *y=YARD;shareRead(&h->c);int64_t unit=CALL(int,0x146c90,void*,int)(y,0);h->c.pay[CT_ARMS]=unit;hStalls(h,y);
     hRow(0,0,hText(m,0),0,h->c.mine?NULL:hBarred(y,&h->c),h->c.t.good[0][0]?"看货、装舱、结账":"柜台上的货和船上的货");
     hRow(1,0,hText(m,1),unit,lb.gold<unit?"钱不够":NULL,NULL);      // 旁注见 court.h 的 cvGrow
     hRow(2,0,hText(m,2),0,NULL,"每看一座城收一次钱");
@@ -62,6 +83,7 @@ static void hGuild(const LBMenu *m){
     hRow(GD_LETTER,0,hText(m,2)?hText(m,2):"\xb7\xa2\xcb\xcd\xbd\xbb\xc9\xe6\xce\xc4\xca\xe9",1000,hOnOf(m,2)?NULL:lb.gold<1000?"钱不够":"要有人担任副官","给别家势力送信");
     if(h->job){int64_t fine=CALL(int,0xe4bf0,void*)(W(0xbfb0)+0x3530)*200+200;if(on[9]==5&&W(0xbfb0)[0x35ac]>>3&1)fine+=CALL(int64_t,0x101d70,const char*)(CALL(const char*,0x101d90,unsigned)(on[0x11]));hRow(GD_QUIT,0,hText(m,4),fine,NULL,"违约金");}
 }
+static int hIll(void){int id[256],k=0;const int n=CALL(int,0xf30f0,void*,int,int*)(POSTS,0x1f,id);for(int i=0;i<n&&i<256;i++)if(id[i]!=noOne()){const int h=person(id[i])[0xd];k+=h>=2&&h<=4;}return k;}      // 旅馆过夜治的就是这一批人（a5560）：2 轻伤 3 重伤 4 濒死
 static void hInn(const LBMenu *m){
     static const int N[]={1,3,10,30};static const char *const A[]={"\xd7\xa1\xd2\xbb\xcd\xed","\xd7\xa1\xc8\xfd\xcc\xec","\xd7\xa1\xca\xae\xcc\xec","\xd7\xa1\xc8\xfd\xca\xae\xcc\xec"};(void)m;for(int i=0;i<4;i++)hRow(i,N[i],A[i],N[i],lb.gold<(uint64_t)N[i]?"钱不够":NULL,i?"随时可以起身":"歇到明天");
 }
@@ -77,7 +99,7 @@ static void hDock(const LBMenu *m){
     hRow(DK_SHIPS,0,hText(m,1),0,NULL,"存放和取出船只");hRow(DK_LOAD,0,hText(m,2),0,CALL(int,0x4e550,void*,void*)(f,hold)<1?"船上没有货":NULL,"在各船之间调整");
 }
 static void hallRead(const LBMenu *m){
-    LBHall *h=&hall;lb_read();h->n=0;h->tired=FLEET(meFleet())[0x79];cp(h->town,48,townName(hTown));if(!m)return;
+    LBHall *h=&hall;lb_read();h->n=0;h->tired=FLEET(meFleet())[0x79];h->ill=h->place==HL_INN?hIll():0;cp(h->town,48,townName(hTown));if(!m)return;
     if(h->place==HL_MART)hMart(m);if(h->place==HL_GUILD)hGuild(m);if(h->place==HL_INN)hInn(m);if(h->place==HL_DOCK)hDock(m);
 }
 static void hallBegin(int place,void *self){
@@ -119,7 +141,7 @@ static int hallMenu(LBMenu *m){
 }
 static int hallItem(int *ids,int n,int *tab,int mode){if(hPicked)return NOITEM;int r=goods(ids,n,0,tab,mode);hPicked=1;atomic_store(&lbOpen,1);return r;}   // 买卖完一件，回到柜台前听他说话；原函数会接着问下一件，回答「没有了」
 static int64_t hallPurse(int64_t unit,int64_t max){int64_t n=max/unit;if(n>hall.bags)n=hall.bags;LOG("[厅堂] %lld 袋 × %lld",(long long)n,(long long)unit);return n*unit;}
-static void hallNight(void){if(hOn&&hSleep){hall.slept++;lb_read();hall.tired=FLEET(meFleet())[0x79];hall.pose=1;if(logbook_hall_night(&hall))hUp=1;}}   // 过了一夜：灯下的日子翻一页；按一下返回、点一下哪儿都起身
+static void hallNight(void){if(hOn&&hSleep){hall.slept++;lb_read();hall.tired=FLEET(meFleet())[0x79];hall.ill=hIll();hall.pose=1;if(logbook_hall_night(&hall))hUp=1;}}   // 过了一夜：灯下的日子翻一页；按一下返回、点一下哪儿都起身
 static int upEarly(void *pad,int a,int b){int r=oldWake(pad,a,b);if(hOn&&hSleep&&hUp){hUp=0;return 1;}return r;}   // 原函数 7df0：连住时每天看一眼有没有按键
 static void martIn(void *o,void *s,void *t){hallBegin(HL_MART,o);oldMart(o,s,t);hallEnd();}       // 原函数 158530
 // 进行会先把办不妥的理掉。原程序贴出来的时候挑过，往后就不再看：贴着没接，玩家自己先把村庄找到了、把宝物挖走了，再接就办不妥（办妥只认“发现”那一刻；宝物那种还发一张指着空坑的图，一直占着，往后再也不贴）。

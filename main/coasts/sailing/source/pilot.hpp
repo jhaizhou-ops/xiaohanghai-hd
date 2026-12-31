@@ -24,6 +24,8 @@
 #include <cstring>
 #include <cstdio>
 #include <cstdlib>
+#include <cerrno>
+#include <chrono>
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -56,10 +58,16 @@ struct Site{
     V town,road; double phi;
     V local(V pos) const {V q=rel(pos,road);return {q.dot(unit(phi)),104+q.dot(unit(phi-M_PI/2))};}
 };
+// 海图的底表非有不可。读不出来歇 0.2 秒再读，一共三回，规矩和素材箱一样（pack/pack.h）。三回都不成：游戏里交给 lost 去跟玩家说、退，不再回来；单独编的尺子没有它，照旧抛。feign 是走查装作读不出
+inline void (*lost)(const char*)=nullptr;inline int (*feign)(const char*)=nullptr;
+template<class F>void firm(const string& file,F read){
+    const string at="assets/"+file;for(int go=1;;go++){
+        errno=0;if(!(feign&&feign(at.c_str()))&&read(at)){if(go>1)fprintf(stderr,"[读盘] 第 %d 回读出来了：%s\n",go,at.c_str());return;}
+        fprintf(stderr,"%s[读盘] 第 %d 回没读出来：%s，海图底表，错误 %d\n",go<3?"":"[RED] ",go,at.c_str(),errno);
+        if(go==3){if(lost)lost(at.c_str());throw runtime_error("bad atlas "+file);}this_thread::sleep_for(chrono::milliseconds(200));}
+}
 template<class T>vector<T> readTable(string file,size_t count){
-    vector<T> b(count);ifstream f("assets/"+file,ios::binary|ios::ate);
-    if(!f||size_t(f.tellg())!=count*sizeof(T))throw runtime_error("bad atlas "+file);
-    f.seekg(0);f.read((char*)b.data(),count*sizeof(T));return b;
+    vector<T> b(count);firm(file,[&](const string& at){ifstream f(at,ios::binary|ios::ate);if(!f||size_t(f.tellg())!=count*sizeof(T))return false;f.seekg(0);return bool(f.read((char*)b.data(),count*sizeof(T)));});return b;
 }
 // 读好就不再改的大表，全程序一份：航行、海战、单挑舷外各有一片海，看的是同一张海图
 // 直接指着文件，不抄进内存：系统不把它算在程序头上
@@ -67,15 +75,14 @@ template<class T>struct Table{const T *at=nullptr;size_t n=0;const T& operator[]
 template<class T>Table<T> chartTable(const string& file,size_t count,void (*mend)(T*)=nullptr){
     static auto &gate=*new mutex;static auto &all=*new map<string,Table<T>>;lock_guard<mutex> l(gate);
     auto &t=all[file];if(t.at)return t;
-    const int f=open(("assets/"+file).c_str(),O_RDONLY);struct stat s;void *p=f<0||fstat(f,&s)||size_t(s.st_size)!=count*sizeof(T)?MAP_FAILED:mmap(nullptr,s.st_size,mend?PROT_READ|PROT_WRITE:PROT_READ,MAP_PRIVATE,f,0);if(f>=0)close(f);
-    if(p==MAP_FAILED)throw runtime_error("bad atlas "+file);if(mend)mend(static_cast<T*>(p));madvise(p,count*sizeof(T),MADV_WILLNEED);return t={static_cast<const T*>(p),count};
+    void *p=MAP_FAILED;firm(file,[&](const string& at){const int f=open(at.c_str(),O_RDONLY);struct stat s;p=f<0||fstat(f,&s)||size_t(s.st_size)!=count*sizeof(T)?MAP_FAILED:mmap(nullptr,s.st_size,mend?PROT_READ|PROT_WRITE:PROT_READ,MAP_PRIVATE,f,0);if(f>=0)close(f);return p!=MAP_FAILED;});
+    if(mend)mend(static_cast<T*>(p));madvise(p,count*sizeof(T),MADV_WILLNEED);return t={static_cast<const T*>(p),count};
 }
 struct Pair{_Float16 d,h;};
 // 开峡（straits.py）：world.bin 冻在资源包里，有几处窄海峡是断的。映射进来以后把那几格的离岸远近换掉，was 是原来的；系统只给写到的那几页另留一份
 struct Cut{uint32_t cell;_Float16 d,was;};
 inline vector<Cut> cuts(const char *name="straits.bin"){
-    ifstream f(string("assets/")+name,ios::binary|ios::ate);const auto n=f?size_t(f.tellg()):0;if(!n||n%sizeof(Cut))throw runtime_error(string("bad atlas ")+name);
-    vector<Cut> c(n/sizeof(Cut));f.seekg(0);f.read((char*)c.data(),n);for(auto &q:c)if(q.cell>=W*H)throw runtime_error(string("bad atlas ")+name);return c;
+    vector<Cut> c;firm(name,[&](const string& at){ifstream f(at,ios::binary|ios::ate);const auto n=f?size_t(f.tellg()):0;if(!n||n%sizeof(Cut))return false;c.resize(n/sizeof(Cut));f.seekg(0);return f.read((char*)c.data(),n)&&none_of(c.begin(),c.end(),[](auto &q){return q.cell>=W*H;});});return c;
 }
 // 花钱挖的两条运河（harbours/canals.tsv）：挖通了把那几格换成水，读到没挖通的档再换回去。位 0 苏伊士 1 巴拿马
 constexpr int Canals=2;constexpr const char *CanalFile[Canals]={"canal7.bin","canal8.bin"};
@@ -176,7 +183,7 @@ struct Ocean{
         if(pilot.empty())throw runtime_error("missing harbour registry");
         detail=chartTable<Pair>("patches.bin",pilot.size()*65536);
         if(ifstream f("assets/leeway.bin",ios::binary|ios::ate);f){       // 没有它就全照海图拦
-            const size_t size=f.tellg();uint32_t n=0;f.seekg(0);f.read((char*)&n,4);if(size!=4+n*size_t(4+Leeway::M*Leeway::M))throw runtime_error("bad atlas leeway.bin");
+            const size_t size=f.tellg();uint32_t n=0;f.seekg(0);f.read((char*)&n,4);if(size!=4+n*size_t(4+Leeway::M*Leeway::M))firm("leeway.bin",[](auto&){return false;});
             const uint8_t *at=chartTable<uint8_t>("leeway.bin",size).data();lee={reinterpret_cast<const uint32_t*>(at+4),at+4+size_t(n)*4,n};
         }
         loadTracks();
@@ -570,8 +577,18 @@ struct Pilot{
            abs(rail->at(run+max(20.,speed*haste*2.6),hint).yaw-course)>22.*rad)cameraRig.hold=2.4;
         // 赶着路自己打舵，镜头跟紧船头；手松开、船头稳住了再放回平常的跟法。1 倍不碰
         cameraRig.grip(fast()&&!riding()&&!swing&&!berthed&&!mustering&&sail>0,palm,abs(rudderRate),dt);
+        constexpr double Out=150,Home=600;cameraRig.heading=swing?order:riding()&&automatic&&run<Out&&rel(pos,sea.ports[last].road).len()<2*Out?rail->at(min(Out,rail->length()),0).yaw:riding()&&automatic&&legs.size()==1&&goal>=0&&goal<int(sea.ports.size())&&rail->length()-run<Home?sea.ports[goal].phi-M_PI/2-cameraRig.aside:NAN;      // 到港同一个道理：快到了直接转到看城的那一面，不追船头最后那道弯
+        cameraRig.gentle=!berthed&&settled<Settle;
         cameraRig.update(dt,view,course,order,automatic,berthed||(!automatic&&sail==0&&speed<.1),
            dist,target,target<0?view:sea.ports[target].phi,origin<145.,lastGap);
+    }
+    // ---------- 自己转去看别的 ----------
+    // 望见名胜、奇观、异象、宝物、岸上的灯，镜头一律不自己扭过去，只让水手喊、摊开画（作者 2026-12-31，内测 某位玩家“一出港就天旋地转”：里斯本出港五秒，每秒四十度扭去看马夫拉，偏一百五十度）。
+    // 只有敌船来了还转（foe）：她得进到画面里，“迎敌布阵”才点得着，转到看得见为止。刚出港、刚读档、刚打完仗的头 Settle 秒不转；“少晃”、自由视角、玩家手上正转着镜头的不转。返回转没转
+    static constexpr double Settle=12;double settled=0;
+    bool look(V at,bool foe=false,double secs=4.5){
+        const V d=rel(at,pos);if(!foe||d.len()<=1||cameraRig.still()||steadyView||settled<Settle||swing||(cameraRig.hand&&cameraRig.peek>0))return false;
+        const double off=delta(d.angle(),course);cameraRig.nudge(off-clamp(off,-25*rad,25*rad),28*rad,secs);return true;
     }
     // ---------- 离泊 ----------
     // 靠港时船头多半朝着岸。一起锚就张帆往前走，走一道弧线把船头带到开阔水面，不停也不在原地转（作者：“走个弧线就走了”）。
@@ -738,6 +755,7 @@ struct Pilot{
     bool onward=false;                                           // 照航线自动走着，被人找上门、被海怪拦下才停的：了结了自己接着走，不用玩家再按“续航”。玩家中间动过舵、改了去处就作罢
     void halt(){const bool on=automatic||(onward&&!riding());if(riding())manual();onward=on&&legs.size();}
     bool riding()const{return (automatic||bound)&&rail;}
+    bool guided()const{return riding()||swing||bearing;}            // 船正自己走着：骑着航线、起锚掉头、点了一处正边走边转。手一搭舵就交还给人
     unsigned deeds=0;                                            // 动过几回舵、改过几回去处：后台排好的航线回来时对一对，变了就作废
     void manual(){deeds++;if(automatic||bound||berthed||swing)order=course,hug=0;automatic=bound=berthed=swing=bearing=faring=through=false;then=0;harbour=-1;notice.clear();}
     // 点开阔海面，是说往那边去，不是停在那儿：照那个方向开，到了接着开，等玩家再点、停船，或者前头有岸、有港、有船队才收（内测 某位玩家：一点一停，一分钟停死十来回）。点近岸、点港口照旧到了收住
@@ -764,15 +782,21 @@ struct Pilot{
     V aim()const{for(auto &v:away)if(rel(v,pos).len()>70)return v;return away.back();}
     bool square()const{return abs(delta(rel(aim(),pos).angle(),course))<.05&&abs(rudderRate)<.12;}
     bool there()const{const V d=rel(away.back(),pos);const double l=d.len();return l<max(1.5,speed*min(haste,pace)*.5)||(l<12&&d.dot(unit(course))<0);}      // 收了帆还要滑这么远
+    // bow：转着的时候倍率最高到多少。快进时船头转多快是封死的，越快圈越大，圈大过那一点的远近就绕着它一圈圈转（内测 某位玩家：最快档半路点港口，天旋地转）。圈的半径不过远近的四分之一，转完离它还远，正好接上航线再快起来；
+    // 到过的拐点（七十步以内）划掉，不然擦过去以后又退到七十步外，会掉头回来追
+    double bow=1e9;
     void veer(double dt,double propulsion){
+        while(away.size()>1&&rel(away[0],pos).len()<=70)away.erase(away.begin());
         const V d=rel(aim(),pos);const double l=d.len(),left=rel(away.back(),pos).len();if(l>10)order=d.angle();const double off=min(M_PI_2,abs(delta(d.angle(),course)));
         const double arc=.8*beat*pace*swiftest*l/max(.05,2*sin(off));      // 照眼下的船头，画一道弧正好过那一点，最多走这么快
+        bow=max(pace,.25*Rail::Helm*nimble(top())*l/max(4.,speed));
         steerage(dt,min({propulsion,max(1.2,arc/pace),max(.25,min(sqrt(2*.42*left),.4*left))}));
     }
     template<class Sea,class Find,class Fit>bool about(const Sea &water,const vector<V> &way,Find find,Fit fit){
         if(!bound||!rail||swing||backing>0||cramp||mustering||hug||way.empty())return false;
         const double ground=max(speed,.8*urge)*pace;double least=1e9;for(double u=0;u<min(max(9.,rail->length()-30),3*ground);u+=3)least=min(least,rail->at(u).top);if(least>=.95*ground&&abs(delta(rail->at(0).yaw,course))<.2)return false;      // 头一截朝向对不上的，是要在原地拧过去
-        Pilot r=*this;r.rail.reset();r.away=way;r.sail=1;int i=0;for(;i<30*12&&!(i&&(r.square()||r.there()));i++){r.veer(1/30.,urge);if(!fit(r.pos,r.course))return false;}
+        Pilot r=*this;r.rail.reset();r.away=way;r.sail=1;r.bearing=true;const double due=abs(delta(rel(r.aim(),pos).angle(),course))+M_PI_2;double round=0;int i=0;      // round：一共转了多少。比该转的多出四分之一圈，就是那一点落在转弯的圈里头、绕着它兜圈子，不认这个转法，照原来的航迹走
+        for(;i<30*12&&!(i&&(r.square()||r.there()));i++){const double was=r.course;r.veer(1/30.,urge);if((round+=abs(delta(r.course,was)))>due||!fit(r.pos,r.course))return false;}
         onto.reset();if(r.there()){}else if(!r.square())return false;else{
             const auto on=find(r.pos);if(on.empty()||!r.seek(water,on,harbour))return false;
             for(double u=0;u<r.rail->length();u+=4)if(sea.distance(r.rail->at(u).at)<min(keel,min(sea.distance(pos),sea.distance(way.back())))-.1)return false;
@@ -819,7 +843,7 @@ struct Pilot{
     void helm(){deeds++;onward=false;palm=0;if(swing){automatic=bound=false;then=0;harbour=-1;}else manual();}      // 改由人掌舵；正掉着头就接着掉，只是换个朝向
     void steer(double turn){helm();order+=turn;handed=turn<0?-1:1;}
     // 手上打着舵：去向领先船头多少，规矩在 helm120.h。reins 是这会儿最多转多快，水流慢时转得慢
-    void tiller(double by){if(berthed)return;if(riding()||swing)helm();else deeds++;palm=0;handed=by<0?-1:1;part=(sqrt(1+.5*abs(by)/max(.01,double(reins)))-1)/.3;order=course+by;}      // part：helm120::lead 倒着算
+    void tiller(double by){if(berthed)return;if(guided())helm();else deeds++;palm=0;handed=by<0?-1:1;part=(sqrt(1+.5*abs(by)/max(.01,double(reins)))-1)/.3;order=course+by;}      // part：helm120::lead 倒着算
     void hold(int way,double t){if(t>=.2)tiller(way*helm120::Key::ahead(float(t),reins));if(t>=Held)part=1;}
     void ease(int way,double more=.0873){if(!berthed&&!riding()&&!swing&&way*delta(order,course)>more)order=course+way*more;}      // 松手：最多再转 5 度就稳住；手柄推到底时转得快，more 是顺势还要滑多少
     // Days of water and bread, from the books (ledger.inc).
@@ -972,13 +996,17 @@ struct Pilot{
         if(bound&&(left<.2&&speed<.03||left<.02||(left<6&&cramp&4)))reach();      // 终点边上躺着自家的船：到跟前就算到了
         while(automatic&&leg<rail->calls.size()&&(legs.size()>1?run>=rail->calls[leg]:left<.2&&speed<.03||left<.02))arrive();
     }
-    // 船头顶住了岸、舵又不动：不停在那儿，自己顺着岸慢慢滑开。挑离要去的方向最近、前头有水的那一头，认准一边不回头，要去的方向通了才转回去。多留半格，免得擦着岸线走，又给挡住
+    // 船头顶住了岸、舵又不动：自己顺着岸慢慢滑开。挑离要去的方向最近、前头有水的那一头，认准一边不回头，要去的方向通了才转回去。多留半格，免得擦着岸线走，又给挡住
+    // 手离开了舵，顺着滑最多偏开 Slide 步（一步七度半，合八十二度）：再偏就不是玩家要去的那边了。一边滑不出去，记在 dead 里，换另一边；两边都不行，就停在那儿等玩家打舵，和海战“碰上贴着滑，正顶着就停住”一个规矩。
+    // 手还搭着的（palm 不到 0.3 秒，和 skim 一条线）不封：是人在找路，绕多大都听 TA 的
+    // 从前没有这个封顶，开进死汊会顺着岸转满一圈：雅典手动出港、不碰舵，四十秒自己转 467 度（2026-12-30）
+    static constexpr int Slide=11;int dead=0;double deadly=0;      // deadly：记 dead 时玩家要的方向，改了一成主意（十度）就重新找
     static constexpr double Wait=1.5;                             // 等自家的船让路，等几秒就自己倒
     int hug=0;double meant=0;                                      // meant：认准那一边时手上要去哪儿。推着舵方向一直在小动，转过六十度才算改了主意，重新挑
     // 滑进了出不去的小湾：哪头都滑不远，角度又一直在变，会在原地一圈圈转下去（内测 某位玩家：李华梅去长崎，在南边转圈）。两格半以内顶着岸转过一圈半，就收帆停住，说一声
     static constexpr double Pocket=9;V nook;double spun=0;unsigned spunDeeds=0;
     bool pocket(double turned){
-        if(deeds!=spunDeeds||rel(pos,nook).len()>2.5*cell||(!hug&&backing<=0&&sea.distance(pos)>60)||sail<=0){nook=pos;spun=0;spunDeeds=deeds;return false;}      // 玩家一动舵就从头算
+        if(deeds!=spunDeeds||rel(pos,nook).len()>2.5*cell||(!hug&&backing<=0&&sea.distance(pos)>60)||sail<=0){nook=pos;spun=0;dead=0;spunDeeds=deeds;return false;}      // 玩家一动舵就从头算
         spun+=abs(turned);if(spun<Pocket)return false;moor();spun=0;blocked=true;notice="前头绕不过去，船停下了 · 点开阔的海面再走";return true;
     }
     // 船头（倒着走就是船尾）、船舷离画出来的岸和礁石还有多远。至少留 Snug；本来就更近的，只要不更近
@@ -988,10 +1016,11 @@ struct Pilot{
     double flank(V at,double yaw)const{const V u=unit(yaw),n{-u.y,u.x};double d=99;for(double t:{-9.,-4.,0.,4.,9.})for(double s:{-4.,4.})d=min(d,sea.drawn(at+u*t+n*s));return d;}
     double along(double shoal){
         auto open=[&](double a,double most){const V u=unit(a);if(sea.distance(pos+u*.7,true)<shoal||nose(pos,a)<Snug)return 0.;double r=0;for(double gap;r<most&&(gap=min(sea.distance(pos+u*(r+3),true)-shoal-.5,sea.drawn(pos+u*(r+16))-Snug))>=0;)r+=stride(gap,pos+u*(r+16));return r;};
-        if(open(order,110)>=110){hug=0;return order;}
+        if(open(order,110)>=110){hug=0;return order;}const bool held=palm<.3;if(held||(dead&&abs(delta(order,deadly))>10*rad))dead=0;
         double best=order,most=-1;int side=1;
-        for(int i=1;i<=(hug?47:24);i++)for(int s:{1,-1}){if(hug&&s!=hug)continue;const double a=order+s*i*7.5*rad,r=open(a,48);if(r>most)most=r,best=a,side=s;if(r>=48){if(!hug)meant=order;hug=s;return a;}}
-        if(!hug)hug=side,meant=order;return best;
+        for(int i=1;i<=(!held?Slide:hug?47:24);i++)for(int s:{1,-1}){if((hug&&s!=hug)||dead&(s>0?1:2))continue;const double a=order+s*i*7.5*rad,r=open(a,48);if(r>most)most=r,best=a,side=s;if(r>=48){if(!hug)meant=order;hug=s;return a;}}
+        if(held){if(!hug)hug=side,meant=order;return best;}
+        dead|=hug?hug>0?1:2:3;deadly=order;hug=0;return order;
     }
     // 赶着路，照 want 直着去前头不多远就是岸：两边挨着找，偏得最少、前头够开（need）的那一头，船头自己顺过去，过了这一截再回到玩家要的方向。人的手来不及，慢下来又没道理（作者：航速照原版）。
     // 偏过 Lean 还找不着的是真冲着岸去，不帮，照旧收船；认准一边不来回换（lean，歇一秒才忘）。返回该朝哪儿
@@ -1023,7 +1052,7 @@ struct Pilot{
             room=min(room,u);}
         double want=sail*propulsion;if(reverse)want=min({2.1,want,.5*backing+.03});
         if(hug)want=min(want,.5*propulsion);if(!reverse)want=min(want,guard/max(1.,haste));if(room<46)want=min(want,sqrt(2*1.1*max(0.,room-1.5)));
-        double most_=moored?min(pace,offing()):rove(room);if(!moored&&!reverse){if(most_<haste*.95&&haste>pace)balked=.3;else if((balked-=dt)>0)most_=min(most_,haste);}      // 擦着岬角转，前头的水一下有一下没：刚收过船，稳 0.3 秒再升
+        double most_=moored?min(pace,offing()):rove(room);if(bearing)most_=min(most_,bow);if(!moored&&!reverse){if(most_<haste*.95&&haste>pace)balked=.3;else if((balked-=dt)>0)most_=min(most_,haste);}      // 擦着岬角转，前头的水一下有一下没：刚收过船，稳 0.3 秒再升
         if(!reverse&&!moored&&haste>pace*1.5&&most_<haste*.95)fleet=max({fleet,haste,top()});      // 前头有岸落下来的，岸一让开就一口气回到这一档，不从头爬；升得比镜头快不了（roof）
         hurry(reverse?1:min({most_,moored||room>1.6*max(4.,speed)*pace?1e9:max(1.,room/(1.6*max(4.,speed))),moored?1e9:max(1.,guard/max(.5,speed))}),dt,haste<pace*.98?2.2:haste<fleet?4.4:Rail::Rise,max({brake(),fresh()||hard?4.2:2.2,haste>most_&&!moored?min(7.,1.4*speed*(haste-pace)/max(12.,room-4*speed*pace)):0.}),haste<fleet?4.4:2.2);
         pull(want,dt,true);if(moored){speed*=exp(-dt*min(haste,pace)*.9);if(speed<.05)speed=gather=0;}      // 锚咬住了，比光收帆停得快
@@ -1063,6 +1092,7 @@ struct Pilot{
     void step(double dt,double propulsion,double requestedRate=-1.){
         if(pinned&&!berthed&&rel(pin,pos).len()<60){pinned=false;notice="到了方位标那一处";}
         if(dt<=0)return;urge=propulsion;if(berthed||sail>0)moored=false;calm=max(0.,calm-dt);lull=max(0.,lull-dt);if(!bound)through=false;hand(dt);if(faring)fare();
+        settled=berthed||swing||(speed<.1&&rel(pos,sea.ports[last].road).len()<200)?0:settled+dt;      // 停在港边等着的，也从动身算起
         if(berthed){outward=true;haste=1;camera(dt);return;}clearing();
         if(riding()){                                             // 外头把船挪开了一点：记着，慢慢回到线上；挪远了就从这儿重排
             aside=rel(pos,rail->at(run,hint).at);if(aside.len()>40){if(bound&&rejoin()){}else if(bound||!beginLeg()){automatic=bound=false;order=course;}}

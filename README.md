@@ -6,7 +6,7 @@
 
 这是爱好者做的，和光荣特库摩没有关系，也没有得到它的授权。喜欢这个游戏，请买正版。
 
-> **2026-12-31 晚：代码在更新。** 有十几个文件里还夹着原版的台词和数据，先拿掉了，清理好以后和最后一版代码一起放回来。这会儿下载的不全，编不通。
+这是 2026-12-31 封板的一版，不再出安装包，比最后放出的安装包 0.1.5662 新。5662 以后改的，Mac 上走得最全，安卓只在模拟器上走过，都没有上过真手机。愿意接着做的，请拿去用。
 
 ## 目录
 
@@ -22,21 +22,39 @@
 | `port/android/` | 安卓版：编译、打包、外壳 |
 | `port/gpu/` | 让照苹果接口写的画面，在 Vulkan 上原样能编能跑；安卓和 Windows 共用 |
 | `port/win/`、`port/xlate/`、`port/rt/` | Windows 电脑版：把原版的 ARM 机器码翻成 C |
+| `port/mac/` | Intel 芯片的 Mac 版（试验版） |
 
 注释里提到的 `交接/…`、`界面/…`、`qa/…` 多是制作过程的记录，没有放进来，不影响编译。
 
-## 缺哪几样
+## 缺哪几样，怎么放好
 
-下面四样里有原版游戏的程序和数据，**不在这里，也不提供**，请不要来要：
+代码仓里没有图、声音、模型，也没有原版的东西。另外两包：
+
+| 包 | 里头是什么 |
+|---|---|
+| 小航海时代-美术资源包（约 3.4 GB，分成两卷） | 我们做的全部美术：立绘、剧情图、界面、街景、船模、港口、人物动作、着色器、字体，还有编译用的第三方库。用之前先看包里的 `来源和授权.md`：有几部分的授权不含某些国家和地区。**还在打包，好了把下载地址写在这里** |
+| 小航海时代-游戏资源包（约 1.1 GB） | 原版的程序和数据，掺着原版的文件，剪过的录音。**这一包不提供，请不要来要** |
+
+游戏资源包里有这些代码要读的文件，都是从原版取出来的，所以仓里看不到：
 
 | 文件 | 里头是什么 |
 |---|---|
-| 编译用零件 | 装好挂钩的原版代码、对账用的标准答案、整批原版台词（`main/talk119.inc`、`main/roster105.h`） |
-| 从原版数据里取出来的表 | 海流和风：`main/coasts/sailing/source/` 的 `seaflow.inc`、`tradewind.inc`；各型船的帆、桅和数值：`main/model/` 的 `sails34.h`、`stockrig.h`、`hd41.json`；港口的名字和坐标：`main/coasts/reference/atlas/` 的 `game.csv`、`ports.js`；货物和各港特产：`main/towns/ports/atlas/` 的 `products.json`、`survey.json` |
-| 资源包 `.hailu` | 原版数据，和重做的图、声音、船模 |
-| `苹果/` 夹子 | 编 Mac、iPhone 版要的原始网格和原版数据 |
+| `main/talk119.inc`、`main/roster105.h`、`main/ui/logbook/dues.inc`、`main/play/tavern/ending.inc` | 原版的台词、剧本，人物资质 |
+| `main/model/stocktab.h`、`sails34.h`、`stockrig.h`、`hd41.json`、`complements.h`、`complements.json`、`compartments.json`、`sockets34.json` | 各型船的桅、帆、舱、船员数、耐久 |
+| `main/coasts/sailing/source/seaflow.inc`、`tradewind.inc`、`shore_sites.json`；`main/coasts/sailing/assets/ports.tsv`、`edges.tsv`；`main/coasts/reference/atlas/sites.csv`、`game.csv`、`ports.js`；`main/coasts/atlas/ports.js` | 海流、风，港口和补给站的坐标，航线 |
+| `main/towns/ports/atlas/ports.csv`、`products.json`、`survey.json`；`main/ui/logbook/retold.h` | 货物、各港特产，宝物埋在哪 |
 
-从自己买的那份游戏里导入原版部分的工具，眼下还没有。下面几节的编译步骤是照四样齐全写的，留着给读代码的人看清整条流程。`port/铺资源.py` 是把它们铺到原位的脚本。
+**所以只拿代码和美术包，编不出能玩的游戏。** 两包齐了（放在同一个夹子里，不用解开、不用合卷），跑：
+
+```bash
+python3 port/铺资源.py 放包的夹子
+```
+
+它合成一整套、逐个核 SHA-256、铺到原位，再在仓库根目录还原出玩家导入用的 `小航海时代-资源包-1.hailu`。缺哪个、在哪一包里都会说，没合全之前仓库里什么都不动。要空出十来个 GB，用完它自己清掉。铺进来的文件不会被 git 收进去。
+
+自己有这款游戏（1.0.2 版）、又把数据解好了的，`port/出原版.py` 能在自己电脑上写出游戏资源包里直接由原版转来的那 200 来个文件；改写原版程序的那个工具、剪过的录音、开局存档和掺着我们的图的那些，还没有办法。
+
+**换过分支、重新检出过代码，在 Mac 上要再铺一遍**：编译脚本看谁新，代码比素材新，它就会去重新生成素材。
 
 ## 编 Mac 版
 
@@ -63,6 +81,24 @@ python3 -m venv .venv
 ```
 
 不带参数，没有存档就先到标题；带港名直接到那座港外，如 `./main/启航.command 里斯本`。存档在 `main/save/`。
+
+## 编 Intel 芯片的 Mac 版（试验版）
+
+**只在 Apple 芯片的 Mac 上用 Rosetta 转译着验过，没有真的 Intel Mac。** 真 Intel、AMD 显卡画得对不对、跑多快、会不会掉线，都不知道，所以叫试验版。
+
+也在 Apple 芯片的 Mac 上编。先编过一遍 Mac 版，再备一样第三方库：ARM 的 [astc-encoder](https://github.com/ARM-software/astc-encoder) 5.1.0 源码，解开放在 `port/dl/astc/astc-encoder-5.1.0/`（不在零件里）。然后：
+
+```bash
+.venv/bin/python -B port/mac/build.py
+```
+
+```bash
+.venv/bin/python -B port/mac/app.py 试
+```
+
+第二条先把全部着色器过一遍苹果工具链里的 Intel 显卡编译器，再出 app，在 `port/gen/mac/app/`，资源包用同一个。要在 Apple 芯片的 Mac 上开它，得先装 Rosetta。能装 macOS 14 的 Intel Mac 才跑得了（2017 年底以后的）。
+
+它和 Apple 芯片版是同一份源码，不同的画法都在 `PLAIN_GPU` 开关里，说明和坑见 `交接/交付/Intel Mac.md`（制作记录，公开的代码里没有）。
 
 ## 编 iPhone 版
 
@@ -112,6 +148,96 @@ python3 -B port/android/apk.py 资源 小航海时代-资源包-几.hailu
 
 这份代码里没有。想先看看一台鸿蒙手机的显卡够不够用，可以跑 [port/显卡检查](port/显卡检查/说明.md)。
 
-## Windows 电脑版
+## 编 Windows 电脑版
 
-代码在 `port/`，入口是 `port/gpu/game.py`。它另要一批第三方库，不在这份零件里。
+在 **Apple 芯片的 Mac 上交叉编**，编好的夹子拷到 Windows 上开。在 Windows 上直接编没试过：着色器要用苹果的编译器转。下面的步骤 2026-12-31 照公开的代码从头走过一遍，`port/dl/` 里的库是早先下好的，没有重下；从零约八分钟，不算下载。编出来的程序配上作者现在的素材，在 RTX 5090 和英特尔核显上都读得了老存档、出得了海、打得了仗；用零件摆出来的那个夹子只和正式包比过文件清单，没有真开过。
+
+玩的那台电脑要：Windows 10 1903 以上（只在 Windows 11 上真跑过）、显卡支持 Vulkan 1.3 和半精度（GTX 10、RX 500 这几代不行）、处理器带 AVX2（2013 年以后的）。
+
+### 一、要备的
+
+**工具**：编 Mac 版那一套（Xcode 27 带 Metal 工具链、`.venv` 和那五个 Python 库），再加：
+
+```bash
+brew install llvm@15 glslang spirv-tools cmake ninja
+```
+
+`llvm@15` 不能换新版：转着色器靠它理顺苹果编译器出的中间码，路径写死在 `port/gpu/air.py` 开头。
+
+**零件和资源包**：见上面那一节，先 `python3 port/铺资源.py`。零件要和代码是同一版出的，见坑 1。
+
+**零件里没有、另外还要的两个文件**：原版程序包里的 `main` 和 `sdk`，放到 `build/extract/v131072/ExeFS/`。翻译机器码时要拿没改过的那份对照。它们是原版的程序，这里不提供。
+
+**第三方库**，都放 `port/dl/`，不进版本库。前两样有脚本，其余自己下，夹子名要一字不差：
+
+| 放在哪 | 是什么 | 从哪来 |
+|---|---|---|
+| `cg/` | Skia、HarfBuzz 15.2.0、libavif 1.4.2、dav1d 1.5.5：画板、文字、图片 | `port/gpu/cg.py 取` |
+| `av/ff/` | FFmpeg 8.1.4：声音、视频 | `port/gpu/av.py 取`，下源码当场编 |
+| `mingw/llvm-mingw-20261215-ucrt-macos-universal/` | 编 Windows 程序的编译器 | github.com/mstorsjo/llvm-mingw，20261215 版 |
+| `lzfse/lzfse-lzfse-1.0/` | 解压 | github.com/lzfse/lzfse，1.0 版源码 |
+| `astc/astc-encoder-5.1.0/` | 解手机贴图 | github.com/ARM-software/astc-encoder，5.1.0 版源码 |
+| `objc/libobjc2-2.3/` | Objective-C 运行库，要自己编，见下 | github.com/gnustep/libobjc2，2.3 版源码 |
+| `objc/x/clang64/` | 头文件：Vulkan 1.4.317、robin-map、libobjc2 | MSYS2 的 clang64 包 `vulkan-headers`、`robin-map`、`libobjc2`，解在一起 |
+
+`cg.py 取`、`av.py 取` 要先有 `mingw/`。零件里带着的那几份头文件只够编安卓，`port/dl/` 以这张表为准。
+
+**libobjc2 编成静态库**，在仓库根目录：
+
+```bash
+D="$PWD/port/dl/objc"; M="$PWD/port/dl/mingw/llvm-mingw-20261215-ucrt-macos-universal/bin"
+mkdir -p "$D/tsl" && cp -R "$D/x/clang64/include/tsl" "$D/tsl/"
+cmake -S "$D/libobjc2-2.3" -B "$D/b" -G Ninja -DCMAKE_SYSTEM_NAME=Windows \
+  -DCMAKE_C_COMPILER="$M/x86_64-w64-mingw32-clang" -DCMAKE_CXX_COMPILER="$M/x86_64-w64-mingw32-clang++" \
+  -DCMAKE_BUILD_TYPE=Release -DBUILD_STATIC_LIBOBJC=ON -DEMBEDDED_BLOCKS_RUNTIME=ON -DOLDABI_COMPAT=OFF -DTESTS=OFF \
+  -Dtsl-robin-map_DIR="$D/x/clang64/share/cmake/tsl-robin-map"
+CPLUS_INCLUDE_PATH="$D/tsl" .venv/bin/python -B port/gpu/objc.py
+```
+
+最后那句不能省，也不能换成光跑 `ninja`：它改两处源码（不改，单挑每秒漏几十兆），还把 `arc.mm.o` 补进库里，cmake 自己会漏掉它。
+
+### 二、编
+
+一步一步来，都在仓库根目录：
+
+```bash
+.venv/bin/python -B port/gpu/win.py 编
+```
+
+只为了要它编的贴图解码器：`port/gen/gpu/w/` 里有 `astcenc_*.o` 就行。它接着会编一个早先的小样，**报一串 `mtl_win.inc` 的错，不用管**。
+
+```bash
+zsh port/gpu/all.sh
+```
+
+```bash
+.venv/bin/python -B port/gpu/air.py port/gpu/kit.metal port/gen/gpu/all/kit
+```
+
+着色器从 `.metal` 转成 Vulkan 的，约一分多钟。每一行都该是“几个入口，转好几个”，两个数一样。
+
+```bash
+.venv/bin/python -B port/gpu/game.py 链
+```
+
+把原版的机器码翻成 C、编译整个游戏、链成 `port/gen/gpu/game/小航海时代.exe`（约 55 MB）。要看到“内核 41 个，没过 0 个”“85 个里编过 85 个”。中间说“不知道 WINHOST 是哪台机器”“重名 objc_…”都不用管。
+
+### 三、摆成能开的夹子
+
+```bash
+.venv/bin/python -B port/gpu/lay.py 出到哪个空夹
+```
+
+头一次约四分钟，要替几款老显卡另出一批着色器。好了会说该配第几版资源包。
+
+把 `小航海时代-资源包-几.hailu` 放在这个夹子旁边，一起拷到 Windows，双击 `小航海时代.exe`。头一次开要核资源包、给显卡备着色器，要等一会儿。
+
+### 坑
+
+1. **零件和代码要是同一版。** 改过 `main/ui/logbook/hooks.h`，或拿旧零件配新代码，原版机器码里挂的钩子就对不上，编得过、链得成，**一打开就停**。零件比代码旧，后来新加的素材也会缺。`lay.py` 会拦下来，说“没照现在的挂钩重烤”。重烤是 `cd main && ./main-build town`，要那份 `苹果/` 夹子。
+2. **`game.py 包`、`送`、`走`、`装` 别用。** 那是作者打正式包、往自己的测试机上送时用的，要和主仓逐份比、要连一台叫 `WINHOST` 的机器。
+3. **浮点要一位不差。** 编译参数里的 `-march=x86-64-v3` 和 `-ffp-contract` 别动，海战里的随机数靠它和苹果芯片算得一样。
+4. **`long` 在 Windows 上只有 32 位。** 源码不用改，`port/win/over.py` 编译时替换成副本。报错的行号指的是副本，在 `port/gen/gpu/over/`。
+5. **真入口是 `port/gpu/gate.c`，不是 `main`。** 它先查系统和文件齐不齐，再放游戏起来。
+6. **存档在 `%LOCALAPPDATA%\小航海时代`。** 试的时候把环境变量 `GAME_HOME` 指到别处，免得动到自己玩的那份；`SILENT=1` 不出声。
+7. **没签名的程序，Windows 会拦一道**（SmartScreen，“Windows 已保护你的电脑”），自己编的也一样。

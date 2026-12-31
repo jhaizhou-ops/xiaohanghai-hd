@@ -543,7 +543,7 @@ void small120(int k,float px){
  if(int(s)<want(1.f))s=want(1.f);else if(int(s)>want(1.12f))s=want(1.12f);
 }
 // 航行：每条船按自己离镜头多远，一个船身单位在屏上占几个像素
-float px126(const Params &v)const{return v.distance>1?v.scale*focal()*p.height/v.distance*Thrift::ship():1e6f;}
+float px126(const Params &v)const{return v.distance>1?v.scale*focal()*p.height/v.distance*(lean(16)?.4f:Thrift::ship()):1e6f;}
 void cruise120(){for(int k=0;k<=stern104();k++){if(k>count&&k<=trail97)continue;const Params &v=k?escorts[k-1].view:p;small120(k,px126(v));if(px126(v)<10.5f||(k&&spared104(k-1)))plain126|=1u<<k;else if(px126(v)>10.5f*1.12f)plain126&=~(1u<<k);}}
 void measure113(){
  // 一个船身单位在屏上占几个像素以内就换：船 8，中没中弹一样（弹孔涂黑、不挖洞，里头没东西可看了）；影子图粗，23。
@@ -555,7 +555,7 @@ void measure113(){
    auto settle=[&](unsigned &set,float limit){if(fine<limit)set|=bit;else if(fine>limit*1.12f)set&=~bit;};
    settle(coarse113,tall*(more?11.4f:8.f));settle(maps113,tall*23.f);
    settle(plain126,tall*10.5f);      // 短着色比粗船模早一点换：手机上打到后半场，停在 9、10 个像素的两条船一样就占整张两成
-   small120(k,fine/tall);
+   small120(k,fine/tall*(lean(16)?.6f:1.f));
  }
 }
 // Which consorts have their light drawn anew. The foe has it on even pictures,
@@ -569,7 +569,7 @@ unsigned renewed109(unsigned picture,bool everyTick){
  unsigned due=0,rest=0;size_t all=0,now=0;
  auto weight=[&](int j){return hullIndex[meshOf(escorts[j].view)].length;};
  for(int j=0;j<count;j++)if(!idle97(j)){
-   if(everyTick&&picture>2&&tiny110(j+1)){if((picture+j)%4==0||picture-litAt109[j]>4)due|=1u<<j;continue;}
+   if(everyTick&&picture>2&&(tiny110(j+1)||lean(4))){if((picture+j)%4==0||picture-litAt109[j]>4)due|=1u<<j;continue;}
    if((j==fight->foe[0]-1&&picture%2==0)||picture<3||!everyTick||picture-litAt109[j]>1){due|=1u<<j;if(j!=fight->foe[0]-1)now+=weight(j);}
    else rest|=1u<<j;
    if(j!=fight->foe[0]-1)all+=weight(j);

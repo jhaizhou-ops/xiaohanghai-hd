@@ -26,9 +26,9 @@ void omenNews(int state,passage::V from,const std::vector<std::pair<int,passage:
     for(auto &s:o.spots)if(!s.gone){bool still=false;for(auto &q:seen)still|=q.first==s.id;if(!still)s.gone=true;}
     for(auto &q:seen){auto at=from+q.second;Omen104::Spot *old=nullptr;for(auto &s:o.spots)if(!s.gone&&s.id==q.first)old=&s;
         if(old)old->to=at;else{Omen104::Spot s;s.at=s.to=at;s.id=q.first;s.kind=state;s.turn=float(1.7*q.first+.37*o.spots.size());o.spots.push_back(s);}}
-    // 原版是俯视的海，喊什么就看得见什么；这里把视线转过去，让它落在船的一侧。视线锁住了就不动
+    // 原版是俯视的海，喊什么就看得见什么；这里把视线往那边带一点（规矩见 pilot.hpp 的 look）
     const passage::V *look=whale;for(auto &q:seen)if(!look||q.second.len()<look->len())look=&q.second;
-    if(fresh&&look&&state!=0xe&&!nav.cameraRig.still()&&look->len()>1){const double to=passage::delta(look->angle()+M_PI_2,nav.view);nav.cameraRig.glance(nav.view+to+(to<0?.42:-.42));}
+    if(fresh&&look&&state!=0xe)nav.look(from+*look);
     if(whale){o.whaleTo=from+*whale;if(!o.whale){o.whaleAt=o.whaleTo;o.whaleWay=nav.course+.6;}o.whale=true;}else{o.whale=false;o.hunt=false;}
 }
 bool whaling()const{return omen104.whale&&!strangers97;}
@@ -51,7 +51,8 @@ void lensOmen(float dt){
 }
 // 走一步，摆好这一帧
 void stepOmen(){
-    if(duel)return;auto &o=omen104;const double now=p.t;float dt=omenLast<0?0:clamp(float(now-omenLast),0.f,.1f);omenLast=now;o.clock+=dt;o.since+=dt;
+    if(duel)return;auto &o=omen104;const double now=p.t;float dt=omenLast<0?0:clamp(float(now-omenLast),0.f,.1f);omenLast=now;o.clock+=dt;o.since+=dt*hold104;      // since 只算船走着的时候：有人说话海停着，读字的十几秒不能算看过了，不然话一关就全速走（内测 某位玩家）
+   
     omenSea=OmenSea104{};for(auto &b:omenBodies)b.clear();omenJets.clear();omenSpout.clear();int n=0;const float t=float(fmod(o.clock,3600.));
     const auto ax=omenWay(0);const simd_float2 drift=dt>1e-5f&&p.dt>1e-5f?-p.move/p.dt:simd_float2{};
     auto water=[&](simd_float2 at,float R,int kind,float power,float clock,simd_float2 way){if(n>=24||power<=.004f)return;omenSea.at[n]={at.x,at.y,R,float(kind)};omenSea.how[n++]={power,clock,way.x,way.y};};

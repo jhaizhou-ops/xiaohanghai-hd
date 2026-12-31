@@ -91,9 +91,9 @@
         owed86+=dt;foam86+=dt*churn120;
         // 航行：六十帧时隔张画才推一回，和碎浪错开着来，免得挤在同一张里；画面慢、船快得一步跨不过去、在快进，就张张都推
         static const bool each120=getenv("EACH120");
-        const bool rest120=!duel&&!each120&&!oldWay120(8)&&live86&&dt>0&&dt<.02f&&(owed86<.025f||(foamy120&&owed86<.045f))&&!far86()&&parts86(way,(owed86+dt)*brisk)==1;
+        const bool rest120=!duel&&!each120&&!oldWay120(8)&&live86&&dt>0&&(lean(1)?dt<.045f&&owed86<.045f:dt<.02f&&(owed86<.025f||(foamy120&&owed86<.045f)))&&!far86()&&parts86(way,(owed86+dt)*brisk)==1;
         // 海战也隔张推，办法一样；画面掉到每秒三十几张以下就张张推。打海怪的水变得太快，照旧每拍都推
-        const bool ready126=beast97(1)?owed86>1.f/70:owed86>1.f/35&&!(foamy120&&dt<.02f&&owed86<.045f);
+        const bool ready126=beast97(1)?owed86>1.f/70:owed86>(lean(1)&&dt<.045f?1.f/22:1.f/35)&&!(foamy120&&dt<.02f&&owed86<.045f);
         float due=duel?ready126?owed86:0.f:rest120?0.f:owed86;owed86-=due;due*=brisk;
         [e setBytes:tracks87 length:sizeof(tracks87) atIndex:5];[e setTexture:print87 atIndex:6];
         bool fresh=!live86;live86=true;

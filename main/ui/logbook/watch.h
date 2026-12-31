@@ -230,7 +230,7 @@ static void reply(void){
     uint8_t *own=FLEET(meFleet()),*m=perils();int64_t x=*(int64_t*)(own+0x68)<<7,y=*(int64_t*)(own+0x70)<<7;
     if(r.event>=0xe&&r.event<=0x13)for(int i=0;i<6;i++)if(m[0x1ccc]>>i&1){int64_t *q=(int64_t*)(m+0x1cd0+i*0x10);r.peril[r.nPerils].kind=i;r.peril[r.nPerils].dx=((q[0]-x+7680000)%5120000-2560000)/128.;r.peril[r.nPerils++].dy=(q[1]-y)/128.;}
     if(r.event==0xb&&afloat(WHALE)){r.whale=1;r.whaleX=(*(int64_t*)(FLEET(WHALE)+0x68)-*(int64_t*)(own+0x68)+60000)%40000-20000;r.whaleY=*(int64_t*)(FLEET(WHALE)+0x70)-*(int64_t*)(own+0x70);}
-    if(getenv("NPC_LOG")){char s[80]="";for(int i=1;i<4;i++){const int k=FORCE[0x3a40+i*4];if(k!=0x46)snprintf(s+strlen(s),sizeof s-strlen(s)," %d(%d)",k,!(afloat(k)&&FLEET(k)[0x98]>>3&1));}LOG("[附近]%s",s);}      // 括号里 1：进了港，还没除名，不标
+    if(getenv("NPC_LOG")){char s[120]="";for(int i=1;i<4;i++){const int k=FORCE[0x3a40+i*4];if(k!=0x46)snprintf(s+strlen(s),sizeof s-strlen(s)," %d(%d)%lld,%lld",k,!(afloat(k)&&FLEET(k)[0x98]>>3&1),k<0x45?*(long long*)(FLEET(k)+0x68):0,k<0x45?*(long long*)(FLEET(k)+0x70):0);}LOG("[附近]%s",s);}      // 括号里 1：进了港，还没除名，不标；后头是它的位置，原版单位
     if(wBeast)beastOut=1;
     logbook_report(&r);
 }
@@ -346,13 +346,40 @@ static void foeHint(int foe){
     char s[512],how[64];const char *k=hand_word(ACT_HUNT);if(*k)snprintf(how,sizeof how,"按 %s",k);else strcpy(how,"点底下的“追击”");
     snprintf(s,sizeof s,"提督，前面那支是别家商会的船队。想打的话%s，先向他们宣战，再追上去。不过打了哪一家，那一家的船队以后见了我们就会动手。",how);logbook_told(1);sayPlain(1,s);LOG("[指引] 说了可以宣战，对着第 %d 家",h);
 }
-static void spyglass(int id){                              // 望远镜看海面上那支船队。原函数 cd390：了望手的位子空着就看不了（f3fd0），队里没有提督也看不了
+static void spyglass(int id){                              // 望远镜看海面上那支船队。原函数 cd390：自家的随时看得；别家的，了望台有一个位子空着就看不了（f3fd0 找头一个空位，0x20 是没有），队里没有提督也看不了
     if(id<0||id>=0x45||!(VT(int,FLEET(id),4,void*)(FLEET(id))&255)){sayPlain(7,"看不清是谁家的船。");return;}
-    if(CALL(int,0xf3fd0,void*,int)(POSTS,1)!=0x20){sayPlain(7,"没有了望手，看不清对面的底细。");return;}
+    if(!(CALL(int,0x4d240,void*)(FLEET(id))&255)&&CALL(int,0xf3fd0,void*,int)(POSTS,1)!=0x20){sayPlain(7,CALL(int,0xf32e0,void*,int)(POSTS,7)==noOne()?"没有了望手，看不清对面的底细。":"了望台上还有位子空着，看不清对面的底细。");return;}
     if(!CALL(void*,0x4cea0,void*)(FLEET(id))){sayPlain(7,"看不出是谁在带队。");return;}
     fleetPage(id,0,0,0);
 }
-void lb_aboard(int what,int arg){                                   // 海上翻开一页：8 日志 10 甲板 11 分配水手 12 功能 13 眼下的事 14 各家的地盘和舰队 15 望远镜看 arg 这支船队 19 回主菜单 20 退出游戏 24 还没办完的事 25 常有人问（21 是看看要不要教一句宣战，22、23 是打仗时开甲板、开战换编制，在 lb_watch 里。海面那头翻页也从这张号单里取，新加的先看全两头）。原函数 d6750，这几项它都不设条件
+// 号单：海面那头交一班、翻一页，说的都是一个号（LBWatch 的 what，openPage:，lb_aboard），两头共用这一张。加新的先在这儿占一行，撞了号编过也照不出来，main-build 会拿 qa/修这批/翻页号.py 对两头的代码。
+// 页：海上翻开一页，lb_aboard 认它。班：办一件事，lb_watch 认它。插：也走 openPage 那条路，可不翻页，lb_watch 自己办
+//   1 班 放小艇探索
+//   2 班 打完一仗：账已经由 bookSettle 记过，这里办战功、交情和剧情
+//   3 班 在海上只走日子，不起事
+//   4 班 追上去先动手
+//   5 班 停不停靠 arg2 这处补给站（RULES_SITES 往后是我们加的）
+//   6 班 够着港口
+//   7 班 港口打完，more 里 guard 一行是出来守的那支
+//   8 页 日志
+//   9 班 靠着歇，arg 是哪座城；LAND_HOME 大本营；-1 补给站，照在海上过
+//   10 页 甲板
+//   11 页 分配水手
+//   12 页 功能
+//   13 页 眼下的事
+//   14 页 各家的地盘和舰队
+//   15 页 望远镜看 arg 这支船队
+//   16 插 要追 arg2 这支船队，先问能不能打
+//   17 班 大本营的单子：arg 买下、升级、领税，arg2 哪一处或升到几级，place 城名
+//   18 班 进攻 arg2 这座港
+//   19 页 回主菜单
+//   20 页 退出游戏
+//   21 插 头一回望见别家船队，要不要教一句宣战
+//   22 班 打着仗开甲板
+//   23 班 仗摆开了，换战斗那套编制
+//   24 页 还没办完的事
+//   25 页 常有人问
+void lb_aboard(int what,int arg){                                   // 海上翻开一页，号见上头。原函数 d6750，这几项它都不设条件
     if(what==13)what=omenTalk();if(what==8)logbook_info();if(what==10)deck();if(what==11)crew(0,0x191);if(what==14)chart();if(what==15)spyglass(arg);if(what==25)logbook_asked(),atomic_store(&lbOpen,0);if(what==24)dueOpen();
     if(what==12){aboardNow=1;CALL(void,0x76900,int)(0);aboardNow=0;atomic_store(&lbOpen,0);}
     if(what==19){aboardNow=1;if(leaveAsk(0,0))*(int*)(*AT(uint8_t**,0x549698)+0x88)=0;aboardNow=0;atomic_store(&lbOpen,0);}      // 0 是回标题，和「功能」里选同一条路（76900 的 76ba0）
@@ -411,7 +438,7 @@ static int landing(uint8_t *s,int port,int *ok){
     bornTale=0;bornFoe=foe;bornNow=1;uint8_t *own=FLEET(meFleet());own[0x98]|=8;CALL(void,0xf2760,void*,int)(POSTS,port);STAGE(0x14)=((uint8_t*)CALL(void*,0x177bf0,void)())[0x1e];      // 从这座港外头接着走
     LOG("[出海] 到港 %d 的剧情把船留在海上，对手 %d",port,foe);return 1;
 }
-// 一班。ticks 半小时一格；x、y 船的位置（原版单位）；what 1 放小艇探索 2 打完一仗（账已经由 bookSettle 记过，这里办战功、交情和剧情）3 在海上只走日子不起事 4 追上去先动手 5 停不停靠 arg2 这处补给站（RULES_SITES 往后是我们加的） 6 够着港口 7 港口打完（more 里 guard 一行是出来守的那支） 18 进攻 arg2 这座港 8、10–15 翻开一页，见 lb_aboard 16 要追 arg2 这支船队，先问能不能打 9 靠着歇，arg 是哪座城；LAND_HOME 大本营；-1 补给站，照在海上过 17 大本营的单子：arg 买下、升级、领税，arg2 哪一处或升到几级，place 城名
+// 一班。ticks 半小时一格；x、y 船的位置（原版单位）；what 见 lb_aboard 上头那张号单
 // 瞬间移动落地（play/cheat/leap.inc）。有些剧情要在海上碰见某家的船队才演（类 3，七位主角三十段），一路瞬移的人永远碰不上。落点那片海里有哪支船队，条件齐了、碰见就该演，就把它挪到跟前，照平常碰见那样办（cf1a0 第二个数给 1 是只登记贴到跟前的，d1860 照关系办），完了放回原处；要打起来的不放回。
 // 条件全由原程序判（3b1d0），不齐的不动
 static void leapMeet(void){
@@ -504,7 +531,7 @@ static void lb_watch(const LBWatch *w){
     if(wTalk)CALL(void,0xd59b0,void)();                    // 说过话，把天气声续上（d1ba4、db368）
     if(rosterOut&&running()&&wFoe<0&&!wBeast&&!wFort&&rosterBack())rosterSaid=2,saveSoon=1;      // 仗打完、经验也算过了才换；接着又来一仗的，打完再换
     craftTell=0;const int told=w->what||wTalk||*(int*)(world+0x10)/48!=day;if(told)saveSoon=1;bookOut(told?"当值":NULL);
-    memcpy((uint8_t*)stageAt()+8,stage,0x30);own[0x98]=flag;own[0x78]=dock;if(saveSailed)saveSailed=0,bookSoon(SLOT_SAILED);atomic_store(&lbGlass,1);coreAir.up=0;reply();
+    scrapTold=wDock;memcpy((uint8_t*)stageAt()+8,stage,0x30);own[0x98]=flag;own[0x78]=dock;if(saveSailed)saveSailed=0,bookSoon(SLOT_SAILED);atomic_store(&lbGlass,1);coreAir.up=0;reply();
     if(told){const uint64_t all=now_ns()-t0;LOG("[当值] 过 %d 格，日期 %d，位 %lld,%lld，说话 %d，事 %x，遇敌 %d，海怪 %x，进城 %d；算 %.1f 毫秒，画 %d 页 %.0f，最久 %.0f，露面 %.0f，连等人点 %.0f",w->ticks,*(int*)(world+0x10),px,py,wTalk,eventNow(),wFoe,wBeast,wDock,(all-lbSpent.wait)/1e6,lbSpent.pages,lbSpent.paint/1e6,lbSpent.worst/1e6,lbUpAt?(lbUpAt-t0)/1e6:0,all/1e6);}
 }
 // 走查用：了望手望见 who 号提督时喊的是谁，海面纸条上写的又是谁（内测 某位玩家）。照 d1860 挨近了那一下：同一张句子表、同一个取名字的函数，从开战的入口进

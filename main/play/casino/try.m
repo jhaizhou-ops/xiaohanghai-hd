@@ -3,6 +3,7 @@
 //   CASINO_HAND=2 当成键盘（1 手柄，不给是触屏）；录片和“找”的假人这时只用方向键和那几个钮玩，顺便查每样东西挪不挪得到
 //   CASINO_GRAB=1 配拍.py：出图前一刻按一下空的，看他怎么抬眼、嘟囔
 //   casino_try 目录 查按 把数   七城都查：“按住对方的手”什么时候按都有反应，没到时候不罚、不乱动
+//   casino_try 目录 查规矩 把数   桌边写的规矩照字面另算一遍，和程序走出来的输赢、钱对；改规则、改那几句话以后跑
 //   casino_try 目录 查骰 宽 高 把数   哈瓦那摇这么多把，骰子互插、进桌面、碰盅、朝上没露全的各几颗；DICE_OUT 放头一回和有毛病的图
 //   casino_try 目录 录 宽 高 秒 种子 出.bgra   不开窗，照脚本自己玩一场，像素写进文件（管道），声音的时刻写到 出.bgra.tsv
 #import <Cocoa/Cocoa.h>
@@ -160,8 +161,72 @@ static void diceAll(int w,int h,int n){
     }
     printf("%d×%d：看 %d 回（自己盅里 %d、开盅后 %d），%d 颗。互插 %d 颗，进桌面 %d，碰盅 %d，朝上没露全 %d；有毛病的 %d 回；露得最少的一颗 %.0f%%；掀盅端盅路上 %d 帧，碰着的 %d 帧\n",w,h,mine+all,mine,all,diceSeen,diceHurt[0],diceHurt[1],diceHurt[2],diceHurt[3],diceBad,diceLeast*100,diceFrames,dicePath);
 }
+// ---------- 查规矩：桌边写给玩家的那几句，照字面另算一遍，和程序真走出来的对。这里不许调各桌规则头文件里算输赢的函数，只看桌上摆着什么 ----------
+// 假人把七桌各走 n 把（抓手、弃牌、加倍、折角都会碰上）；播棋另外乱走几十万手，一步步对着撒。对不上的头几条打出来
+static int litBad,litHands,litMoney;static NSMutableDictionary<NSString*,NSNumber*> *litSeen;
+static void litMark(NSString *k){litSeen[k]=@([litSeen[k] intValue]+1);}
+static void litSay(NSString *s){if(litBad++<12)printf("  对不上 %s：%s\n",at_->scene.dir,s.UTF8String);}
+// 播棋的字面：八个坑排成一圈，零到三是我的
+typedef struct{int pit[8],got[2],turn,moves,over;}LitSow;
+static int litSowCan(const LitSow *g,int p){              // “抓起自己一个坑里的籽”；他那边空了、我又喂得过去的，得喂（桌上当场说）
+    if(p/4!=g->turn||!g->pit[p])return 0;int foe=0,feed=0,mine=0;for(int i=0;i<4;i++)foe+=g->pit[(!g->turn)*4+i];if(foe)return 1;
+    for(int i=0;i<4;i++){const int q=g->turn*4+i,to=3-i;if(g->pit[q]>to){feed=1;mine|=q==p;}}return feed?mine:1;
+}
+static void litSowMove(LitSow *g,int p,int *skipped,int *voided){
+    int hand=g->pit[p],at=p;g->pit[p]=0;*skipped=*voided=0;while(hand){at=(at+1)&7;if(at==p){*skipped=1;continue;}g->pit[at]++;hand--;}      // 逆时针一坑一颗，碰上原坑跳过
+    const int me=g->turn;int foe=0,take=0;for(int i=0;i<4;i++)foe+=g->pit[(!me)*4+i];int q=at,list[4],n=0;while(q>=0&&q/4!=me&&(g->pit[q]==2||g->pit[q]==3)){list[n++]=q;take+=g->pit[q];if(q==0||(q-1)/4!=q/4)break;q--;}
+    if(n&&take==foe)*voided=1;else for(int i=0;i<n;i++)g->got[me]+=g->pit[list[i]],g->pit[list[i]]=0;
+    g->turn=!me;g->moves++;if(g->got[me]>=13){g->over=1;return;}int can=0;for(int i=0;i<4;i++)can|=litSowCan(g,g->turn*4+i);
+    if(g->moves==24||!can){for(int i=0;i<8;i++)g->got[i/4]+=g->pit[i],g->pit[i]=0;g->over=1;}
+}
+static void litSowAll(int n){                              // 乱走 n 盘：每一步哪几个坑能走、撒完各坑几颗、收了几颗、完没完，都要一样；顺带数旧写法（不写跳过）会差多少
+    uint64_t r=20261231;long steps=0,skip=0,vo=0,why[3]={0},old=0;
+    for(int k=0;k<n;k++){Sow a;LitSow b={.turn=k&1};sow_open(&a,k&1);for(int i=0;i<8;i++)b.pit[i]=3;
+        while(!a.over&&!b.over){int can[4],m=0;for(int i=0;i<4;i++){const int p=a.turn*4+i,x=sow_can(&a,p)!=0,y=litSowCan(&b,p)!=0;if(x!=y)litSay(F_(@"第 %d 盘第 %d 手，%d 号坑能不能走：程序 %d 字面 %d",k,a.moves,p,x,y));if(x)can[m++]=p;}
+            const int p=can[(int)(sow_rnd(&r)*m)];int s,v;if(a.pit[p]>7){int q=(p+a.pit[p])&7,at=(p+a.pit[p]+a.pit[p]/8)&7;old+=q!=at;}litSowMove(&b,p,&s,&v);sow_move(&a,p);steps++;skip+=s;vo+=v;
+            if(memcmp(a.pit,b.pit,sizeof b.pit)||a.got[0]!=b.got[0]||a.got[1]!=b.got[1]||a.turn!=b.turn||a.over!=b.over){litSay(F_(@"第 %d 盘第 %d 手走 %d 号坑以后不一样：收 %d/%d 对 %d/%d，完 %d/%d",k,a.moves,p,a.got[0],a.got[1],b.got[0],b.got[1],a.over,b.over));break;}}
+        why[a.got[0]>12||a.got[1]>12?a.got[0]+a.got[1]<24?0:a.moves>=24?1:2:a.moves>=24?1:2]++;
+        if((b.got[1]>=b.got[0])!=sow_lost(&a))litSay(@"谁赢不一样");}
+    printf("elmina   播棋乱走 %d 盘 %ld 手：转满一圈跳过原坑 %ld 手（不写这句，最后一颗落错地方的 %ld 手），一口气收光不算 %ld 手；过半就停 %ld 盘，满二十四手 %ld 盘，没得走 %ld 盘\n",n,steps,skip,old,vo,why[0],why[1],why[2]);
+}
+static int litPoints(float z){static const float L[6]={-2.5f,-1.5f,-.5f,.5f,1.5f,2.5f};for(int i=0;i<6;i++)if(fabsf(z-L[i])<SHOVE_R)return 0;z=fabsf(z);return z<.5f?5:z<1.5f?3:z<2.5f?1:0;}      // 压着线没分，当中五分，两边三、一
+static void litAll(int n){
+    litSeen=[NSMutableDictionary new];litSowAll(n*400);hand_=0;setvbuf(stdout,NULL,_IOLBF,0);
+    for(int c=0;c<TOWNS;c++)@autoreleasepool{at_=CITIES[c];litHands=litMoney=0;const int bad0=litBad;[litSeen removeAllObjects];
+        for(int k=1;litHands<n&&k<=n*4;k++)@autoreleasepool{luck_=(uint64_t)k*104729;book=(GamblerBook){1};month_=1;homeGuests=0;gold=1500000;clock_=since=until_=0;sit(at_);
+            int64_t had=gold,hisHad=him->purse;int was=0,one=0,hit=0,at=1,done=0;Bid last={0,0};int turn_=0,diff=0,first=0,drew=0;
+            for(double t=0;t<600&&!quit_;t+=1/30.){
+                if(phase==P_BET){had=gold;hisHad=him->purse;one=hit=first=diff=0;last=(Bid){0,0};at=1;done=0;turn_=vn.n;}
+                const int64_t g0=gold,p0=him->purse;(void)g0;const int over0=settled_;step(t,1/30.f);robot(t);dirty_=0;
+                if(phase>=P_OWN&&!trial_){                 // 一路看着桌上：只记摆出来、喊出来的
+                    if(at_->slot==HAVANA&&hv.g.bid.n&&(hv.g.bid.n!=last.n||hv.g.bid.face!=last.face)){const Bid b=hv.g.bid;const int R=b.face==1?7:b.face,r=last.face==1?7:last.face;
+                        if(last.n?!(b.n>last.n||(b.n==last.n&&R>r)):b.n<2)litSay(F_(@"喊 %d 个 %d，前一句 %d 个 %d",b.n,b.face,last.n,last.face));one|=b.face==1;last=b;first++;}
+                    if(at_->slot==VENICE&&vn.n!=turn_){turn_=vn.n;if(vn.n){if(!vn.g.cheat)litMark(@"翻一对");const int l=vn.pair[0]/4==vn.g.pick,r=vn.pair[1]/4==vn.g.pick;hit=l?2:r?1:0;}}
+                }
+                if(settled_&&!over0&&phase!=P_BET){        // 这一步里刚结的账
+                    if(trial_||final_||free_)continue;litHands++;int me=0;const int64_t paid=had-g0;const int odd=caught_||wrong;NSString *why=nil;
+                    if(!odd)switch(at_->slot){
+                        case HAVANA:{int m=0;for(int i=0;i<10;i++){const int d=hv.g.die[i/5][i%5];m+=d==last.face||(d==1&&!one);}me=(m>=last.n)==(hv.g.last==0);why=F_(@"桌上 %d 个，喊的 %d 个 %d",m,last.n,last.face);if(one)litMark(@"喊过一");}break;
+                        case LONDON:{int s[2]={0};for(int i=0;i<6;i++)if(lt.g.c[i].on)s[i&1]+=litPoints(lt.g.c[i].z);me=s[1]>s[0];why=F_(@"他 %d 我 %d",s[0],s[1]);if(s[0]==s[1])litMark(@"一样多");}break;
+                        case VENICE:me=hit==1;why=F_(@"翻到 %d",hit);litMark(F_(@"折角 %d 回%@",vn.g.corner,me?@"赢":@"输"));break;
+                        case CALICUT:{int p=1;for(int i=0;i<kl.g.n;i++){const int m=kl.g.moves[i];if(m==0)p=p==0?1:p==1?0:2;else if(m==1)p=p==1?2:p==2?1:0;else if(m==2)p=p==0?2:p==2?0:1;}me=!kl.g.palmed&&p==kl.pick;why=F_(@"珠子在 %d 点的 %d 捏走 %d",p,kl.pick,kl.g.palmed);}break;
+                        case ELMINA:me=el.g.got[0]>el.g.got[1];why=F_(@"%d 对 %d，%@",el.g.got[0],el.g.got[1],elWhy());litMark(elWhy()?:@"没说为什么");if(!el.palmed&&el.g.got[0]+el.g.got[1]<24&&MAX(el.g.got[0],el.g.got[1])<13)litSay(@"没过半、也没分完就停了");break;
+                        case JAKARTA:me=jk.g.at>=2;why=F_(@"差 %d 口",jk.g.at);if(abs(jk.g.at)!=2)litSay(@"没差两口就停了");break;
+                        case OSAKA:{int s[2]={0};for(int w=0;w<2;w++)for(int i=0;i<os_.g.n[w];i++)s[w]+=os_.g.card[w][i];me=s[0]%10>s[1]%10;why=F_(@"我 %d 她 %d",s[0]%10,s[1]%10);if(os_.g.n[1]>2)litMark(@"她也要牌");}break;}
+                    const int fold=at_->slot==OSAKA&&won_&&!odd&&note&&[note rangeOfString:@"弃牌"].length;if(fold)me=0,litMark(@"弃牌");
+                    if(!odd&&!fold&&me==won_)litSay(F_(@"种子 %d，字面%@，程序%@，%@",k,me?@"我赢":@"他赢",won_?@"他赢":@"我赢",why));
+                    // 钱：赢多少、赔多少。paid 是我这把一共押上去的；p0 是结账前他手里剩的
+                    int64_t want;if(caught_){litMark(@"抓着");int64_t win=paid;if(at_->slot==VENICE&&vn.g.corner){int m=1;for(int i=1;i<vn.g.corner;i++)m=m*2+1;win=paid*m;}want=MIN(win+paid,paid+p0);}
+                    else if(wrong)litMark(@"抓错"),want=-paid;else if(fold)want=-paid/2;else if(!me)want=-paid;
+                    else{want=paid;if(at_->slot==VENICE){int m=1;for(int i=0;i<vn.g.corner;i++)m=m*2+1;want=MIN(paid*m,paid+p0);if(paid*m>paid+p0)litMark(@"赔到光");}}
+                    litMoney+=1;if(gold-had!=want)litSay(F_(@"种子 %d 钱：字面 %lld 程序 %lld（押 %lld，他剩 %lld，抓着 %d 抓错 %d，%@）",k,want,gold-had,paid,p0,caught_,wrong,note));(void)hisHad;(void)done;(void)at;(void)diff;(void)drew;(void)was;
+                }}}
+        NSMutableString *q=[NSMutableString new];for(NSString *x in [litSeen.allKeys sortedArrayUsingSelector:@selector(compare:)])[q appendFormat:@"%@ %@，",[x stringByReplacingOccurrencesOfString:@"　" withString:@"，"],litSeen[x]];
+        printf("%-8s 真走 %d 把，输赢和钱都对过，对不上 %d｜%s\n",at_->scene.dir,litHands,litBad-bad0,q.UTF8String);}
+    printf(litBad?"不过 %d\n":"全过 %d\n",litBad);
+}
 int main(int c,char **v){@autoreleasepool{
-    home=@(c>1?v[1]:".");{NSError *e=nil;id<MTLDevice> d=MTLCreateSystemDefaultDevice();id<MTLLibrary> l=[d newLibraryWithURL:[NSURL fileURLWithPath:[home stringByAppendingString:@"/casino.metallib"]] error:&e];if(!l){NSLog(@"%@",e);exit(1);}tableKit(d,[d newCommandQueue],l);brushQ=dispatch_queue_create("pen",0);}{const char *w=getenv("CASINO_TOWN");at_=cityOf(w?w:"havana");homeName=getenv("CASINO_HOME");}if(c==6){diceAll(atoi(v[3]),atoi(v[4]),atoi(v[5]));return 0;}if(c==4&&!strcmp(v[2],"查按")){tableSize(1920,1080);brim=safe=60;grabs(atoi(v[3]));return 0;}if(c==4&&!strcmp(v[2],"找")){hand_=getenv("CASINO_HAND")?atoi(getenv("CASINO_HAND")):0;jitter=getenv("CASINO_JIT")?atof(getenv("CASINO_JIT")):.025;{const char *q=getenv("CASINO_SIZE");int a=1920,b=1080;if(q)sscanf(q,"%dx%d",&a,&b);tableSize(a,b);brim=safe=a<2100?60:100;}if(!strcmp(getenv("CASINO_TOWN")?:"","last")){scoutLast(atoi(v[3]));return 0;}scout(atoi(v[3]));return 0;}{const char *q=getenv("CASINO_ROOM");if(q)lsHome=@(q);q=getenv("CASINO_TALK");if(q)lsMet=!atoi(q);q=getenv("CASINO_HAVE");if(q)lsHave=(unsigned)strtoul(q,0,0);q=getenv("CASINO_FROM");from_=q?atof(q):0;}const int rec=c>7;luck_=rec?strtoull(v[6],0,10):(uint64_t)(CFAbsoluteTimeGetCurrent()*1e3);if((hand_=getenv("CASINO_HAND")?atoi(getenv("CASINO_HAND")):0,jitter=getenv("CASINO_JIT")?atof(getenv("CASINO_JIT")):.025,lastTable=getenv("CASINO_TOWN")&&!strcmp(getenv("CASINO_TOWN"),"last"))){if(rec)return recordLast(atoi(v[3]),atoi(v[4]),atof(v[5]),v[7]);}if(rec)return record(atoi(v[3]),atoi(v[4]),atof(v[5]),v[7]);
+    home=@(c>1?v[1]:".");{NSError *e=nil;id<MTLDevice> d=MTLCreateSystemDefaultDevice();id<MTLLibrary> l=[d newLibraryWithURL:[NSURL fileURLWithPath:[home stringByAppendingString:@"/casino.metallib"]] error:&e];if(!l){NSLog(@"%@",e);exit(1);}tableKit(d,[d newCommandQueue],l);brushQ=dispatch_queue_create("pen",0);}{const char *w=getenv("CASINO_TOWN");at_=cityOf(w?w:"havana");homeName=getenv("CASINO_HOME");}if(c==6){diceAll(atoi(v[3]),atoi(v[4]),atoi(v[5]));return 0;}if(c==4&&!strcmp(v[2],"查规矩")){tableSize(1920,1080);brim=safe=60;litAll(atoi(v[3]));return litBad>0;}if(c==4&&!strcmp(v[2],"查按")){tableSize(1920,1080);brim=safe=60;grabs(atoi(v[3]));return 0;}if(c==4&&!strcmp(v[2],"找")){hand_=getenv("CASINO_HAND")?atoi(getenv("CASINO_HAND")):0;jitter=getenv("CASINO_JIT")?atof(getenv("CASINO_JIT")):.025;{const char *q=getenv("CASINO_SIZE");int a=1920,b=1080;if(q)sscanf(q,"%dx%d",&a,&b);tableSize(a,b);brim=safe=a<2100?60:100;}if(!strcmp(getenv("CASINO_TOWN")?:"","last")){scoutLast(atoi(v[3]));return 0;}scout(atoi(v[3]));return 0;}{const char *q=getenv("CASINO_ROOM");if(q)lsHome=@(q);q=getenv("CASINO_TALK");if(q)lsMet=!atoi(q);q=getenv("CASINO_HAVE");if(q)lsHave=(unsigned)strtoul(q,0,0);q=getenv("CASINO_FROM");from_=q?atof(q):0;}const int rec=c>7;luck_=rec?strtoull(v[6],0,10):(uint64_t)(CFAbsoluteTimeGetCurrent()*1e3);if((hand_=getenv("CASINO_HAND")?atoi(getenv("CASINO_HAND")):0,jitter=getenv("CASINO_JIT")?atof(getenv("CASINO_JIT")):.025,lastTable=getenv("CASINO_TOWN")&&!strcmp(getenv("CASINO_TOWN"),"last"))){if(rec)return recordLast(atoi(v[3]),atoi(v[4]),atof(v[5]),v[7]);}if(rec)return record(atoi(v[3]),atoi(v[4]),atof(v[5]),v[7]);
     [NSApplication sharedApplication];[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];airOpen(getenv("CASINO_TOWN")?:"havana");
     NSWindow *n=[[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1170,540) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable backing:NSBackingStoreBuffered defer:NO];n.title=@"赌场";[n center];
     View *q=[[View alloc] initWithFrame:n.contentView.bounds device:dev];q.colorPixelFormat=MTLPixelFormatBGRA8Unorm;q.framebufferOnly=NO;q.preferredFramesPerSecond=60;n.contentView=q;const CGSize z=[q convertSizeToBacking:q.bounds.size];if(lastTable)lsOpen();tableSize(z.width,z.height);if(!lastTable)sit(at_);

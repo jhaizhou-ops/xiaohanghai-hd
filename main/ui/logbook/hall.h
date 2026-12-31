@@ -53,7 +53,7 @@ static CGFloat hvTopPart(void){                            // 纸的上半张：
     CGFloat x=PA,x2=PB,y=150;
     if(hv->place==HL_MART){y=cvShare(162,0,0);NSMutableString *s=[NSMutableString new];for(int i=0;i<5;i++)if(*hv->c.t.good[i])[s appendFormat:@"%@%@",s.length?@"、":@"",zh(hv->c.t.good[i])];if(s.length){entry(@"特产",s,x,x2,y+10,INK);y+=34;}return y+6;}
     if(hv->place==HL_GUILD){int n=0;for(int i=0;i<hv->n;i++)n+=hv->row[i].act==GD_TAKE;NSString *s=hv->job?hv->jobDone?F(@"委托已达成，回%@的行会领报酬",zh(hv->jobHome)):@"手上有一件委托，办完才能再接":n?F(@"墙上贴着 %d 件委托，数字是酬金",n):@"眼下没有委托";text(s,x,y+16,KAI,24,hv->job?TEAL:SEPIA,L_);rule(x,y+34,x2,y+34,HEX(0x8a6030,.45),1);return y+46;}
-    if(hv->place==HL_INN){hvGauge(@"疲劳",hv->tired,100,0,hv->tired>=30,y);text(num(hv->tired),x2,y+16,NUM,25,hv->tired>=30?WINE:INK,R_);text(hv->tired>=30?@"水手们累了，歇一歇再走":hv->tired?@"歇一天，疲劳就少一些":@"大家精神都好",x,y+54,KAI,21,hv->tired>=30?WINE:SEPIA,L_);return y+76;}
+    if(hv->place==HL_INN){hvGauge(@"疲劳",hv->tired,100,0,hv->tired>=30,y);text(num(hv->tired),x2,y+16,NUM,25,hv->tired>=30?WINE:INK,R_);text(hv->ill?F(@"有 %d 个人带着伤，住下能好",hv->ill):hv->tired>=30?@"水手们累了，歇一歇再走":hv->tired?@"歇一天，疲劳就少一些":@"大家精神都好",x,y+54,KAI,21,hv->ill||hv->tired>=30?WINE:SEPIA,L_);return y+76;}
     if(hv->place==HL_DOCK){int half=hv->hold;hvGauge(@"水",hv->water,half,hv->wantW,hv->water*3<hv->wantW,y-4);text(hv->water<hv->wantW?F(@"%d / %d",hv->water,hv->wantW):num(hv->water),x2,y+12,NUM,23,INK,R_);hvGauge(@"粮食",hv->food,half,hv->wantF,hv->food*3<hv->wantF,y+34);text(hv->food<hv->wantF?F(@"%d / %d",hv->food,hv->wantF):num(hv->food),x2,y+50,NUM,23,INK,R_);
         NSString *s=F(@"%d 艘船　疲劳 %d",hv->nShips,hv->tired);text(s,x,y+92,KAI,22,hv->tired>=30?WINE:SEPIA,L_);NSMutableString *w=[NSMutableString new];if(hv->empty)[w appendFormat:@"%d 艘没有水手",hv->empty];else if(hv->short_)[w appendFormat:@"%d 艘人手不足",hv->short_];if(hv->worn)[w appendFormat:@"%@%d 艘该修了",w.length?@"，":@"",hv->worn];
         fit(w.length?w:@"船都没有损伤",x2,y+92,KAI,22,w.length?WINE:TEAL,R_,360);return y+110;}
@@ -74,8 +74,9 @@ static void hvSheet(void){
 }
 static void hvBags(void){
     vellum9(PG);CGFloat x=PA,x2=PB;int more=hvMore(),grow=hv->c.mine&&!cvFull();int64_t u=hv->c.pay[CT_ARMS];text(@"商业投资",x,184,BRUSH,54,INK,L_);text(grow?@"城里兴旺了，份额也跟着涨":hv->c.mine?@"份额分完了，只涨发展度":@"没签合约，不算份额",x,226,KAI,23,SEPIA,L_);rule(x,250,x2,250,HEX(0x8a6030,.45),1);
-    CGFloat y=cvShare(294,more,hv->bags)+40;entry(@"出多少",F(@"%d 袋，一袋 %@",hv->bags,num(u)),x,x2,y,INK);y=mostRow(y+22,hv->bags,hvMost())-(hvMost()>1?18:0);entry(@"发展度",F(@"%d",hv->c.t.dev),x,x2,y+48,INK);entry(@"办完",@"过一天",x,x2,y+96,INK);
-    if(hv->c.mine){NSString *s=cvTold(hv->bags);if(s)para(s,x,y+116,x2-x,70,21,31,WINE);}
+    CGFloat y=cvShare(294,more,hv->bags)+40;entry(@"出多少",F(@"%d 袋，一袋 %@",hv->bags,num(u)),x,x2,y,INK);y=mostRow(y+22,hv->bags,hvMost())-(hvMost()>1?18:0);entry(@"发展度",hv->grow[hv->bags]>hv->c.t.dev?F(@"%d，下月初 %d",hv->c.t.dev,hv->grow[MIN(20,hv->bags)]):F(@"%d",hv->c.t.dev),x,x2,y+48,INK);entry(@"办完",@"过一天",x,x2,y+96,INK);y+=116;
+    if(hv->c.mine){NSString *s=cvTold(hv->bags);if(s)y=para(s,x,y,x2-x,70,21,31,WINE)+8;}
+    for(int i=0;i<2;i++)if(*hv->next[i])y=para(U(hv->next[i]),x,y,x2-x,818-y,21,31,TEAL)+8;
     payBack=hv->c.rebate;tvPay(u*hv->bags,846);sealBy(CGRectMake(1722,868,104,118),@"投入",1,@"A",A_);sealFor("厅堂");
 }
 static void hvList(void){

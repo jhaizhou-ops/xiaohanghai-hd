@@ -42,7 +42,8 @@ typedef struct{uint32_t version,put[97];}StakeBook;static StakeBook stakeBk={.ve
 static void stakePut(int town,int64_t gold){if(town<0||town>96||gold<=0)return;if(hp.on&&town==hp.city){HW->stake=1;LOG("[投资] 在自己家投的，不算在江户头上");return;}      // 大本营借的是江户的号
     stakeBk.put[town]=(uint32_t)MIN((int64_t)stakeBk.put[town]+gold,(int64_t)4000000000);LOG("[投资] %d 号港，这回 %lld，一共 %u",town,(long long)gold,stakeBk.put[town]);}
 static int stakeHad(void){return stakeOld||stakeBk.put[95]>0;}      // 分账以前，在自己家投过没有：和江户记在一处，记着就两边都算
-static int stakeIn(int town){if(town<0||town>96)return 0;if(hp.on&&town==hp.city)return HW->stake;if(stakeOld){stakeOld=0;for(int i=0;i<97;i++)if(!stakeBk.put[i]&&!(hp.on&&i==hp.city)&&CALL(int,0x144270,void*,int)(TOWN(i),meHouse())&255)stakeBk.put[i]=1;}return stakeBk.put[town]>0;}
+// 自己家：船厂是第四级盖起来的，盖到这儿花的钱比投一回资多得多，就算投过，不用再另投一笔（内测 某位玩家）。看的是眼下盖到几级，老存档读进来就认
+static int stakeIn(int town){if(town<0||town>96)return 0;if(hp.on&&town==hp.city)return HW->stake||home_level()>=4;if(stakeOld){stakeOld=0;for(int i=0;i<97;i++)if(!stakeBk.put[i]&&!(hp.on&&i==hp.city)&&CALL(int,0x144270,void*,int)(TOWN(i),meHouse())&255)stakeBk.put[i]=1;}return stakeBk.put[town]>0;}
 static int keelGrown(int k,int town,int need){              // 是不是它老家的港，发展到没到数：先看小海区，再照原函数 149470 的式子
     if(town<0||town>96)return 0;const uint8_t *rec=CALL(uint8_t*,0x179480,int)(town),*t=TOWN(town);int here=0;for(int i=0;i<4&&KEEL[k].zone[i]>=0;i++){here|=KEEL[k].zone[i]==rec[0x39];if(i<3&&!KEEL[k].zone[i+1])break;}
     return here&&(*(uint16_t*)(t+0x1e)+*(uint16_t*)(t+0x20)/2)/5+*(uint32_t*)(W(0)+0x10)/0x4470*30>=(unsigned)need;
@@ -94,6 +95,7 @@ static void keelTry(int what,int64_t v){
     uint8_t *g=FLEET(meFleet());if(what!=3&&what!=9)keelMake();      // 3、9 故意不先捏图纸：读完档就有人来问，也得答得上
     if(what==1){char s[400]="";for(int t=0;t<97;t++)if(keelSold((int)v,t))snprintf(s+strlen(s),sizeof s-strlen(s)," %d %s",t,hpSay(townName(t)));LOG("[验] %s卖在：%s",KEEL[v].name,*s?s:" 哪儿都不卖");}
     else if(what==2){keelPick=(int)v;LOG("[验] 进船厂买%s，钱 %lld",KEEL[v].name,(long long)*ledgerGold());uint8_t *stage=*AT(uint8_t**,0x549698);const int was=*(int*)(stage+0x18);*(int*)(stage+0x18)=2;hpInside(2);*(int*)(stage+0x18)=was;keelPick=0;}
+    else if(what==23){LOG("[验] 走进船厂");uint8_t *stage=*AT(uint8_t**,0x549698);const int was=*(int*)(stage+0x18);*(int*)(stage+0x18)=2;hpInside(2);*(int*)(stage+0x18)=was;LOG("[验] 出了船厂");}      // 什么都不替他选，全由按键来
     else if(what==14||what==18||what==19||what==22){const int id=g[0x20+v*16];keelPick=-1-id;keelAct=what==14?YD_SAME:what==18?YD_SELL:what==22?YD_CAPTAIN:YD_REFIT;LOG("[验] 进船厂，第 %lld 条（%d 号）%s，钱 %lld",(long long)v,id,what==14?"照样再造":what==18?"卖掉":"改造",(long long)*ledgerGold());uint8_t *stage=*AT(uint8_t**,0x549698);const int was=*(int*)(stage+0x18);*(int*)(stage+0x18)=2;hpInside(2);*(int*)(stage+0x18)=was;keelPick=0;}
     else if(what==15){                                      // 第 v 条和最后造的那条逐项比：桅、标志、31 格舱、炮、型号、哪种新船、满耐久、最少最多水手、值多少
         const int id=g[0x20+v*16];int no=-1;for(int i=0;i<100;i++)if(i!=id&&VT(int,SHIP(i),2,void*)(SHIP(i))&255&&SHIP(i)[0x51]==SHIP(id)[0x51]&&keelAt(SHIP(i))==keelAt(SHIP(id)))no=i;if(no<0){LOG("[验] RED 没有第二条");return;}

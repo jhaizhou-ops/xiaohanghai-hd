@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Insets;
+import android.graphics.Rect;
 import android.os.*;
 import android.provider.Settings;
 import android.text.*;
@@ -70,6 +71,10 @@ public class Sea extends Activity implements SurfaceHolder.Callback2, View.OnApp
     }
     // ---------- 本地那头叫的 ----------
     static void type(boolean on, String s, int a, int b, int seen) {final Sea m = now;m.runOnUiThread(() -> m.pen.open(on, s, a, b, seen));}
+    /** 右边那一条先不当返回：海图上收起来的纸要能从那儿往里拉。四个数是屏幕的几分之几，全 0 是还回去。系统一条边最多肯让 200dp 高，从上头量，折角在那儿 */
+    static void shy(float l, float t, float r, float b) {
+        now.runOnUiThread(() -> {final View v = now.all;final int w = v.getWidth(), h = v.getHeight(), top = (int) (t * h);final Rect q = new Rect((int) (l * w), top, (int) (r * w), Math.min((int) (b * h), top + (int) (200 * now.getResources().getDisplayMetrics().density)));v.setSystemGestureExclusionRects(q.isEmpty() ? List.of() : List.of(q));});
+    }
     static void buzz(int k) {final Vibrator v = now.getSystemService(Vibrator.class);if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createPredefined(k == 0 ? VibrationEffect.EFFECT_TICK : k == 2 ? VibrationEffect.EFFECT_HEAVY_CLICK : VibrationEffect.EFFECT_CLICK));}
     static native void brought(int what, int fd, long size, boolean drop, String name);
     static native void hunt(String root, boolean aloud);static native void kept(String name, boolean ok);

@@ -29,6 +29,7 @@ typedef struct {
     char note[200];int unsaved;                             // unsaved：存档没写成，见 sv_unsaved
     int spy;                                              // 望远镜看得了眼前这支船队
     int raid;                                             // 点过的那座城眼下攻得动：港号加一，没有是 0
+    int slow;                                             // 这台电脑跑得很慢，提一句可以换“老电脑”画质
     int probe;                                            // 够得着岸，能派人上去探索
     int leap;                                             // 正往点中的地方开，金手指的瞬间移动也开着：纸条上多给一项
     int lamp;                                             // 那座港的岸上这会儿亮着黑市商人的灯（play/lantern/sea.inc）
@@ -44,15 +45,15 @@ typedef struct { int site, level, owed, naming, young; long long gold; char plac
 typedef struct { int at, night, fast; char doing[32]; } SVWork;      // 盖城时底下那一条，at 走到 200 分之几
 typedef struct { char name[32], note[64]; int low; } SVRank;                  // 盖成了，天上那一行；low：写在船下方的海面上（奇观自己占着天）
 #include "../../../play/landmark/sights.h"
-typedef struct { int port, town, supply, home, plot, lamp; long long gold; char say[256], name[32]; } SVBerth;      // gold<0：没有一本账，只报价；home：自己的大本营，1 荒滩到 5 名城，name 它的名字；plot：能买的一处岸，还没买
+typedef struct { int port, town, supply, home, dev, arms, plot, lamp; long long gold; char say[256], name[32]; } SVBerth;      // gold<0：没有一本账，只报价；home：自己的大本营，1 荒滩到 5 名城，name 它的名字，dev、arms 它的发展度、武装度；plot：能买的一处岸，还没买
 typedef struct { float x, y, step; int foes, fled, via, track, towns; float fx[9], fy[9]; int omens; float ox[7], oy[7]; int near, lead, tie[3]; float nx[3], ny[3], na[3]; float px[SV_PATH], py[SV_PATH]; float head; int lost, pin; } SVMini;   // fled：foes 那几个叉是什么，1 打散的残船 2 白鲸 0 别的敌船；pin：航线尽头那处是图上随手点的，画个小记号；lost：没有测量员，写不出船位；step：一格画多宽；towns：开了港的城有几座，变了就重画；px、py 是还没走的航线；near：附近的船队，tie 是和我们的关系，na 朝哪边走；lead 是纸条上说的那一支加一，9 是不知道
 typedef struct {
-    int from, moored, to, ok, wait, book, legs, area, group, tick, nth, all, at, count, first, hull, leap, sea, sail, lost, good, quay; float length, x, y, sx, sy, zoom, tx, ty, turn; char name[64];
+    int from, moored, to, ok, wait, book, legs, area, group, tick, nth, all, at, count, first, hull, leap, sea, sail, lost, good, quay, slim; float length, x, y, sx, sy, zoom, tx, ty, turn; char name[64];
     int via[28], row[10], far_[10];                       // row：这一页的港口；far_：段数，0 是手动，−1 还在算；wait：选中那座的航线还在算
     int path; float px[SV_PATH], py[SV_PATH]; char why[320];
 } SVChart;                                               // quay：从码头点“自动移动”摊开的，还没走，收起来就回城；turn：世界图往东转了几格；sail：正看着几号舰队，加一，0 没有；zoom、tx、ty：放大几倍、挪了多少（海图自己的格）；area：翻在哪片海，7 全世界；group：名册上选中的归哪片海；nth、all：第几处、共几处；leap：金手指的瞬间移动 1 开着 2 刚点的是陆地；sea：选中的不是 to 那座港，是图上 sx、sy 这处海面，叫 name
 typedef struct { float rate; int automatic, held, fixed, log, hand, dues, ready; } SVTools;           // 右上角七件：倍速、暂停、视线、调帆、赏景、日志、设置。hand 自己调帆；rate 选的是平常的几倍；automatic 这一刻真在加速，近岸自己慢下来时字退回平常的颜色。log：城里那头醒着，日志摊得开；dues 手上还没办完的有几件，ready 其中几件去了就能办，日志底下挂一张小签
-typedef struct { int full, cycle, hand, book, steady; char look[48]; } SVMenu;                           // 设置页：look 画质那一行的字（全屏、画质只有电脑上有，见 app/display.h）；全屏、昼夜自己走、操作方式（-1 自动，见 app/input.h）
+typedef struct { int full, cycle, hand, book, steady, drag; char look[48]; } SVMenu;                           // 设置页：look 画质那一行的字（全屏、画质只有电脑上有，见 app/display.h）；全屏、昼夜自己走、操作方式（-1 自动，见 app/input.h）
 typedef struct { char text[72]; float at; int marks; } SVCue;                    // 手势旁的小字；marks>0 时下面有一道刻度，at 是 0–1 的位置
 typedef struct { char text[128]; int big, flip, side; } SVCall;                         // 牵着线的一句话：big 1 瞭望手喊话，线头在桅盘；2 房子上的牌子，挂在指着的那一点上头（big 高位是往上让多少，side 是往旁边让多少）；0 岸边的提示。flip 换到另一侧
 // 战报：打完一场，一张印着两军船队的纸。fate：0 还在 1 沉没 2 被俘 3 走脱；bust 是提督像号，-1 没有
@@ -77,7 +78,7 @@ typedef struct { int n, aim, beast; int bust[2]; char who[2][48]; SVHull ship[10
 typedef struct { char text[96], act[24], key[4]; unsigned short code; int bad, lit; } SVOrder;
 typedef struct { char name[48]; int hp, men, hurt, flip, crowned; } SVTag;                // men<0：-1 海怪 -2 炮台
 typedef struct { char text[128], sub[96]; int big, bad, paper; } SVNews;                 // big：战果大字，sub 是下面那行；paper 垫一条羊皮纸，天上有云也看得清
-typedef struct { int full, loud, home, trim, steady; char look[48]; } SVFight;                                // 设置页
+typedef struct { int full, loud, home, trim, steady, drag; char look[48]; } SVFight;                                // 设置页
 typedef struct { CGPoint at[2]; } SVPlan;                                        // 图解：我方旗舰、敌船在画面哪里
 typedef struct { int kind, way, prey, rise, picked; } SVMate;                            // 僚舰桅顶的小签：kind 0 按战术 1 去那里 2 炮击 3 接舷 4 起了逃意；way、prey 同 Captain102；rise 让开别的签，抬高几格；picked 正选中
 typedef struct { char name[48]; int hp, men, way, prey, flip, pick, over, fall, fleet; } SVSheet;    // pick：1 给僚舰定，2 给自己这条定，3 同 2、打着时钉住不动，不牵线；展开的签，挂在船底下，底下没地方才挂到上头（over），上下都不够就离开船心往下挪 fall（负的往上）：pick 0 开战定战术 1 对敌船下令（way 0 炮击 1 接舷）；fleet：右上角那格“全队照此”，0 只有一条僚舰，不露 1 能点 2 全队已经都照这样
@@ -185,7 +186,7 @@ CGImageRef sv_chart_marks(const SVChart *c, double scale) CF_RETURNS_RETAINED;
 CGImageRef sv_chart_top(const SVChart *c, double scale) CF_RETURNS_RETAINED;
 int sv_chartTop(void);
 int sv_sails(int area, double (*to)[3]);                 // 这片海上看得见的舰队，同势力图：几号、在哪一格。主线程上问
-int sv_chartOver(const Screen *s, double x);
+int sv_chartOver(const Screen *s, double x);void sv_chartSlim(int on);void sv_chartShy(const Screen *s);      // 右边那张纸收着：摊开海图时回到放着
 double sv_chartTurns(const Screen *s, double dx, float zoom);double sv_chartFace(double now, double at, double lo, double hi);double sv_chartSlide(const Screen *s, double from, double to, float zoom);CGRect sv_worldRect(const Screen *s, float zoom, float tx, float ty);      // 世界图左右转，见 instruments.m
 CGPoint sv_chartSpot(const Screen *s, int area, double turn, double x, double y, float zoom, float tx, float ty);
 CGRect sv_chartRect(const Screen *s, float zoom, float tx, float ty);

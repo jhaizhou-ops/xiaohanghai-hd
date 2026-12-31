@@ -14,7 +14,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    mode97=s;
 #endif
    s=climateStep(s,time,dt,frame);
-   p.scene=s;
+   p.scene=s;lean130=display_fine()==LOOK_OLD;const float slow130=lean(1)?.09f:.045f;
    bool spindrift=caps77||spectrumMix.y+spectrumMix.z>.015f;
    if(duel&&dt<=0&&frame>=45)freeze111();else
    advance(time,dt,frame);
@@ -63,7 +63,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
 #ifdef VOYAGE97
    const simd_float2 t120={p.travelStep.x,p.travelStep.y},r120={p.travelStep.z,p.travelStep.w};const auto turned120=[&](simd_float2 v){return simd_float2{r120.x*v.x-r120.y*v.y,r120.y*v.x+r120.x*v.y};};
    owe.time+=p.dt;owe.shift+=p.shift;owe.move+=p.move;owe.step=t120+turned120(owe.step);owe.turn=turned120(owe.turn);
-   if(lofty97()){foams120=false;owe.late=true;}else foams120&=frame<45||owe.late||owe.time>(Thrift::own()?.045f:.02f);foamy120=foams120;      // 安卓慢了也照样隔一张：原来一格过 20 毫秒就改回张张算，越赶不上活越多
+   if(lofty97()){foams120=false;owe.late=true;}else foams120&=frame<45||owe.late||owe.time>(Thrift::own()||lean(1)?.045f:.02f);foamy120=foams120;      // 安卓慢了也照样隔一张：原来一格过 20 毫秒就改回张张算，越赶不上活越多
 #endif
    Cmd cb=[queue commandBuffer];Tex map=maps[face104];
    if(duel){page97++;ground85Pass(cb,dt);touchPass88(cb,dt);}
@@ -211,7 +211,8 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    auto air72=[cb computeCommandEncoder];[air72 setBytes:&p length:sizeof(p) atIndex:0];
    // 海战里时间停住（推近切白刃战、暂停下令）：天和船影都没变，只有镜头在动，沿用上一格。以前时间一停反倒每格整张重算
    const bool held116=duel&&dt<=0&&frame>=46&&lightPrior66&&!newSky;
-   const bool calm105=oldWay120(64)||held116;
+   const bool rest130=lean(2)&&picture85&1&&!newSky&&lightPrior66&&frame&&p.dt<.045f&&p.climate.y<=.015f&&simd_length((p.airOffset-airPrior66))<60.f;const unsigned round130=lean(2)?picture85/2:picture85;      // 歇的那张只补新转进来的天，别处用上一张的
+   const bool calm105=oldWay120(64)||held116||rest130;
    [air72 setComputePipelineState:shadows];[air72 setTexture:volume atIndex:0];[air72 setTexture:light atIndex:1];
    // 云影图钉在云上，镜头走、转都不用重铺。十六格更新一遍；换场景、跳时辰、太阳猛一挪才整张铺
 #ifdef VOYAGE97
@@ -221,7 +222,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
 #endif
    const float gust119=simd_length(p.airOffset-airPrior66);const bool settled119=!getenv("SKYFULL")&&lightPrior66&&frame&&!newSky&&p.dt<.075f&&gust119<60.f&&simd_length(sun97-orbitPrior66)<.02f;
    lightPrior66=true;airPrior66=p.airOffset;orbitPrior66=sun97;
-   const unsigned turn66=settled119?picture85%16u:16u,lightSide66=settled119?lightSide/4:lightSide;
+   const unsigned turn66=settled119?round130%16u:16u,lightSide66=settled119?lightSide/4:lightSide;
    [air72 setBytes:&turn66 length:4 atIndex:3];
    if(!calm105)[air72 dispatchThreads:MTLSizeMake(lightSide66,lightSide66,1) threadsPerThreadgroup:MTLSizeMake(16,8,1)];
    if(p.skyTime.z>.05f){[air72 setComputePipelineState:shafts];[air72 setTexture:light atIndex:0];[air72 setTexture:air atIndex:1];
@@ -237,7 +238,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    // 平常十六格补一遍；快进时云跑得快，四格一遍
    // 天正在变时也是：云没怎么挪，厚薄明暗却一张一个样，新旧格子一深一浅，露一片网点
    const bool turning119=simd_reduce_max(simd_abs(skyState-skyPrior119))>.0004f;skyPrior119=skyState;
-   const bool slow119=p.dt<=.045f&&!turning119&&gust119<.25f&&(tall-top119)*domeSpan<.18f*tall;      // 抬头看得见头顶的云时也是：近，挪得快，十六格一遍新旧错得开
+   const bool slow119=p.dt<=slow130&&!turning119&&gust119<.25f&&(tall-top119)*domeSpan<.18f*tall;      // 抬头看得见头顶的云时也是：近，挪得快，十六格一遍新旧错得开
    // 雨天的云另存一份，几兆：下雨才开，雨停就放。刚下、刚开的那一格上面已经定了整张重算，里头不会有没写过的
    if(!rainLayer)cloudHistory=nil;else if(!cloudHistory)cloudHistory=[dev newBufferWithLength:16*(skytex.width/3)*skytex.height options:MTLResourceStorageModePrivate];
    [air72 setBuffer:(cloudHistory?:drawArgs) offset:0 atIndex:10];
@@ -250,7 +251,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    };
    if(resetSky||lo>=domeHi||hi<=domeLo)sweep(lo,hi,top119,tall,4,1);
    else{
-      if(!calm105)sweep(lo,hi,top119,tall,slow119?64*(picture85%16u+1)+5:picture85%4u,slow119?4:2);
+      if(!calm105)sweep(lo,hi,top119,tall,slow119?64*(round130%16u+1)+5:round130%4u,slow119?4:2);
       sweep(lo,domeLo,top119,tall,4,1);sweep(domeHi,hi,top119,tall,4,1);sweep(max(lo,domeLo),min(hi,domeHi),top119,domeTop,4,1);
    }
    domeLo=lo;domeHi=hi;domeTop=top119;
@@ -287,20 +288,21 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    const unsigned renew109=duel&&!held116?renewed109(picture85,span116<.1f):0;
    if(duel&&!held116){lit116=0;for(int j=0;j<count;j++)if(picture85-litAt109[j]<=4)lit116|=1u<<j;}
    // 航行时影子图隔一格一换：双数格画旗舰的，单数格画僚船的。图跟着船走，镜头怎么转都不碍事
-   const bool rota97=!duel&&!p.drydock&&!resetSky&&dt>0&&dt<.045f&&lit97.frame+1==frame&&simd_equal(lit97.ships,simd_uint3{unsigned(p.hull),unsigned(p.escortHulls),unsigned(count+100*tows104)})&&lit97.shot==shot&&fabsf(remainderf(lit97.sun-p.skyTime.x,24))<.01f;      // 只拦跳时辰。天自己走的时候一格不到百分之二钟头，影子差不出半根缆绳
+   const bool rota97=!duel&&!p.drydock&&!resetSky&&dt>0&&dt<slow130&&lit97.frame+1==frame&&simd_equal(lit97.ships,simd_uint3{unsigned(p.hull),unsigned(p.escortHulls),unsigned(count+100*tows104)})&&lit97.shot==shot&&fabsf(remainderf(lit97.sun-p.skyTime.x,24))<.01f;      // 只拦跳时辰。天自己走的时候一格不到百分之二钟头，影子差不出半根缆绳
    lit97.frame=p.overcast<.98f?frame:~0u-1;lit97.shot=shot;lit97.sun=p.skyTime.x;lit97.ships={unsigned(p.hull),unsigned(p.escortHulls),unsigned(count+100*tows104)};
    unsigned due116=0;
    auto reuseLight62=[&](int j){
       if(lofty97()&&(int(frame)+j+1)%8)return true;                 // 高处：船影子图八张换一遍，轮着来
       if(held116){if(j<0||lit116>>j&1)return true;if(!idle97(j))due116|=1u<<j;return false;}      // 镜头凑近才头一回看得见的，补画她那张
       if(duel)return j>=0&&!(renew109>>j&1);
+      if(rota97&&lean(4))return (int(frame)+j+1)%6!=0;                // 船影子六张换一遍：图跟着船走，船只是轻晃
       if(rota97&&j>=0&&(tiny104(j)||spared104(j)))return (frame+2*j)%6!=1;      // 别家的小船轮着来，六张画一回，也落在单数格
       if(rota97)return (frame&1)==(j<0?1u:0u);
       if(!reuse62 || mirror69.prime || j<0)return false;
       if(mirror69.wide)return mirror69.phase!=(j<2?1u:2u);
       return ((unsigned(j/2)^frame)&1u)!=0;
    };
-   const bool turn116=duel&&!held116&&picture85>3&&picture85%2==0&&litSelf109+1==picture85&&span116<.1f;      // 海战里自家旗舰逢单数张画，敌旗舰逢双数张
+   const bool turn116=duel&&!held116&&picture85>3&&picture85%2==0&&litSelf109+1==picture85&&span116<.1f||duel&&!held116&&lean(4)&&picture85>3&&picture85%4&&picture85-litSelf109<4;      // 海战里自家旗舰逢单数张画，敌旗舰逢双数张
    bool hold72=turn116||(lofty97()&&frame%8)?true:held116?reuseLight62(-1):rota97?reuseLight62(-1):reuse62 && haveShadows62 && mirror69.alternate;
    if(mirror69.shadowTest && frame>=45)fprintf(stderr,"SHADOW72 %u %d\n",frame,int(hold72));
    if(p.overcast<.98f){
@@ -481,7 +483,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    [s2 setFragmentTexture:skytex atIndex:3];[s2 setFragmentTexture:reflection atIndex:4];[s2 setFragmentTexture:castMap atIndex:5];
    if(craftedSea(0)){flagHull=-1;flagRows=nil;[s2 setFragmentBuffer:ownAt(fameOf(p)).rows offset:0 atIndex:12];}else{if(flagHull!=int(p.hull)||!flagRows){flagHull=p.hull;flagRows=[dev newBufferWithBytes:Hulls::shellRows[p.hull] length:sizeof Hulls::shellRows[0] options:MTLResourceStorageModeShared];}[s2 setFragmentBuffer:flagRows offset:0 atIndex:12];}
    [s2 setFragmentBuffer:motion offset:0 atIndex:1];[s2 setFragmentTexture:seen86 atIndex:6];[s2 setFragmentTexture:seat atIndex:16];[s2 setFragmentTexture:net.mesh atIndex:17];
-   [s2 setVertexBytes:&p length:sizeof(p) atIndex:0];{auto ask=ask97;ask.x|=broad120<<16;[s2 setVertexBytes:&ask length:16 atIndex:4];}[s2 setVertexBuffer:bare offset:0 atIndex:5];
+   [s2 setVertexBytes:&p length:sizeof(p) atIndex:0];{auto ask=ask97;ask.x|=broad120<<16;if(lean(64)&&H>=560)ask.y|=65536u;[s2 setVertexBytes:&ask length:16 atIndex:4];}[s2 setVertexBuffer:bare offset:0 atIndex:5];
    [s2 drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4 instanceCount:ask97.x*ask97.y];[s2 endEncoding];
    }
 #ifdef VOYAGE97
@@ -515,7 +517,7 @@ Cmd Sea::draw(int s,float time,float dt,unsigned frame,Tex out,Buf read,id<CAMet
    }
    // 水面。查船有没有上岸时还要单画一遍，见 dry114
    const auto flood=[&](id<MTLRenderCommandEncoder> r){
-   if(note97){ask97.z=++noted;sinceNote=0;turnNote=0;}layWater(r,note97?pasteNotePS:pastePS);[r setFragmentBytes:&p length:sizeof(p) atIndex:0];{auto ask=ask97;ask.x|=broad120<<16;[r setFragmentBytes:&ask length:16 atIndex:4];}[r setFragmentBuffer:bare offset:0 atIndex:5];[r setFragmentTexture:seat atIndex:0];[r setFragmentTexture:tint atIndex:1];
+   if(note97){ask97.z=++noted;sinceNote=0;turnNote=0;}layWater(r,note97?pasteNotePS:pastePS);[r setFragmentBytes:&p length:sizeof(p) atIndex:0];{auto ask=ask97;ask.x|=broad120<<16;if(lean(64)&&H>=560)ask.y|=65536u;[r setFragmentBytes:&ask length:16 atIndex:4];}[r setFragmentBuffer:bare offset:0 atIndex:5];[r setFragmentTexture:seat atIndex:0];[r setFragmentTexture:tint atIndex:1];
    [r drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:6*rows*p.nx indexType:MTLIndexTypeUInt32 indexBuffer:net.indices indexBufferOffset:0];
    };
    if(!p.drydock)flood(r);

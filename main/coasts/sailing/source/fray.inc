@@ -2,10 +2,11 @@
 // 与海上同一套：顶上一条纸是两军对阵的名册（那里只有天，从来没有船），右下还是那只罗经，多画出舷炮打得到的扇面，
 // 要紧的一句话写在底下的小纸条上，炮口对着的敌船自己牵一张签。坐标按 1920×1080，窗口更大时顶条居中、罗经靠右下。
 static const CGFloat FT=36,FH=108,FM=58;static CGFloat FL=210,FC=62;       // 顶条的上沿、高；当中半宽、旗舰一格、僚舰一格
-static SVHit frayHit[16],frayTool[8],frayNote,frayMenu[8];static int nFray,nFrayTool,nFrayNote,nFrayMenu;
+static SVHit frayHit[16],frayTool[8],frayNote,frayMenu[9];static int nFray,nFrayTool,nFrayNote,nFrayMenu;
 // 每一件只说自己在中间那块 1920×1080 里的哪儿；贴哪条边、放大几倍、让开刘海，由 frayhud.inc 的 seatOf 一处换算。
 static int tight_;static CGFloat roomW=1920,roomH=1080;static int finger_;void sv_frayRoom(int tight,int finger,double w,double h){tight_=tight;finger_=finger;roomW=w;roomH=h;}      // 手机上字要放大：右上角三件竖着排，展开的签排成两列；room、dial 是整个画布和罗经圆心，按设计单位，图解用
 static CGFloat rollHalf=1e4;void sv_frayRoll(double half){rollHalf=half;}      // 顶条从当中往一边最多能伸多远。偏方的小屏上不够长，先收窄旗舰那一格，再收僚舰
+static int menuRows(int home){return (home?7:8)-(display_here()?0:3);}static CGFloat menuTall(int rows){return 186+(tight_?76:66)*rows;}      // 设置页几行、多高。头三行只有电脑上有
 CGRect sv_frayFrame(int k){
     switch(k){
     case SF_ROLL:return CGRectMake(310,0,1300,190);
@@ -22,7 +23,7 @@ CGRect sv_frayFrame(int k){
     case SF_DECK:case SF_BAND:case SF_YARD:return CGRectMake(1676,836,200,200);      // 右下，右手拇指够得着；切成自己调帆才有
     case SF_HOLD:return tight_?CGRectMake(1400,916,270,40):CGRectMake(1636,1034,280,40);      // 小屏上那一圈贴着屏幕底，头上又是右边那一竖排，写在它左边
     case SF_PLATE:return CGRectMake(0,0,roomW,roomH);
-    default:return CGRectMake(635,205,650,630);                    // 设置页那张纸
+    default:{const CGFloat H=menuTall(menuRows(0))+80;return CGRectMake(635,520-H/2,650,H);}      // 设置页那张纸，四边各留 40 给落影。照行数最多的算：从前写死 630，多添一行就把上下切掉了
     }
 }
 int sv_frayHits(int page,const SVHit **out){                // 0 打着 1 设置页 2 赏景 3 图解；位置在设计框里，pick 是哪一件
@@ -190,14 +191,14 @@ static int drawFrayTools(const SVTools *p,SVHit *h){       // 四件：暂停、
 CGImageRef sv_frayTools(const SVTools *t,double k){__block SVHit h[6];__block int n;SVHit *to=h;CGImageRef m=paint(sv_frayFrame(SF_TOOLS),k,^{n=drawFrayTools(t,to);});publish(frayTool,&nFrayTool,h,n);return m;}
 
 static int drawFrayMenu(const SVFight *p,SVHit *h){
-    const int from=display_here()?0:2,rows=(p->home?6:7)-from;     // 全屏、画质两行只有电脑上有
-    int n=0;CGFloat W=570,H=186+66*rows+(tight_?10*rows:0),X=960,x=X-251,x2=X+251;CGRect r=CGRectMake(X-W/2,520-H/2,W,H);folio(r);rim(CGRectInset(r,13,13),0,HEX(0x5b3a1e,.42),1);
+    const int from=display_here()?0:3,rows=menuRows(p->home);
+    int n=0;CGFloat W=570,H=menuTall(rows),X=960,x=X-251,x2=X+251;CGRect r=CGRectMake(X-W/2,520-H/2,W,H);folio(r);rim(CGRectInset(r,13,13),0,HEX(0x5b3a1e,.42),1);
     CGFloat y=r.origin.y;text(@"设置",X,y+76,BRUSH,54,INK,C_);flourish(X,y+104,x2-x,HEX(0x5b3a1e,.8));y+=120;
-    struct{NSString *s,*t;const char *key;unsigned short c;}T[7]={{@"全屏显示",p->full?@"现在是全屏":@"现在是窗口","1",18},{@"画质",@(p->look),"2",19},{@"战场声音",p->loud?@"开着":@"已静音","3",20},{@"调帆",p->trim?@"自己转帆":@"归水手管","4",21},{@"少晃",p->steady?@"镜头放稳了":@"关着，头晕就打开","5",23},{@"翻开图解",@"怎么打","6",22},{@"重新开战",@"从头打起","7",26}};
+    struct{NSString *s,*t;const char *key;unsigned short c;}T[8]={{@"全屏显示",p->full?@"现在是全屏":@"现在是窗口","1",18},{@"画质",@(p->look),"2",19},{@"拖动转头",p->drag<0?@"往哪边拖看哪边":@"画面跟着手走","-",27},{@"战场声音",p->loud?@"开着":@"已静音","3",20},{@"调帆",p->trim?@"自己转帆":@"归水手管","4",21},{@"少晃",p->steady?@"镜头放稳了":@"关着，头晕就打开","5",23},{@"翻开图解",@"怎么打","6",22},{@"重新开战",@"从头打起","7",26}};
     for(int i=from;i<from+rows;i++,y+=tight_?76:66){entry(CGRectMake(x,y,x2-x,56),T[i].s,T[i].t,hand_now()==HAND_KEYS?T[i].key:"",hot(T[i].c));h[n++]=press(CGRectMake(x-9,y+2,x2-x+21,52),T[i].c,T[i].key);}
     text(byTouch()?@"点别处合上":F(@"点别处或按 ⟦%@⟧ 合上",nm(padded()?ACT_BACK:ACT_SET)),X,CGRectGetMaxY(r)-34,KAI,20,SEPIA,C_);h[n++]=press(r,0,"");return n;
 }
-CGImageRef sv_frayMenu(const SVFight *m,double k){__block SVHit h[8];__block int n;SVHit *to=h;CGImageRef i=paint(sv_frayFrame(SF_MENU),k,^{n=drawFrayMenu(m,to);});publish(frayMenu,&nFrayMenu,h,n);return i;}
+CGImageRef sv_frayMenu(const SVFight *m,double k){__block SVHit h[9];__block int n;SVHit *to=h;CGImageRef i=paint(sv_frayFrame(SF_MENU),k,^{n=drawFrayMenu(m,to);});publish(frayMenu,&nFrayMenu,h,n);return i;}
 CGImageRef sv_frayPlate(const SVPlan *p,double k){return paint(sv_frayFrame(SF_PLATE),k,^{
     const CGFloat W=roomW,H=roomH;const int west=p->at[0].x<=p->at[1].x;             // 哪艘在左，字就写在它左边，两条线不相交
     for(int i=0;i<2;i++){int l=i?!west:west;CGPoint a=p->at[i],b={l?MAX(470,a.x-150):MIN(W-(tight_?760:480),a.x+150),MAX(H*.23,a.y-120)};

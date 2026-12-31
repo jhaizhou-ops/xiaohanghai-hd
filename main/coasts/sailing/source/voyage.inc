@@ -137,7 +137,7 @@ static BOOL leaping,arriveSoon;                            // 瞬间移动正换
   NSString* str=ev.charactersIgnoringModifiers;
   if(hud && hud->chart && ([str isEqualToString:@" "]||[str isEqualToString:@"r"]))return;
   if([str isEqualToString:@" "]){frozen=!frozen; halted=frozen;last=0;[self refreshRoute];return;}
-  if([str isEqualToString:@"f"]){display_full_set(-1);return;}
+  if([str isEqualToString:@"f"]&&!(hud&&hud->chart)){display_full_set(-1);return;}
   if([str isEqualToString:@"r"]&&!(sea&&sea->ledger103)){if(sea)sea->nav.reset(getenv("ORIGIN")?atoi(getenv("ORIGIN")):11);halted=frozen=NO;time=0;frame=0;if(sea)sea->elapsedVoyage=0;return;}
   if(!sea)return;
 #include "keyboard.inc"

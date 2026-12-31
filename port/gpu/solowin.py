@@ -19,6 +19,7 @@ def 打(样,自动,种):
         if len(M)>at:
             m=M[-1];at=len(M);mode=int(m[2])
             if 自动 and not 按 and mode in(1,3):按=True;runwin_.snap(p.pid,O/f'{样}-按之前.png');say('key 78 .08',.6);runwin_.snap(p.pid,O/f'{样}-自动.png')      # 打起来了才认这个键
+            if not 自动 and not 按 and mode==5 and '轮到我攻' not in 见 and '他举刀' not in 见:按=True;say('key 78 .08',.3)      # 上一回换成了自动，游戏记着；先换回手动
             if mode!=last:见[名[mode]]=见.get(名[mode],0)+1
             if mode!=last and mode in(1,3,5,9) and 见[名[mode]]==1:not 自动 and runwin_.snap(p.pid,O/f'{样}-{名[mode]}.png')
             if not 自动:
@@ -29,6 +30,8 @@ def 打(样,自动,种):
         if re.search(r'^DUEL \S+ 8 招|\[单挑\] ',x,re.M):break
         time.sleep(.03)
     time.sleep(1);runwin_.snap(p.pid,O/f'{样}-收场.png');x=L();r=re.findall(r'\[单挑\] .*',x)[-1:];红=[l[:140] for l in x.splitlines() if re.search(r'\[RED\]|\[崩\]|三秒没做完',l)];ok(p.poll() is None and not 红 and bool(r or '完' in 见),f'{样} 打到分胜负 {r}，见过 {见}，红字 {红[:3]}');p.kill();p.wait();return 见
-a=打('手动',0,7);b={}
-if '假动作' not in a:b=打('手动二',0,11)
+a=打('手动',0,3);b={}
+for 种 in (5,9,21,33):
+    if '假动作' in {**a,**b}:break
+    b=打(f'手动{种}',0,种)
 ok('假动作' in {**a,**b},'出过假动作');打('自动',1,7);print('不过',坏);print('走完')

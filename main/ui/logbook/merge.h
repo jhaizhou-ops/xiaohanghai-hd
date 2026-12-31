@@ -5,7 +5,8 @@ static const struct{uint32_t line;int map;}MERGE[]={
 };
 static int mergeDone,mergeGave;                              // 各张图：演过了；小物刚被剧情收走一件、两件
 static int mine(int i){const int k=ownerOf(i).kind;return k==0||k==2||k==3;}
-static int mergeShow(int map){                               // 图上的地点取那片海的证埋在哪，和“使用”地图时一样
+static int taleRush;static int mergeShow(int map){                               // 图上的地点取那片海的证埋在哪，和“使用”地图时一样
+    if(taleRush==1){mergeDone|=1<<(map-155);return 1;}      // 看过的剧情按住跳过：图照给
     const int from=CALL(int,0xf6880,void*)(CALL(uint8_t*,0x177c40,void)()+0x3530);const uint8_t *o=ITEM(from+map-155);static LBItem t;readItem(&t,map);mergeDone|=1<<(map-155);const int ok=logbook_merge(&t,(double)*(const int64_t*)(o+0x38),(double)*(const int64_t*)(o+0x40));
     LOG("[合图] %d 号，证在 %lld,%lld：%s",map,(long long)*(const int64_t*)(o+0x38),(long long)*(const int64_t*)(o+0x40),ok?"演过":"没演成");return ok;
 }

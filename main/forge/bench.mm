@@ -256,11 +256,14 @@ void ends(int f){auto &P=plan.ports;for(float v:{.45f,.82f,.14f}){bool free=true
     eyeTo.turn=roundf((eyeTo.turn+1.02f)/(2*float(M_PI)))*2*float(M_PI)-1.02f;eyeTo.lift=.07f;eyeTo.raise=.05f;eyeTo.far=stage->fit(eyeTo.turn)*1.10f;const float k=eyeTo.far/near->metre/(1.015f*view_.height),d=float(x1+w/2-view_.width/2)*k;eyeTo.x=-cosf(eyeTo.turn)*d;eyeTo.z=sinf(eyeTo.turn)*d;eyeTo.y=(near->height+near->form[4])*.5f-1.2f/near->metre;stir=3;fill();}
   void shut(){easel=false;follow=true;eyeTo.x=eyeTo.z=0;look(page);stir=3;fill();}
   std::vector<Stroke> both()const{std::vector<Stroke> v{line};if(twin&&line.kind<3){Stroke m=line;for(auto &q:m.at)q.first=1-q.first;if(line.kind==2&&fabsf(line.at[0].first-.5f)<.06f)v[0].at[0].first=.5f;else v.push_back(m);}return v;}
+  bool brim=false;                                                            // 这一笔走到半路放不下了：停在那儿，后头的不跟
+  bool holds(size_t least=1)const{Stroke l=line;if(l.kind<2)l.at=thin(l.at),l.at.resize(std::max(l.at.size(),least));std::vector<Stroke> v{l};if(twin&&l.kind<3)v.push_back(l);return roomy(plan.art,v);}
+  void full(){brim=true;say("这面帆画满了，撤回或全擦掉才能再画");}
   void ink(CGPoint p,int kind){                                              // 笔落、走、起
     const CGRect r=clothAt();const std::pair<float,float> q{float((p.x-r.origin.x)/r.size.width),float((p.y-r.origin.y)/r.size.height)};
-    if(kind==1){if(!CGRectContainsPoint(CGRectInset(r,-8,-8),p)||(tool>1&&word.empty()))return;line=Stroke{};line.kind=tool;line.ink=pen;line.wide=tool==2?.36f:tool==3?.30f:thickPen*(tool==1?1.6f:1);if(tool>1)line.word=word;line.at={q};lineAt=p;lining=true;}
-    else if(!lining)return;else if(kind==2){if(tool>1){const double d=hypot(p.x-lineAt.x,p.y-lineAt.y)/r.size.width;if(d>.03)line.wide=std::clamp(float(d*2),.08f,1.2f);}else{const auto l=line.at.back();if(hypotf(q.first-l.first,q.second-l.second)>.010f&&line.at.size()<158)line.at.push_back(q);}}
-    else{lining=false;if(kind==3){if(line.kind<2)line.at=thin(line.at);const auto v=both();if(plan.art.marks.size()+v.size()>80)say("这张帆画满了，先擦掉一些");else{for(auto &s:v)plan.art.marks.push_back(s);commit();}}}
+    if(kind==1){if(!CGRectContainsPoint(CGRectInset(r,-8,-8),p)||(tool>1&&word.empty()))return;line=Stroke{};line.kind=tool;line.ink=pen;line.wide=tool==2?.36f:tool==3?.30f:thickPen*(tool==1?1.6f:1);if(tool>1)line.word=word;line.at={q};lineAt=p;brim=false;if(!holds(6)){full();return;}lining=true;}
+    else if(!lining)return;else if(kind==2){if(brim){}else if(tool>1){const double d=hypot(p.x-lineAt.x,p.y-lineAt.y)/r.size.width;if(d>.03)line.wide=std::clamp(float(d*2),.08f,1.2f);}else{const auto l=line.at.back();if(hypotf(q.first-l.first,q.second-l.second)>.010f){if(line.at.size()>=158)brim=true,say("这一笔够长了，抬手接着画");else{line.at.push_back(q);if(!holds())line.at.pop_back(),full();}}}}
+    else{lining=false;if(kind==3){if(line.kind<2)line.at=thin(line.at);const auto v=both();if(!roomy(plan.art,v))full();else{for(auto &s:v)plan.art.marks.push_back(s);commit();}}}
     seq++;stir=std::max(stir,.3);}
   // 画着帆的时候点船上哪面帆，那面就画上或不画（内测 某位玩家“徽画在哪几面帆”）
   bool flipping=false;
@@ -346,7 +349,7 @@ void bench_edge(float left){edge=left;}
 int bench_swaps(void){return swaps;}
 void bench_extras(int photo,int plain){const int e=(photo?1:0)|(plain?2:0);if(extras.exchange(e)!=e){HERE if(b&&b->picking)b->fill();}}
 char *bench_scan(const char *path){@autoreleasepool{NSData *d=path?[NSData dataWithContentsOfFile:@(path)]:nil;if(!d.length)return nullptr;Plan p;CGImageSourceRef s=CGImageSourceCreateWithData((__bridge CFDataRef)d,nullptr);CGImageRef i=s?CGImageSourceCreateImageAtIndex(s,0,nullptr):nullptr;if(s)CFRelease(s);const bool ok=i&&scan(i,p);if(i)CGImageRelease(i);return ok?strdup(write(p).c_str()):nullptr;}}
-int bench_codes(CGImageRef *to,int most){std::vector<std::string> a;{HERE if(!b)return 0;a=pack(b->plan);}if(int(a.size())>most)return 0;for(size_t i=0;i<a.size();i++)to[i]=code(a[i]);return int(a.size());}
+int bench_codes(CGImageRef *to,int most){std::vector<std::string> a;int over=0;{HERE if(!b)return 0;a=pack(b->plan,&over);}if(a.empty())return -over;if(int(a.size())>most)return 0;for(size_t i=0;i<a.size();i++)to[i]=code(a[i]);return int(a.size());}
 CGImageRef bench_portrait(void){HERE if(!b||!b->near||!b->stage)return nullptr;const int W=b->stage->width(),H=b->stage->height();auto *d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:W height:H mipmapped:NO];d.usage=MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead;d.storageMode=MTLStorageModePrivate;
   id<MTLTexture> t=[b->stage->device() newTextureWithDescriptor:d];id<MTLBuffer> back=[b->stage->device() newBufferWithLength:size_t(W)*H*4 options:MTLResourceStorageModeShared];Eye e;e.turn=-.62f;e.lift=.13f;e.reach=.86f;e.y=(b->near->height+b->near->form[4])*.5f;Show s=b->show;s.sea=false;s.bones=0;s.planks=1;s.rest=true;s.sails=1;s.snap=true;
   if(b->last)[b->last waitUntilCompleted];b->stage->marks({},{});id<MTLCommandBuffer> c=b->stage->draw(e,s,0,t,nil,back);[c waitUntilCompleted];b->stir=2;

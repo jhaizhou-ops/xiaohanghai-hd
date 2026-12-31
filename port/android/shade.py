@@ -6,11 +6,12 @@ import json,re,subprocess as sp,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;PORT=HERE.parent;MAIN=PORT.parent/'main';ALL=PORT/'gen/gpu/low';OUT=PORT/'gen/android/shade';sys.path[:0]=[str(PORT/'gpu')]
 import air
+SEA=['-DPHONE_SEA=1']      # 手机的水面不带“老电脑”那档。Windows 也用这个文件出几份替身（port/gpu/game.py 的 free），它的正经那份是带的，叫之前清掉这个，不然两边要的数对不上
 def spv(glsl,v):
     r=sp.run(['glslangValidator','-V','--target-env','vulkan1.2','-S','frag','-o',str(v),str(glsl)],capture_output=True,text=True);assert not r.returncode,r.stdout[-900:];sp.run(['spirv-opt','-O','--scalar-block-layout','--target-env=vulkan1.2',str(v),'-o',str(v)],check=True)
 def source(lib,o,flags):
     """这个库的源码和编它的开关。捏船那两份（*_own）先裁再编，裁出来已经展开过，开关给裁的那步"""
-    I=[x for d in('coasts/sailing/source','.','ui/logbook','coasts/sailing/build') for x in('-iquote',d)];F=['-DVOYAGE97=1',*flags,*I]
+    I=[x for d in('coasts/sailing/source','.','ui/logbook','coasts/sailing/build') for x in('-iquote',d)];F=['-DVOYAGE97=1',*SEA,*flags,*I]
     if not lib.endswith('_own'):return MAIN/'ocean.metal',F
     f=o/f'{lib}.metal';r=sp.run([sys.executable,'-B','forge/trim.py',str(f),str(f)+'.d',lib[:-4],'xcrun','-sdk','macosx','metal','-std=metal3.1','-DFORGE_SHIP=1',*F],cwd=MAIN,capture_output=True,text=True);assert not r.returncode,r.stdout+r.stderr[-1500:];return f,[]
 def sail(lib,src,flags):

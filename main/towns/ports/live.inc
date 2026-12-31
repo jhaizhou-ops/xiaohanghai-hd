@@ -55,7 +55,7 @@ static id<MTLTexture> north_scene(void){
     unsigned *counter=clocks[townPack];
     uint64_t frame=atomic_load(&g_cur_frame);
     unsigned index=harborPlate-11,slot=frame%AIR_SLOTS;
-    unsigned time=counter[index]++%ROUTE_FRAMES;
+    counter[index]+=sceneLag;unsigned time=counter[index]++%ROUTE_FRAMES;
     startWind(slot,time,~0ull);
     if(!town->breezeRing[sceneLayer][slot])town->breezeRing[sceneLayer][slot]=air_texture(town,1920,1080,MTLPixelFormatRGBA8Unorm,NULL);
     if(!town->breezeRing[sceneLayer][slot])return nil;

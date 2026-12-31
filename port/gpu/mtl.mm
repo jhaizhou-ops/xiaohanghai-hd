@@ -245,7 +245,9 @@ static VkImageView view(VTexture *t,VkImageViewType k,uint32_t level,uint32_t le
 static VkImageViewType kindOf(VTexture *t){return t->ty==MTLTextureType3D?VK_IMAGE_VIEW_TYPE_3D:t->ty==MTLTextureType2DArray?VK_IMAGE_VIEW_TYPE_2D_ARRAY:t->ty==MTLTextureTypeCube?VK_IMAGE_VIEW_TYPE_CUBE:VK_IMAGE_VIEW_TYPE_2D;}
 static uint32_t sampled(VTexture *t){if(!t->st){if(t->samples>1)no("采样多重采样的图");t->vt=view(t,kindOf(t),t->baseLevel,t->mips,t->baseLayer,t->layers,VK_IMAGE_USAGE_SAMPLED_BIT);t->st=slot(t->vt,false);}return t->st;}
 static bool old8=false,elite=false;static bool open_(VTexture *t){return t->us&MTLTextureUsageShaderWrite||((!SYS_PHONE||old8)&&t->us&MTLTextureUsageRenderTarget&&(t->pf==MTLPixelFormatRGBA16Float||t->pf==MTLPixelFormatR16Float));}      // 造的时候带没带“可写”：说了要写的都带；电脑上 16 位小数的画布不说也带
-static uint32_t stored(VTexture *t){if(!t->si){if(!open_(t))fprintf(stderr,"[RED] %ux%u 格式 %d 的图造时没说要写，写不进去\n",t->w,t->h,int(t->pf));t->vi=view(t,kindOf(t),t->baseLevel,1,t->baseLayer,t->layers,VK_IMAGE_USAGE_STORAGE_BIT);t->si=slot(t->vi,true);}return t->si;}
+// NO_STORE=80 装作这种格式的图写不了：写了等于没写，也不报错（华为 Maleoon 上 BGRA 就这样；模拟器和高通明说写不了、硬写却写得进去，照不出来）
+static bool barred(MTLPixelFormat f){static const int no=getenv("NO_STORE")?atoi(getenv("NO_STORE")):0;return no&&int(f)==no;}static VTexture *sink(void);
+static uint32_t stored(VTexture *t){if(barred(t->pf)&&t!=sink())return stored(sink());if(!t->si){if(!open_(t))fprintf(stderr,"[RED] %ux%u 格式 %d 的图造时没说要写，写不进去\n",t->w,t->h,int(t->pf));t->vi=view(t,kindOf(t),t->baseLevel,1,t->baseLayer,t->layers,VK_IMAGE_USAGE_STORAGE_BIT);t->si=slot(t->vi,true);}return t->si;}
 static VkImageView target(VTexture *t,uint32_t level,uint32_t layer){const uint32_t k=level<<16|layer;auto i=t->rt.find(k);if(i!=t->rt.end())return i->second;return t->rt[k]=view(t,VK_IMAGE_VIEW_TYPE_2D,t->baseLevel+level,1,t->baseLayer+layer,1,deep(t->pf)?VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT:VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT);}
 static VkImage root(VTexture *t){return t->im;}static std::mutex stripGate;      // 管 VTexture 的 strip
 static void wait(uint64_t v);static std::atomic<uint64_t> sent;
@@ -280,6 +282,7 @@ static constexpr size_t STRIP=72;      // 72：4、6、8 的倍数，5 的往上
 -(id<MTLTexture>)newTextureViewWithPixelFormat:(MTLPixelFormat)f{return [self newTextureViewWithPixelFormat:f textureType:ty levels:NSMakeRange(0,mips) slices:NSMakeRange(0,layers)];}
 @end
 static VTexture *blank[6];                                 // 没绑贴图的格子：读到的是零，和 Metal 一样
+static VTexture *sink(void){return blank[3];}
 // ---------- 描述 ----------
 #define SYN(...) @synthesize __VA_ARGS__;
 @implementation MTLTextureDescriptor SYN(pixelFormat,textureType,width,height,depth,arrayLength,mipmapLevelCount,sampleCount,storageMode,usage)-(instancetype)init{textureType=MTLTextureType2D;pixelFormat=MTLPixelFormatRGBA8Unorm;width=height=depth=arrayLength=mipmapLevelCount=sampleCount=1;usage=MTLTextureUsageShaderRead;return self;}
@@ -638,7 +641,7 @@ static void ways(const string &home){
  if(meek.empty())meek=",";if(less&LESS_SHIP){setenv("THRIFT","1",1);setenv("NO_MSAA","1",1);}if(less&LESS_SEA){meek+="waterF,squallF,daylightF,atmosphere,";setenv("STEP","3",1);}tracing=true;fprintf(stderr,"[让步] 这台掉过线，这回用第 %d 档：%s\n",way,lessSaid(less).c_str());}
 static bool lastRung(){return way>=2;}
 static void stepDown(){      // 掉线了：记下停在哪一样、撑了多久，定下回怎么画
- unsigned most=0,k=0;for(int i=0;i<5;i++)if(stopsAt[i]>most)most=stopsAt[i],k=1u<<i;string at;{Hold l(stopGate);at=stopName;}titleStop();if(trying)tried(at);const bool town=townStop&&!townSlow&&!most;/* 头一回停在城里：海上那几样不动，只换城里 */const int next=town?way:MIN(way+1,2);const unsigned then=town?less:next>1?LESS_ALL:k?k:LESS_SHADE|LESS_SHIP;char b[500];
+ unsigned most=0,k=0;for(int i=0;i<5;i++)if(stopsAt[i]>most)most=stopsAt[i],k=1u<<i;string at;{Hold l(stopGate);at=stopName;stopName.clear();}titleStop();if(trying)tried(at);const bool town=townStop&&!townSlow&&!most;/* 头一回停在城里：海上那几样不动，只换城里 */const int next=town?way:MIN(way+1,2);const unsigned then=town?less:next>1?LESS_ALL:k?k:LESS_SHADE|LESS_SHIP;char b[500];
  snprintf(b,sizeof b,"  第 %d 档（%s）撑了 %.0f 秒、%d 张，停在 %s\n",way,lessSaid(less).c_str(),CACurrentMediaTime()-wayFrom,shownN.load(),at.empty()?"没看出来":at.c_str());fprintf(stderr,"[让步]%s[让步] 下回第 %d 档：%s\n",b,next,lessSaid(then).c_str());
  string was=wayWas+b;for(size_t n=std::count(was.begin(),was.end(),'\n');n>12;n--)was.erase(0,was.find('\n')+1);if(wayAt.size())if(FILE *f=fopen(wayAt.c_str(),"w")){fprintf(f,"%x %d %x %d\n%s",props.properties.driverVersion,next,then,int(CURED),was.c_str());fclose(f);}}
 extern "C" void shell_gone(void);extern "C" void shell_reopen(void);extern "C" bool stage_away(void);
@@ -697,7 +700,7 @@ static void mark(VCmd *c,string s){if(hangs()&&c->cut<0&&strstr(hangs(),"shore")
  if(tracing||hangs())c->steps.push_back(s),c->own.push_back(c->ownNow);c->ownNow=false;if((!profile&&!tracing)||!c->t->q||c->nq>=QN-2)return;CmdWriteTimestamp2_(c->c,VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,c->t->q,c->nq++);if(profile)c->marks.push_back(std::move(s));}
 // 这份活半路被杀了：看它写成了几个计时，下一道就是停的那一道。头一回没开计时，看不出来，从这会儿起开（停一回到真丢，中间总有好几份）
 static void halted(VCmd *c){if(!SYS_PHONE)return;tracing=true;const int n=int(c->steps.size());if(!n)return;int at=c->cut;if(at<0){if(!c->t->q)return;vector<std::array<uint64_t,2>> a(c->nq);if(GetQueryPoolResults_(dev,c->t->q,0,c->nq,a.size()*16,a.data(),16,VK_QUERY_RESULT_64_BIT|VK_QUERY_RESULT_WITH_AVAILABILITY_BIT)<0)return;at=0;for(int i=2;i<c->nq;i++)if(a[i][1])at=i-1;}
- if(at>=n)return;const string &w=c->steps[at];if(size_t(at)<c->own.size())ownThere=c->own[at];const unsigned k=kindOf(w);if(k==LESS_TOWN)townNote();if(shoreIs(w))shoreNote();for(int i=0;i<5;i++)if(k==1u<<i)stopsAt[i]++;if(!k)stopsAt[5]++;{Hold l(stopGate);stopName=w;}static std::atomic<int> said;if(said++<60)fprintf(stderr,"[让步] 停在第 %d 道（共 %d）：%s，前一道 %s\n",at+1,n,w.c_str(),at?c->steps[at-1].c_str():"没有");}
+ if(at>=n)return;const string &w=c->steps[at];if(size_t(at)<c->own.size())ownThere=c->own[at];const unsigned k=kindOf(w);if(k==LESS_TOWN)townNote();if(shoreIs(w))shoreNote();for(int i=0;i<5;i++)if(k==1u<<i)stopsAt[i]++;if(!k)stopsAt[5]++;{Hold l(stopGate);static double when=0;const double t=CACurrentMediaTime();if(stopName.empty()||t-when>4)stopName=w;when=t;}/* 停一回，后头两三批也跟着报停（多半是贴界面的 quadV）：账上记头一个，那才是停的地方（内测 某位玩家，停在 floatHarbour 却记成 quadV） */static std::atomic<int> said;if(said++<60)fprintf(stderr,"[让步] 停在第 %d 道（共 %d）：%s，前一道 %s\n",at+1,n,w.c_str(),at?c->steps[at-1].c_str():"没有");}
 // 贵的先只铺一遍深度：电脑显卡不会自己剔掉被挡住的，铺一遍省像素。手机不铺：分块的显卡排块时自己就先排出了谁挡谁，再铺等于船的顶点（四万条指令）白算一遍
 static std::atomic<bool> laying{getenv("FIRST")||(!SYS_PHONE&&!getenv("NO_FIRST"))};static std::atomic<const char*> again_{nullptr};static std::atomic<int> extraWalls{0};      // 后两个是 gauge 量价钱用的
 // 一头（顶点、像素、计算）眼下绑着什么
@@ -868,7 +871,7 @@ static void purge(){if(!booted)return;wait(sent);{Hold l(slotGate);for(auto &x:s
 // 显存紧：画质降一档接着玩，设置里照样改得回来。降完给它几秒，旧的那套还掉了再看
 extern "C" void kit_strained(void){
 #if defined(PORT_GAME)&&!SYS_PHONE
- static std::atomic<double> last{-1e9};const double t=stage_clock();if(!booted||t-last<10)return;last=t;dispatch_async(dispatch_get_main_queue(),^{const int k=display_here()?display_fine():0;if(k>0)display_fine_set(k-1);fprintf(stderr,k>0?"[显存] 不够用，画质降一档\n":"[显存] 不够用，画质已经是最低一档\n");});
+ static std::atomic<double> last{-1e9};const double t=stage_clock();if(!booted||t-last<10)return;last=t;dispatch_async(dispatch_get_main_queue(),^{const int k=display_here()?display_fine():0;const bool more=k==1||k==2;/* 老电脑是 3，已经最省 */if(more)display_fine_set(k-1);fprintf(stderr,more?"[显存] 不够用，画质降一档\n":"[显存] 不够用，画质已经是最低一档\n");});
 #endif
 }
 std::atomic<double> gpu_busy{0};
@@ -920,13 +923,13 @@ static VkResult surfCaps(VkPhysicalDevice g,VkSurfaceKHR s,VkSurfaceCapabilities
  real:static auto f=(PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR)proc(inst,"vkGetPhysicalDeviceSurfaceCapabilitiesKHR");return f?f(g,s,k):VK_ERROR_EXTENSION_NOT_PRESENT;}
 void (*stage_lost)(const char *card,bool other);             // 画面怎么也送不到窗口上：外壳换一块显卡重开，或者跟玩家说一声。只在一张都没画出来过的时候叫
 // 交换链的图就当一张普通贴图给游戏画；画它的那批活开头从“不管原来有什么”换成通用，末尾换成可上屏。一律等垂直同步
-#define SFN(X) X(GetPhysicalDeviceSurfaceSupportKHR)X(CreateSwapchainKHR)X(DestroySwapchainKHR)X(GetSwapchainImagesKHR)X(AcquireNextImageKHR)X(QueuePresentKHR)X(DestroySemaphore)X(QueueWaitIdle)
+#define SFN(X) X(GetPhysicalDeviceSurfaceSupportKHR)X(CreateSwapchainKHR)X(DestroySwapchainKHR)X(GetSwapchainImagesKHR)X(AcquireNextImageKHR)X(QueuePresentKHR)X(DestroySemaphore)X(QueueWaitIdle)X(CreateFence)X(DestroyFence)X(ResetFences)X(WaitForFences)
 #define D(n) static PFN_vk##n n##_;
 SFN(D)
 #undef D
 static PFN_vkWaitForPresentKHR WaitForPresentKHR_;
 double stage_hold=0,stage_ready=0;
-static struct{VkSurfaceKHR s;VkSwapchainKHR c;uint32_t w,h;bool stale=true;int shown=0;std::atomic<bool> seen{false};vector<VTexture*> im;vector<VkSemaphore> done,got;vector<uint64_t> gotAt;unsigned turn;uint64_t id;void *win;bool lost=true;int bad=0;double next=0;}*glass;static bool everShown;      // got 拿图、done 画完；gotAt：哪批活用过这盏灯，等它做完才能再用
+static struct{VkSurfaceKHR s;VkSwapchainKHR c;uint32_t w,h;bool stale=true;int shown=0;std::atomic<bool> seen{false};vector<VTexture*> im;vector<VkSemaphore> done,got;vector<VkFence> back;int starved=0;vector<uint64_t> gotAt;unsigned turn;uint64_t id;void *win;bool lost=true;int bad=0;double next=0;}*glass;static bool everShown;      // got 拿图、done 画完；gotAt：哪批活用过这盏灯，等它做完才能再用；back：画布真让出来了没有，见 given
 static VkImageMemoryBarrier2 turn(VkImage im,VkImageLayout a,VkImageLayout b){return {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,0,VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,VK_ACCESS_2_MEMORY_WRITE_BIT,VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,VK_ACCESS_2_MEMORY_READ_BIT|VK_ACCESS_2_MEMORY_WRITE_BIT,a,b,VK_QUEUE_FAMILY_IGNORED,VK_QUEUE_FAMILY_IGNORED,im,{VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1}};}
 // 录：上屏的那张缩到 720 高，抄进内存，做完了写盘。四份轮着用，盘跟不上就丢一张
 static struct{FILE *f;int every,n,w,lost,kept;struct Slot{VTexture *t;RawBuf b;std::atomic<bool> busy{false};}s[4];}reel;
@@ -997,17 +1000,27 @@ static bool pane(){                                 // 按窗口现在的大小�
  // 手机的屏天生是竖的，横着玩时系统说“转了 90 度”。那是让你自己先把画面转好；我们没转，就照实说没转，由系统去转。照抄它的话，画面就躺倒压扁（2026-12-26 真机反馈；模拟器的屏当时配成横的，没露）
  auto &g=*glass;VkSurfaceCapabilitiesKHR k;if(const VkResult r=surfCaps(phys,g.s,&k,false);r<0){stumble("问屏幕能力",r);return false;}if(!k.currentExtent.width||!k.currentExtent.height)return false;wait(sent);{Hold s(submitGate);OK(QueueWaitIdle_(queue));}
  uint32_t n=MAX(k.minImageCount,3u);if(k.maxImageCount)n=MIN(n,k.maxImageCount);VkSwapchainCreateInfoKHR c{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,0,0,g.s,n,fmt(SYS_GLASS).f,VK_COLOR_SPACE_SRGB_NONLINEAR_KHR,k.currentExtent,1,VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT,VK_SHARING_MODE_EXCLUSIVE,0,0,k.supportedTransforms&VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR?VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR:k.currentTransform,k.supportedCompositeAlpha&VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR?VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR:VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,VK_PRESENT_MODE_FIFO_KHR,VK_TRUE,g.c};
- VkSwapchainKHR old=g.c;g.im.clear();g.c=0;const VkResult made=CreateSwapchainKHR_(dev,&c,0,&g.c);if(old)DestroySwapchainKHR_(dev,old,0);if(made<0){g.c=0;stumble("开交换链",made);return false;}for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);n=0;OK(GetSwapchainImagesKHR_(dev,g.c,&n,0));vector<VkImage> im(n);OK(GetSwapchainImagesKHR_(dev,g.c,&n,im.data()));g.done.assign(n,0);g.got.assign(n+1,0);g.gotAt.assign(n+1,0);g.id=0;
+ VkSwapchainKHR old=g.c;g.im.clear();g.c=0;const VkResult made=CreateSwapchainKHR_(dev,&c,0,&g.c);if(old)DestroySwapchainKHR_(dev,old,0);if(made<0){g.c=0;stumble("开交换链",made);return false;}for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);for(auto x:g.back)DestroyFence_(dev,x,0);n=0;OK(GetSwapchainImagesKHR_(dev,g.c,&n,0));vector<VkImage> im(n);OK(GetSwapchainImagesKHR_(dev,g.c,&n,im.data()));g.done.assign(n,0);g.got.assign(n+1,0);g.back.assign(n+1,0);g.gotAt.assign(n+1,0);g.id=0;
  VkSemaphoreCreateInfo sc{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};for(auto *v:{&g.done,&g.got})for(auto &x:*v)OK(CreateSemaphore_(dev,&sc,0,&x));
+ if(!SYS_PHONE){VkFenceCreateInfo fc{VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};for(auto &x:g.back)OK(CreateFence_(dev,&fc,0,&x));}
  g.w=k.currentExtent.width;g.h=k.currentExtent.height;for(auto x:im){VTexture *t=[VTexture new];t->im=x;t->pf=SYS_GLASS;t->ty=MTLTextureType2D;t->us=MTLTextureUsageRenderTarget;t->mode=MTLStorageModePrivate;t->w=g.w;t->h=g.h;t->d=t->layers=t->mips=t->samples=1;t->parent=blank[0];g.im.push_back(t);}      // 有 parent 的不会去拆图：图是交换链的
  if(g.bad)fprintf(stderr,"[上屏] 第 %d 回以后好了\n",g.bad);g.bad=0;g.next=0;g.stale=false;g.shown=0;g.seen=false;fprintf(stderr,"[上屏] 屏幕转向 %x，叠放 %x\n",k.currentTransform,k.supportedCompositeAlpha);fprintf(stderr,"[上屏] %ux%u，%u 张轮着用，%s\n",g.w,g.h,n,waits?"知道几时上屏":"不知道几时上屏");return true;
 }
 MTLPixelFormat stage_format(void){return SYS_GLASS;}
 // 窗口要没了（手机切到后台）：交换链和表面都还回去，回来再开
-extern "C" void stage_unglass(void){if(!glass)return;auto &g=*glass;wait(sent);{Hold s(submitGate);OK(QueueWaitIdle_(queue));}g.im.clear();for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);if(g.c)DestroySwapchainKHR_(dev,g.c,0);((PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR"))(inst,g.s,0);delete glass;glass=nullptr;}
+extern "C" void stage_unglass(void){if(!glass)return;auto &g=*glass;wait(sent);{Hold s(submitGate);OK(QueueWaitIdle_(queue));}g.im.clear();for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);for(auto x:g.back)DestroyFence_(dev,x,0);if(g.c)DestroySwapchainKHR_(dev,g.c,0);((PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR"))(inst,g.s,0);delete glass;glass=nullptr;}
 // 窗口表面：头一回造，丢了、一直出错的拆了重造
-static VkResult reface(void){auto &g=*glass;static auto gone=(PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR");if(g.s){wait(sent);{Hold s(submitGate);OK(QueueWaitIdle_(queue));}g.im.clear();for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);g.done.clear();g.got.clear();g.gotAt.clear();if(g.c)DestroySwapchainKHR_(dev,g.c,0);g.c=0;gone(inst,g.s,0);g.s=0;}
+static VkResult reface(void){auto &g=*glass;static auto gone=(PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR");if(g.s){wait(sent);{Hold s(submitGate);OK(QueueWaitIdle_(queue));}g.im.clear();for(auto x:g.done)DestroySemaphore_(dev,x,0);for(auto x:g.got)DestroySemaphore_(dev,x,0);for(auto x:g.back)DestroyFence_(dev,x,0);g.done.clear();g.got.clear();g.back.clear();g.gotAt.clear();if(g.c)DestroySwapchainKHR_(dev,g.c,0);g.c=0;gone(inst,g.s,0);g.s=0;}
  g.stale=true;VkResult r=sys_surface(inst,g.win,&g.s);if(r<0){g.s=0;return r;}VkBool32 yes=0;r=GetPhysicalDeviceSurfaceSupportKHR_(phys,family,g.s,&yes);if(r>=0&&!yes)r=VK_ERROR_NATIVE_WINDOW_IN_USE_KHR;if(r>=0)g.lost=false;return r;}
+#if !SYS_PHONE
+// 系统说“下一张给你第几张”，可那张画布真让出来没有，是另一个信号。原来交给显卡去等：系统一直不让，后头的活全堵着，窗口就一直黑，也没有退路
+// （2026-12-30 疑心核显上开机停住就是这个，没坐实：真的 0.1.5184、0.1.5407 照样摆，各四十二回没停过。留着当一道保险）。现在自己先等，一秒不来就把窗口那一串重建
+// 没等来的那两样信号系统还攥着，不能销毁，丢着不要。GLASS_STUCK=第几张[,连着几回] 走查：装作等不来
+static bool given(int k){auto &g=*glass;static std::atomic<int> n{0};static int at=0,times=1,all=0;static const bool once=[]{if(const char *e=getenv("GLASS_STUCK")){at=atoi(e);if(const char *c=strchr(e,','))times=atoi(c+1);}return true;}();(void)once;
+ const int i=++n;VkResult r=WaitForFences_(dev,1,&g.back[k],1,at&&i>=at&&i<at+times?0:1000000000ull);if(at&&i>=at&&i<at+times){std::this_thread::sleep_for(std::chrono::seconds(1));r=VK_TIMEOUT;}if(r!=VK_TIMEOUT){OK(r);g.starved=0;return true;}
+ g.got[k]=0;g.back[k]=0;g.starved++;if(all++<20)fprintf(stderr,"[上屏] 第 %d 张等了一秒，系统没把画布让出来，%s重建，第 %d 回\n",i,g.starved>1?"连窗口表面一起":"交换链",all);g.stale=true;if(g.starved>1)g.lost=true;
+ if(g.starved==10&&!everShown){if(!stage_lost)no("系统一直不让出窗口的画布");g.next=1e18;stage_lost(props.properties.deviceName,cardsN>1);}return false;}      // 一张都没画出来过、十秒还不让：和 stumble 一样，换显卡或者跟玩家说；玩到一半的只一直重建，不丢进度
+#endif
 id<CAMetalDrawable> stage_drawable(void *win,int w,int h){
  if(!glass){glass=new std::remove_pointer_t<decltype(glass)>();glass->win=win;
 #define L(n) n##_=(PFN_vk##n)proc(inst,"vk" #n);if(!n##_)no("驱动没有 vk" #n);
@@ -1019,7 +1032,11 @@ id<CAMetalDrawable> stage_drawable(void *win,int w,int h){
  static const bool ours=soft=getenv("SOFT_SCREEN")&&*getenv("SOFT_SCREEN")!='0';if(ours)return gone?nil:softly(w,h);
 #endif
  if(gone||stage_clock()<g.next)return nil;if(g.lost)if(const VkResult r=reface();r<0)return stumble("造窗口表面",r);
- for(int go=0;go<3;go++){if((g.stale||int(g.w)!=w||int(g.h)!=h)&&!pane())return nil;const int k=g.turn++%g.got.size();wait(g.gotAt[k]);VDrawable *d=[VDrawable new];d->k=k;const VkResult r=AcquireNextImageKHR_(dev,g.c,1000000000ull,g.got[k],0,&d->i);if(r==VK_ERROR_OUT_OF_DATE_KHR){g.stale=true;continue;}if(r==VK_TIMEOUT||r==VK_NOT_READY)return nil;if(r<0)return stumble("拿下一张",r);if(r==VK_SUBOPTIMAL_KHR&&!SYS_PHONE)g.stale=true;d->t=g.im[d->i];return d;}
+ for(int go=0;go<3;go++){if((g.stale||int(g.w)!=w||int(g.h)!=h)&&!pane())return nil;const int k=g.turn++%g.got.size();wait(g.gotAt[k]);VDrawable *d=[VDrawable new];d->k=k;if(!SYS_PHONE)OK(ResetFences_(dev,1,&g.back[k]));const VkResult r=AcquireNextImageKHR_(dev,g.c,1000000000ull,g.got[k],SYS_PHONE?VK_NULL_HANDLE:g.back[k],&d->i);if(r==VK_ERROR_OUT_OF_DATE_KHR){g.stale=true;continue;}if(r==VK_TIMEOUT||r==VK_NOT_READY)return nil;if(r<0)return stumble("拿下一张",r);if(r==VK_SUBOPTIMAL_KHR&&!SYS_PHONE)g.stale=true;
+#if !SYS_PHONE
+  if(!given(k))return nil;
+#endif
+  d->t=g.im[d->i];return d;}
  return nil;
 }
 bool stage_fits(int w,int h){return glass&&!glass->stale&&int(glass->w)==w&&int(glass->h)==h&&(waits?glass->seen.load():glass->shown>5);}      // 这么大的画面真显示出来没有（交上去还要排两三张）：切全屏时盖着的那张几时能撤
@@ -1105,7 +1122,7 @@ id<MTLTexture> av_plane(id<MTLDevice>,struct __IOSurface*,int,MTLTextureUsage) _
  VkImageCreateInfo c{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};c.imageType=t->ty==MTLTextureType3D?VK_IMAGE_TYPE_3D:VK_IMAGE_TYPE_2D;c.format=f.f;if(t->us&MTLTextureUsagePixelFormatView)c.flags|=VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT;c.extent={t->w,t->h,t->d};c.mipLevels=t->mips;c.arrayLayers=t->layers;c.samples=(VkSampleCountFlagBits)t->samples;c.usage=VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT;
  if(t->us&MTLTextureUsageShaderWrite&&!(t->us&MTLTextureUsageRenderTarget)&&!deep(t->pf)&&ft&VK_FORMAT_FEATURE_2_COLOR_ATTACHMENT_BIT)c.usage|=VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;      // 有几张只说了要写、却拿来当画布，苹果不拦
  if(t->us&MTLTextureUsageRenderTarget)c.usage|=deep(t->pf)?VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT:VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;if(t->samples==1&&!deep(t->pf)&&ft&VK_FORMAT_FEATURE_2_STORAGE_IMAGE_BIT&&open_(t))c.usage|=VK_IMAGE_USAGE_STORAGE_BIT;      // 手机上不白带：带了“可写”，华为、Mali 就不给这张画布压缩，读写全走原样大小。着色器真要自己读写画布的（群战 sceneF、hushF），见 VDraw 的 ready
- if(t->us&MTLTextureUsageShaderWrite&&!(c.usage&VK_IMAGE_USAGE_STORAGE_BIT)){static std::set<int> told;Hold l(gate);if(told.insert(int(t->pf)).second)fprintf(stderr,"[显卡] 格式 %d 的图要写，这台写不了\n",int(t->pf));}
+ if(barred(t->pf))c.usage&=~VK_IMAGE_USAGE_STORAGE_BIT;if(t->us&MTLTextureUsageShaderWrite&&!(c.usage&VK_IMAGE_USAGE_STORAGE_BIT)){static std::set<int> told;Hold l(gate);if(told.insert(int(t->pf)).second)fprintf(stderr,"[显卡] 格式 %d 的图要写，这台写不了\n",int(t->pf));}
  const bool solid=t->mode==MTLStorageModeMemoryless&&grounded;if(t->mode==MTLStorageModeMemoryless&&!solid)c.usage=(c.usage&~(VK_IMAGE_USAGE_SAMPLED_BIT|VK_IMAGE_USAGE_TRANSFER_SRC_BIT|VK_IMAGE_USAGE_TRANSFER_DST_BIT|VK_IMAGE_USAGE_STORAGE_BIT))|VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
  {Hold l(slotGate);if(!spares.empty()){const Shape k=shapeOf(t);for(auto i=spares.end();i!=spares.begin();)if((--i)->k==k){t->im=i->im;t->m=i->m;t->st=i->st;t->si=i->si;t->rt=std::move(i->rt);t->vt=i->vt;t->vi=i->vi;spareBytes-=i->m.n;held+=i->m.n;spares.erase(i);break;}}}
  if(!t->im){{const VkResult r=CreateImage_(dev,&c,0,&t->im);if(r<0){fprintf(stderr,"[显卡] 造不出图 %ux%ux%u 层 %u 级 %u 格式 %d 用途 %x 采样 %u 标志 %x\n",t->w,t->h,t->d,t->layers,t->mips,c.format,c.usage,t->samples,c.flags);OK(r);}}VkMemoryRequirements r;GetImageMemoryRequirements_(dev,t->im,&r);if(solid)for(uint32_t k=0;k<mem.memoryTypeCount;k++)if(mem.memoryTypes[k].propertyFlags&VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT)r.memoryTypeBits&=~(1u<<k);VkMemoryDedicatedAllocateInfo da{VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,0,t->im};const bool thick=t->layers>1||t->d>1;if(thick)r.size+=32<<10;t->m=take(r,DL,0,HV,false,thick?nullptr:&da);if(owing()){char s[96];snprintf(s,sizeof s,"图 %s %ux%ux%u 层%u 级%u%s%s",t->us&MTLTextureUsageRenderTarget?"画布":t->us&MTLTextureUsageShaderWrite?"可写":"贴图",t->w,t->h,t->d,t->layers,t->mips,t->mode==MTLStorageModeMemoryless?" 不落地":"",f.block>1?" 压缩":"");owe(t->m,string(s)+" 格式"+std::to_string(t->pf));}      /* 安卓模拟器底下的 Mac 驱动把叠层的、立体的图报小了：实际多写 8 到 12 KB，踩坏后一块（浪图变洋红，渗进浪沫就再也出不去；火成了实心块） */OK(BindImageMemory_(dev,t->im,t->m.m,t->m.at));}
@@ -1131,6 +1148,19 @@ static void need(VkPhysicalDeviceFeatures2 &f0,VkPhysicalDeviceVulkan11Features 
  F0(shaderStorageImageWriteWithoutFormat,{},0)F0(fragmentStoresAndAtomics,{},0)F0(independentBlend,{},0)F0(shaderSampledImageArrayDynamicIndexing,{},0)F0(shaderStorageImageArrayDynamicIndexing,{},0)F2(bufferDeviceAddress,{},0)F2(scalarBlockLayout,{},0)F2(uniformBufferStandardLayout,{},0)F2(shaderFloat16,{},0)F2(runtimeDescriptorArray,{},0)F2(descriptorBindingPartiallyBound,{},0)F2(descriptorBindingSampledImageUpdateAfterBind,{},0)F2(descriptorBindingStorageImageUpdateAfterBind,{},0)F2(descriptorBindingUpdateUnusedWhilePending,{},0)F2(timelineSemaphore,{},0)F2(hostQueryReset,{},0)F3(dynamicRendering,{},0)F3(synchronization2,{},0)F3(shaderDemoteToHelperInvocation,{},0)F3(maintenance4,{},0)
  const auto &p=props.properties;fprintf(stderr,"[显卡] %s，Vulkan %u.%u.%u，驱动 %x，缺可有可无的：%s\n",p.deviceName,VK_API_VERSION_MAJOR(p.apiVersion),VK_API_VERSION_MINOR(p.apiVersion),VK_API_VERSION_PATCH(p.apiVersion),p.driverVersion,can.empty()?"没有缺":can.c_str());if(!must.empty()){missing=must;no("缺少不得的：%s",must.c_str());}
 }
+#if !SYS_PHONE
+// 数显卡的账。碰哪一块之前先记在盘上，碰完抹掉。下回开机见到没抹的，就是上回碰它时整个程序没了（兜不住的那种，或者卡死了被强关），这回不碰它。
+// 换了驱动、换了显卡，账作废，再试一回；换游戏版本不作废，不然每更新一版都要先白停一回。哪天治法换了，FEEL_CURE 加一，旧账作废。全跳过了也作废，不让 TA 永远打不开
+enum{FEEL_CURE=1};struct Feel{string at,book,sig;uint32_t n;std::set<string> bad;
+ explicit Feel(uint32_t k):n(k){const char *h=getenv("GAME_HOME"),*v=getenv("CARD_CURE");const string d=h?string(h)+"/":string();at=d+"gpu-feel.txt";book=d+"gpu-skip.txt";sig=sys_adapters()+"｜"+(v?v:std::to_string(int(FEEL_CURE)))+"｜"+std::to_string(k);/* CARD_CURE 走查：装作换了一代 */char l[2000];
+  if(FILE *f=fopen(book.c_str(),"r")){if(fgets(l,sizeof l,f)&&(l[strcspn(l,"\n")]=0,sig==l))while(fgets(l,sizeof l,f))l[strcspn(l,"\n")]=0,bad.insert(l);fclose(f);}
+  if(FILE *f=fopen(at.c_str(),"r")){if(fgets(l,sizeof l,f)){l[strcspn(l,"\n")]=0;bad.insert(l);fprintf(stderr,"[显卡] 上回问到第 %s 块就没了，这回不碰它\n",l);save();}fclose(f);remove(at.c_str());}}
+ void save(){if(FILE *f=fopen(book.c_str(),"w")){fprintf(f,"%s\n",sig.c_str());for(auto &b:bad)fprintf(f,"%s\n",b.c_str());fclose(f);}}
+ bool skip(uint32_t i){const string k=std::to_string(i+1);if(bad.count(k)){fprintf(stderr,"[显卡] 第 %s 块上回问不得，跳过\n",k.c_str());return true;}if(FILE *f=fopen(at.c_str(),"w"))fputs(k.c_str(),f),fclose(f);return false;}
+ void keep(uint32_t i){bad.insert(std::to_string(i+1));save();}
+ void done(){remove(at.c_str());if(bad.size()>=n)remove(book.c_str());}
+};
+#endif
 static void boot(){
  profile=getenv("GPU_COST")!=0;fine=profile&&atoi(getenv("GPU_COST"))>1;probing=getenv("PROBE")!=0;tally=getenv("TALLY")!=0;crumbing=getenv("CRUMB")!=0;born=new vector<id>;proc=(PFN_vkGetInstanceProcAddr)sys_vulkan();if(!proc)ancient=true,no("这台机器没有 Vulkan");if(getenv("VK11"))realProc=proc,proc=oldProc;CreateInstance_=(PFN_vkCreateInstance)proc(0,"vkCreateInstance");
  VkApplicationInfo ai{VK_STRUCTURE_TYPE_APPLICATION_INFO,0,"sea",1,"port",1,VK_API_VERSION_1_3};const char *lay[]={"VK_LAYER_KHRONOS_validation"};VkInstanceCreateInfo ic{VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,0,0,&ai,getenv("VKCHECK")?1u:0u,lay};static const char *const ie[]={"VK_KHR_surface",SYS_SURFACE};if(glassy)ic.enabledExtensionCount=2,ic.ppEnabledExtensionNames=ie;const VkValidationFeatureEnableEXT ga[]={getenv("VKCHECK")&&atoi(getenv("VKCHECK"))==4?VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT:VK_VALIDATION_FEATURE_ENABLE_GPU_ASSISTED_EXT};VkValidationFeaturesEXT vf{VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT,0,1,ga};if(getenv("VKCHECK")&&atoi(getenv("VKCHECK"))>=3)ic.pNext=&vf;      // VKCHECK=3：让显卡自己查越界；4：查两道活之间漏没漏等
@@ -1141,26 +1171,50 @@ static void boot(){
  uint32_t n=8;VkPhysicalDevice all[8];OK(EnumeratePhysicalDevices_(inst,&n,all));const char *want=getenv("GPU"),*skip=getenv("GPU_SKIP");int best=-1000;      // GPU_SKIP=名字：上一回它送不出画面，这一回先不用它
  void *trial=glassy?sys_trial():nullptr;auto feat=(PFN_vkGetPhysicalDeviceFeatures2)proc(inst,"vkGetPhysicalDeviceFeatures2");
  // 电脑上不止一块显卡时，有的那一块往窗口上送不出画面。拿个藏着的小窗口逐块试，试不过的排后头
- auto shows=[&](VkPhysicalDevice g){if(!trial)return true;VkSurfaceKHR s=0;if(sys_surface(inst,trial,&s)<0)return true;VkQueueFamilyProperties q[16];uint32_t k=16;GetPhysicalDeviceQueueFamilyProperties_(g,&k,q);uint32_t at=0;while(at+1<k&&!(q[at].queueFlags&VK_QUEUE_GRAPHICS_BIT))at++;VkBool32 yes=0;auto can=(PFN_vkGetPhysicalDeviceSurfaceSupportKHR)proc(inst,"vkGetPhysicalDeviceSurfaceSupportKHR");
-  VkResult r=can(g,at,s,&yes);for(int i=0;r>=0&&yes&&i<3;i++){VkSurfaceCapabilitiesKHR c;r=surfCaps(g,s,&c,true);if(r>=0)break;if(i<2)r=VK_SUCCESS,std::this_thread::sleep_for(std::chrono::milliseconds(60));}((PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR"))(inst,s,0);return r>=0&&yes;};
- for(uint32_t i=0;i<n;i++){VkPhysicalDeviceProperties2 p{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2};GetPhysicalDeviceProperties2_(all[i],&p);VkPhysicalDeviceVulkan12Features h{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};VkPhysicalDeviceFeatures2 q{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,&h};static const bool act=getenv("VK11")!=0;bool low=act||(SYS_PHONE&&p.properties.apiVersion<VK_API_VERSION_1_3);
+ auto shows=[&](VkPhysicalDevice g){if(!trial)return true;VkSurfaceKHR s=0;if(sys_surface(inst,trial,&s)<0)return true;VkQueueFamilyProperties q[16];uint32_t k=16;GetPhysicalDeviceQueueFamilyProperties_(g,&k,q);uint32_t at=0;while(at+1<k&&!(q[at].queueFlags&VK_QUEUE_GRAPHICS_BIT))at++;VkBool32 yes=0;auto can=(PFN_vkGetPhysicalDeviceSurfaceSupportKHR)proc(inst,"vkGetPhysicalDeviceSurfaceSupportKHR");auto drop=(PFN_vkDestroySurfaceKHR)proc(inst,"vkDestroySurfaceKHR");if(!can){if(drop)drop(inst,s,0);return false;}
+  VkResult r=can(g,at,s,&yes);for(int i=0;r>=0&&yes&&i<3;i++){VkSurfaceCapabilitiesKHR c;r=surfCaps(g,s,&c,true);if(r>=0)break;if(i<2)r=VK_SUCCESS,std::this_thread::sleep_for(std::chrono::milliseconds(60));}if(drop)drop(inst,s,0);return r>=0&&yes;};
+#if !SYS_PHONE
+ if(const char *d=getenv("CARD_TWIN");d&&n&&n<8){for(uint32_t k=n++;k;k--)all[k]=all[k-1];}      // 走查：头一块装作登记了两遍
+ Feel feel(n);
+#endif
+ uint32_t pick=0;vector<VkPhysicalDeviceProperties> seen;
+ // 问一块显卡行不行。有的机器登记着一块问不得的（驱动没卸干净、虚拟屏），一问就崩在驱动里：各块分开兜着，崩了就当没有这块（内测 某位玩家，HD 630 加 1050 Ti，2026-12-31）
+ const auto look=[&](uint32_t i){VkPhysicalDeviceProperties2 p{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2};GetPhysicalDeviceProperties2_(all[i],&p);
+#if !SYS_PHONE
+  if(const char *b=getenv("CARD_BOOM");b&&(*b=='*'||atoi(b)==int(i+1))){fprintf(stderr,"[走查] 第 %u 块装作问不得\n",i+1);if(strchr(b,'!'))TerminateProcess(GetCurrentProcess(),9);static void(*volatile none)()=nullptr;none();}      // 带叹号：兜不住的那种，整个程序没了
+  if(std::any_of(seen.begin(),seen.end(),[&](auto &a){return a.vendorID==p.properties.vendorID&&a.deviceID==p.properties.deviceID&&a.driverVersion==p.properties.driverVersion&&!strcmp(a.deviceName,p.properties.deviceName);})){fprintf(stderr,"[显卡] 第 %u 块 %s，和前头那块一样，跳过\n",i+1,p.properties.deviceName);return;}
+  seen.push_back(p.properties);if(glassy)fprintf(stderr,"[显卡] 问第 %u 块 %s，驱动 %x\n",i+1,p.properties.deviceName,p.properties.driverVersion);
+#endif
+  VkPhysicalDeviceVulkan12Features h{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};VkPhysicalDeviceFeatures2 q{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,&h};static const bool act=getenv("VK11")!=0;bool low=act||(SYS_PHONE&&p.properties.apiVersion<VK_API_VERSION_1_3);
 #if !SYS_PHONE
   low|=oldPass(p.properties)&&p.properties.apiVersion>=VK_API_VERSION_1_3&&lacking(all[i],p.properties.apiVersion).empty();
 #endif
-  if(low){const string s=lacking(all[i],p.properties.apiVersion);if(p.properties.apiVersion>=VK_API_VERSION_1_1&&s.empty()){VkPhysicalDeviceVulkan11Features h1{};VkPhysicalDeviceVulkan13Features h3{};featuresOf(all[i],q,h1,h,h3);}}else if(p.properties.apiVersion>=VK_API_VERSION_1_3)feat(all[i],&q);const char *old=getenv("NO_HALF");      /* 着色器一半用半精度，GTX 10 系列以前没有。独显太老、核显能用的笔记本，就用核显。NO_HALF=名字：假装它没有，走查用 */
+  if(low){const string s=lacking(all[i],p.properties.apiVersion);if(p.properties.apiVersion>=VK_API_VERSION_1_1&&s.empty()){VkPhysicalDeviceVulkan11Features h1{};VkPhysicalDeviceVulkan13Features h3{};featuresOf(all[i],q,h1,h,h3);}}else if(feat&&p.properties.apiVersion>=VK_API_VERSION_1_3)feat(all[i],&q);const char *old=getenv("NO_HALF");      /* 着色器一半用半精度，GTX 10 系列以前没有。独显太老、核显能用的笔记本，就用核显。NO_HALF=名字：假装它没有，走查用 */
   if(!h.shaderFloat16||(old&&strstr(p.properties.deviceName,old))){const bool asked=p.properties.apiVersion>=VK_API_VERSION_1_3;fprintf(stderr,"[显卡] %s 用不了：Vulkan %u.%u，驱动 %x，半精度 %s\n",p.properties.deviceName,VK_API_VERSION_MAJOR(p.properties.apiVersion),VK_API_VERSION_MINOR(p.properties.apiVersion),p.properties.driverVersion,asked?"没有":"没问，版本不到 1.3");
    ancient=true;      // 走到这儿的都直说跑不了：不够 1.3、老式通道要的扩展又不齐（骁龙 888、778G 这几代，作者 2026-12-27 定不另做），或者没有半精度。请人发日志的只剩 need() 那一种：版本够、却缺一样少不得的
    if(!asked){string lack;uint32_t m=0;auto list=(PFN_vkEnumerateDeviceExtensionProperties)proc(inst,"vkEnumerateDeviceExtensionProperties");list(all[i],0,&m,0);vector<VkExtensionProperties> x(m);list(all[i],0,&m,x.data());      // 驱动老，缺的能不能拿扩展补上。看日志好估另写一条画法值不值
     for(const char *e:{"VK_KHR_dynamic_rendering","VK_KHR_synchronization2","VK_KHR_timeline_semaphore","VK_KHR_buffer_device_address","VK_KHR_shader_float16_int8","VK_EXT_descriptor_indexing","VK_KHR_maintenance4","VK_EXT_scalar_block_layout","VK_EXT_shader_demote_to_helper_invocation","VK_KHR_8bit_storage","VK_KHR_vulkan_memory_model","VK_KHR_uniform_buffer_standard_layout","VK_EXT_host_query_reset","VK_KHR_copy_commands2","VK_KHR_spirv_1_4","VK_EXT_extended_dynamic_state","VK_EXT_extended_dynamic_state2","VK_KHR_create_renderpass2","VK_KHR_depth_stencil_resolve"})if(std::none_of(x.begin(),x.end(),[&](auto &y){return !strcmp(y.extensionName,e);}))lack+=string(" ")+(e+3);
     fprintf(stderr,"[显卡] 扩展 %u 样，要补的里头缺：%s\n",m,lack.empty()?" 不缺":lack.c_str());}
-   continue;}
+   return;}
 #if !SYS_PHONE
-  if(!sys_short(all[i],feat,p.properties.deviceName).empty()){ancient=true;continue;}      // 驱动太旧：有另一块够用的就用那一块，都不行才弹框
+  if(!sys_short(all[i],feat,p.properties.deviceName).empty()){ancient=true;return;}      // 驱动太旧：有另一块够用的就用那一块，都不行才弹框
 #endif
   cardsN++;const auto kind=p.properties.deviceType;const bool ok=shows(all[i]),passed=(skip&&*skip&&strstr(p.properties.deviceName,skip))||offCard(p.properties);
-  const int s=(want&&*want?strstr(p.properties.deviceName,want)?90:-1:kind==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU?30:kind==VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU?20:10);if(s<0)continue;const int t=s-(ok?0:20)-(passed?25:0);      // 都不行也照挑一块，真窗口上再试。不压到 0：压平了会又挑回上一回没成的那块
+  const int s=(want&&*want?strstr(p.properties.deviceName,want)?90:-1:kind==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU?30:kind==VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU?20:10);if(s<0)return;const int t=s-(ok?0:20)-(passed?25:0);      // 都不行也照挑一块，真窗口上再试。不压到 0：压平了会又挑回上一回没成的那块
   if(glassy&&!SYS_PHONE)fprintf(stderr,"[显卡] 第 %u 块 %s，%s，往小窗口上送画面 %s%s\n",i+1,p.properties.deviceName,kind==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU?"独显":kind==VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU?"核显":"别的",ok?"行":"不行",passed?"，上一回没成，先不用":"");
-  if(t>best)best=t,phys=all[i],props=p,dated=low;}if(trial)sys_untrial(trial);if(best==-1000)no("没有合用的显卡");if(glassy)sys_screens();GetPhysicalDeviceMemoryProperties_(phys,&mem);apart=!SYS_PHONE&&props.properties.deviceType==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU;
+  if(t>best)best=t,phys=all[i],props=p,dated=low,pick=i+1;};
+ for(uint32_t i=0;i<n;i++){
+#if SYS_PHONE
+  look(i);
+#else
+  if(feel.skip(i))continue;if(const unsigned long bad=sys_guard([&]{look(i);}))fprintf(stderr,"[显卡] 第 %u 块一问就崩在驱动里（%lx），当没有这块\n",i+1,bad),feel.keep(i);
+#endif
+ }
+ if(trial)sys_untrial(trial);
+#if !SYS_PHONE
+ feel.done();if(glassy)fprintf(stderr,"[显卡] 共 %u 块，%s\n",n,pick?("用第 "+std::to_string(pick)+" 块 "+props.properties.deviceName).c_str():"没有能用的");
+#endif
+ if(best==-1000)no("没有合用的显卡");if(glassy)sys_screens();GetPhysicalDeviceMemoryProperties_(phys,&mem);apart=!SYS_PHONE&&props.properties.deviceType==VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU;
  // AMD 的核显：处理器写得到的显存不带缓存，读一遍慢几十倍。船模原来就放在那儿，换船、备战都要读回来重算，一处等几秒到一分钟（2026-12-30 内测 某位玩家，8060S；拿英特尔核显装成那样，备战换船模 158 → 5591 毫秒）
  // 照独立显卡那样，处理器自己留一份，显卡上另放一份。AMD_MEM=1 走查：把英特尔的内存装成 AMD 那样；LONE=0 照旧法，出对照
  if(getenv("AMD_MEM"))for(uint32_t i=0;i<mem.memoryTypeCount;i++){auto &f=mem.memoryTypes[i].propertyFlags;const auto all=VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT|VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_CACHED_BIT;if((f&all)==all)f&=~VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;}

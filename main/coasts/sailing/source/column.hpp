@@ -395,7 +395,7 @@ for(auto &b:boats)if(rel(b,to).len()<22&&rel(b,to).len()<rel(b,h.at).len())free=
     // 这条船挪到这个样子，会不会碰着谁。挨着的只要是在离开就行
     bool brush(size_t i,const Hull &to,const Hull &from,double want)const{double least=want;      // 旗舰停下来要多滑一点，离她再宽 1
         auto hit=[&](const Hull &o){const double g=hullGap(to,o);return g<least&&g<hullGap(from,o)-1e-9;};
-        least+=1;if(hit(hull(now,head,13)))return true;least=min(.35,least-1);for(auto &o:hulks)if(hit(o))return true;if(muster.on&&line[i].idle<8)for(auto &o:towed)if(hit(o))return true;least=want;      // 归队时也别往拖着的船身上靠；等了八秒她还让不开，就先走
+        least+=1;if(hit(hull(now,head,13)))return true;least=min(.35,least-1);for(auto &o:hulks)if(hit(o))return true;if(muster.on?line[i].idle<8:i+1<line.size()&&line[i].calm<4)for(auto &o:towed)if(hit(o))return true;least=want;      // 也别往拖着的船身上靠：归队时等了八秒她还让不开，就先走；平常跟着走，四秒。队尾那条自己拽着她，不算。平常那半句是就地掉头时补的：航迹折成发卡弯，前头的回来正好从她身上压过去
         for(size_t j=0;j<line.size();j++)if(j!=i&&hit(hull(line[j].at,line[j].yaw,line[j].half)))return true;return false;
     }
     // 原地慢慢挪一步：十六个方向（沿着斜岸滑，少了不够用）、连着转头，挑 score 最高的，不碰谁、不搁浅

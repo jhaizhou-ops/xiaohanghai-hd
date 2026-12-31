@@ -36,7 +36,7 @@ static void tabs(void){
         spot(CGRectMake(x-gap/3,24,w+gap*2/3,72),HIT_TAB,i);x+=w+gap;
     }
     if(!lean){knob(@"R",x+8,60);spot(CGRectMake(x-24,24,66,70),HIT_KEY,TR);}unpin();
-    if(day)dated();else purse();
+    if(day)dated();else if(!phone||tab!=GOODS||mode||!lb.nItems)purse();      // 手机上宝物页那一排签占了页名底下，日期和钱这一页不写，翻到别页看
 }
 static void rail(CGFloat y){pin(EDGE_BOTTOM,CGRectMake(0,0,1920,1080));toEdge(y,HEX(0x0f0703,0),HEX(0x0f0703,.72));unpin();}   // 按键条底下压暗
 static void word(NSString *s){
@@ -118,19 +118,20 @@ static void usedStamp(CGFloat x,CGFloat y,CGFloat s,int used){
 // ---- 绒布上的宝物：一格一件实物，六件一排 ----
 static int velvetPer=6,velvetRows=4;                       // 一排几件、一屏几排，方向键上下和滚动跟着它
 static LBPerson *velvetFor;                                // 正替谁挑：每件底下多写两行，加什么、适合哪个岗位，不用先去宝物页查（内测 某位玩家）
+static CGFloat velvetDrop;      // 盒子里头整个往下让多少
 static void velvet(int n,int at,int *t,LBItem *(^get)(int),int what){
     onStage(590,paperLeft(PG));scene(@"drawer");const CGFloat l=MAX(stageL,phone?70:61),r=MIN(stageR,1135);   // 手机、平板一排少放几件，字才放得下
     const int roomy=phone&&velvetFor;int per=velvetPer=roomy?4:phone?5:MAX(4,(int)((r-l+4)/179)),rows=velvetRows=roomy?2:phone?3:4;const CGFloat step=(r-l)/per,big=phone?1.18:1,tall=roomy?396:phone?264:212;      // 手机上每件要多写两行，就少放一排
     *t=keep(at/per,*t,(n+per-1)/per,rows);                // 选到哪儿翻到哪儿
     for(int i=*t*per;i<n&&i<(*t+rows+phone)*per;i++){                          // 手机上多画一排，露出个头：底下还有
-        LBItem *q=get(i);if(!q)continue;int on=i==at;CGFloat x=l+step*(i%per+.5),y=(phone?406:262)+(i/per-*t)*tall;if(on)pool(x,y-60,104,92,HEX(0xffe9ae,.5));real(@"item",q->id,x,y,136*big,126*big,on,1);
+        LBItem *q=get(i);if(!q)continue;int on=i==at;CGFloat x=l+step*(i%per+.5),y=(phone?406:262)+velvetDrop+(i/per-*t)*tall;if(on)pool(x,y-60,104,92,HEX(0xffe9ae,.5));real(@"item",q->id,x,y,136*big,126*big,on,1);
         {const CGFloat s=phone?70:58;usedStamp(MIN(x+44*big,x+step/2-s*.58),y-26*big,s,q->used);}      // 最右一列不许伸到纸底下
         CGContextSaveGState(cx);lift(1,5,1);fit(zh(q->name),x,y+(phone?42:34),KAI,on?23:21,on?HEX(0xffe9a8,1):HEX(0xf2e4c0,.94),C_,step-5);
         if(velvetFor&&effect(q).length){const int ok=lb_active(velvetFor->id,slot,q->id);const Ink c=ok?HEX(0xc4e6a4,1):HEX(0xe0cba0,.85);const CGFloat y2=y+(phone?80:57);fit(effect(q),x,y2,KAI,phone?24:19,c,C_,step-8);if(*q->post)fit(F(ok?@"适合%@":@"任%@时生效",zh(q->post)),x,y2+(phone?36:21),KAI,phone?22:17,c,C_,step-8);}CGContextRestoreGState(cx);
         if(q->owner>=0)for(int k=0;k<lb.nPeople;k++)if(lb.people[k].id==q->owner){CGRect f=CGRectMake(x+38,y-42,42,42);CGContextSaveGState(cx);lift(2,6,.7);box(f,21,HULL);CGContextRestoreGState(cx);CGContextSaveGState(cx);path(f,21);CGContextClip(cx);faceOf(lb.people[k].bust,f);CGContextRestoreGState(cx);rim(f,21,BRASS,2);}
         spot(CGRectMake(x-step/2+1,y-140*big,step-2,(phone?56:46)+140*big),what,i);
     }
-    slider(r+15,phone?260:140,phone?760:840,*t,(n+per-1)/per,rows);offStage();
+    slider(r+15,(phone?260:140)+velvetDrop,phone?760:840,*t,(n+per-1)/per,rows);offStage();
 }
 static NSString *sageName(void);static void sageSay(int item,void (^page)(void));      // say.h
 static CGFloat itemSheet(LBItem *q){                       // 一件宝物的上半张纸，返回下面从哪里接着写
@@ -168,14 +169,16 @@ static void shipSheet(LBShip *s,NSString *sub,int i,int n){
     if(s->cap){CGFloat q=x+66+370.*s->need/s->cap;rule(q,302,q,326,WINE,2.5);text(F(@"航行至少 %d 人",s->need),q,349,KAI,17,s->crew<s->need?WINE:SEPIA,q>x+330?R_:C_);}
     head(@"性能与装备",x,404,x2);CGFloat a=m-18,b=m+18;
     entry(@"横帆",F(@"%d ∠ %d",s->sailA[0],s->sailA[1]),x,a,454,INK);entry(@"纵帆",F(@"%d ∠ %d",s->sailB[0],s->sailB[1]),b,x2,454,INK);
-    entry(@"火炮",s->gun<6?F(@"%@炮 %d 门",zh(s->gunName),s->gunCount):@"未装",x,a,502,s->gun<6?INK:SEPIA);LBItem *fig=s->figure==NOITEM?NULL:itemOf(s->figure);entry(@"船首像",fig?zh(fig->name):@"未装",b,x2,502,fig?INK:SEPIA);
+    entry(@"火炮",s->gun<6?F(@"%@炮 %d 门",zh(s->gunName),s->gunCount):@"未装",x,a,502,s->gun<6?INK:SEPIA);const int fig=s->figure!=NOITEM;entry(@"船首像",fig?zh(s->figureName):@"未装",b,x2,502,fig?INK:SEPIA);
     entry(@"武装炮台",F(@"%d 间",s->guns),x,a,550,INK);entry(@"水兵室",F(@"%d 间",s->marines),b,x2,550,INK);entry(@"物资仓库",F(@"%d 间",s->stores),x,a,598,INK);entry(@"水 / 粮食",F(@"%d / %d",s->water,s->food),b,x2,598,INK);
     head(F(@"货舱　%d 间",s->cargo),x,666,x2);
     for(int k=0;k<s->cargo;k++){
         CGFloat c=x+(x2-x)/5.*(k+.5);int id=s->goods[k].id;if(id==NOGOODS){CGContextSaveGState(cx);CGFloat d[2]={7,6};CGContextSetLineDash(cx,0,d,2);ink(HEX(0x7a5937,.45),1.8);CGContextStrokeEllipseInRect(cx,CGRectMake(c-46,YY(776)-20,92,40));CGContextRestoreGState(cx);text(@"空",c,783,KAI,20,SEPIA,C_);continue;}
-        real(@"goods",id,c,798,100,94,0,1);fit(zh(s->goods[k].name),c,830,KAI,20,INK,C_,118);text(F(@"%d",s->goods[k].n),c,858,NUM,24,INK,C_);
+        real(@"goods",id,c,798,100,94,0,1);fit(zh(s->goods[k].name),c,830,KAI,20,INK,C_,118);      // 名字底下不写数：那一格记的是进价，不是几件，原函数 11e0f0 只画货（内测 某位玩家：地方舰队买的货进价记 0，写成“鱼肉 0”像空舱）
+        
     }
     if(!s->cargo)text(@"没有货舱",m,776,KAI,22,SEPIA,C_);
+    static int told=-1;if(told<0)told=getenv("SHEET_LOG")!=NULL;if(told){fprintf(stderr,"SHEET 船 %d 水手 %d/%d 耐久 %d/%d 炮 %d×%d 水 %d 粮 %d 货舱 %d：",s->id,s->crew,s->cap,s->dur,s->durMax,s->gun,s->gunCount,s->water,s->food,s->cargo);for(int k=0;k<s->cargo;k++)fprintf(stderr," %d",s->goods[k].id);fputc('\n',stderr);}      // 走查用
 }
 static void fleetStage(LBFleet *f){                        // 整支舰队停成雁阵：旗舰在前，其余依次退远
     static const short P[10][3]={{596,872,520},{226,752,330},{968,758,330},{396,604,214},{800,608,214},{110,592,176},{1086,596,176},{262,524,136},{596,520,136},{940,526,136}};onStage(596,paperLeft(PG));scene(@"bay");int n=MIN(10,f->ships);strangers=!f->mine;
@@ -192,12 +195,13 @@ static void fleetSheet(LBFleet *f,int i,int n){
 }
 // ---- 四页 ----
 static LBPerson *(^const aboard)(int)=^LBPerson*(int i){return &lb.people[i];};
+static NSString *crewNote;                                 // 纸底下那一句，挑人的页自己写；不写的，换不了装备的人写怎样才能换
 static void drawCrew(void){
     if(!lb.nPeople)return;LBPerson *p=&lb.people[sel[CREW]];
     if(mode==PICK_ITEM){
         int prev[10];const int *n=NULL;if(nCand){lb_preview(p->id,slot,cand[pick],prev);n=prev;}velvetFor=p;velvet(nCand,pick,&pickTop,^LBItem*(int i){return itemOf(cand[i]);},HIT_PICK);velvetFor=NULL;onPaper(PG);crewSheet(p,n,nCand?itemOf(cand[pick]):NULL);offPaper();return;
     }
-    crewStage(sel[CREW],lb.nPeople,aboard);gear(p,1);onPaper(PG);stayed(F(@"人%d",p->id),^{crewSheet(p,NULL,NULL);of(sel[CREW],lb.nPeople);});offPaper();
+    crewStage(sel[CREW],lb.nPeople,aboard);gear(p,1);NSString *note=crewNote?crewNote:p->fleet>=0?cantChange(p):nil;onPaper(PG);stayed(F(@"人%d%@",p->id,note?note:@""),^{crewSheet(p,NULL,NULL);of(sel[CREW],lb.nPeople);if(note)fit(note,PA,936,KAI,23,WINE,L_,PB-PA);});offPaper();
 }
 static void drawShips(void){
     if(!lb.nShips){onStage(960,canvas.w);scene(@"bay");caption(@"手上没有船",960,560,44,C_);offStage();return;}
@@ -213,23 +217,42 @@ static void drawFleets(void){
 static int mineN(void){int n=0;while(n<lb.nShips&&!lb.ships[n].group)n++;return n;}      // 随行的船，都排在最前头。原版选船也只列这几条
 static NSString *shipCalled(LBShip *s){return zh(*s->name?s->name:s->typeName);}
 static void drawMount(LBItem *q){                          // 装到哪条船：左边是随行的船，右边写清装上会怎样
-    const int n=mineN();LBShip *s=&lb.ships[pick];LBItem *was=s->figure==NOITEM?NULL:itemOf(s->figure);NSString *on=shipCalled(s);
-    bayStage(1,pick,n,^LBShip*(int i){return &lb.ships[i];},^NSString*(int i){LBItem *t=lb.ships[i].figure==NOITEM?NULL:itemOf(lb.ships[i].figure);return t?zh(t->name):@"没装船首像";});
-    onPaper(PG);CGFloat y=itemSheet(q);entry(@"装到",on,PA,PB,y,INK);y+=46;entry(@"船上原有",was?zh(was->name):@"没装",PA,PB,y,was?INK:SEPIA);y+=26;
-    if(was)y=para(F(was->id==LB_DEMON?@"%@上的「%@」换下来就毁了。":@"%@上的「%@」换下来，收回仓库。",on,zh(was->name)),PA,y,PB-PA,120,23,34,was->id==LB_DEMON?WINE:HEX(0x4a2f1a,1))+10;
+    const int n=mineN();LBShip *s=&lb.ships[pick];const int was=s->figure!=NOITEM;NSString *on=shipCalled(s);
+    bayStage(1,pick,n,^LBShip*(int i){return &lb.ships[i];},^NSString*(int i){return lb.ships[i].figure!=NOITEM?zh(lb.ships[i].figureName):@"没装船首像";});
+    onPaper(PG);CGFloat y=itemSheet(q);entry(@"装到",on,PA,PB,y,INK);y+=46;entry(@"船上原有",was?zh(s->figureName):@"没装",PA,PB,y,was?INK:SEPIA);y+=26;
+    if(was)y=para(F(s->figure==LB_DEMON?@"%@上的「%@」换下来就毁了。":@"%@上的「%@」换下来，收回仓库。",on,zh(s->figureName)),PA,y,PB-PA,120,23,34,s->figure==LB_DEMON?WINE:HEX(0x4a2f1a,1))+10;
     if(q->id==LB_DEMON)y=para(@"装上就取不下来，硬拆它就毁了。",PA,y,PB-PA,70,23,34,WINE),y=para(@"装着它的船，船厂不肯改造。",PA,y,PB-PA,70,23,34,WINE)+10;
     para(zh(q->text),PA,y,PB-PA,952-y,21,32,HEX(0x4a2f1a,1));offPaper();
 }
+// 宝物的六类，照原窗口的分法。买卖宝物、挑宝物和日志这一页共用：一排签，手机上另起一行，没有的那一类暗着、点不动
+static int gdKind(int k){return k==2?1:k==3?2:k==4?3:k==1||k==5?4:k==0||k==7?5:6;}
+static void sortRow(const LBItem *v,int all,int at,int base,CGFloat x,CGFloat y){
+    static NSString *const T[7]={@"全部",@"武器",@"防具",@"装备品",@"航海用具",@"其他",@"地图和证"};CGFloat all_=0;for(int i=0;i<7;i++)all_+=widthOf(T[i],KAI,24)+26;
+    if(phone){const CGFloat X=MAX(44*Z,canvas.left),k=MIN(Z,(paperL-14*Z-X)/all_);put(k,X-MX-x*k,(98+28)*Z-MY-(y+28)*k);}else pin(EDGE_TOP|EDGE_LEFT,CGRectMake(x,y,620,56));lift(1,6,.95);      // 手机上从返回底下写起；窄屏整排收小，不伸到纸底下
+    
+    for(int i=0;i<7;i++){int n=0;for(int k=0;k<all;k++)n+=!i||gdKind(v[k].kind)==i;const int on=i==at;const CGFloat w=text(T[i],x,y+36,KAI,24,on?GILT:n?HEX(0xf2e4c0,.92):fade(HEX(0xf2e4c0,1),.35),L_);if(on)rule(x,y+48,x+w,y+48,GILT,2.4);if(n)spot(CGRectMake(x-10,y,w+20,56),HIT_TAB,base+i);x+=w+26;}unpin();
+}
+// 日志的宝物页按类看（内测 某位玩家）：gsList 是这一类在 lb.items 里的第几件，手上选着的仍记在 sel[GOODS]
+enum{SORT_HIT=20};static int gsTab,gsN,gsList[LB_ITEMS+8];
+static int gsAt(void){for(int i=0;i<gsN;i++)if(gsList[i]==sel[GOODS])return i;return 0;}
+static void gsFill(void){                                    // 这一类没有了（交了、毁了）就回到全部；手上选着的不在这一类，换成头一件
+    for(int go=0;go<2;go++){gsN=0;for(int i=0;i<lb.nItems;i++)if(!gsTab||gdKind(lb.items[i].kind)==gsTab)gsList[gsN++]=i;if(gsN||!gsTab)break;gsTab=0;}if(gsN)sel[GOODS]=gsList[gsAt()];
+}
+static void gsTurn(int d){const int o=gsTab;for(int k=0;k<7;k++){gsTab=(gsTab+7+d)%7;int n=0;for(int i=0;i<lb.nItems;i++)n+=!gsTab||gdKind(lb.items[i].kind)==gsTab;if(n)break;}if(o!=gsTab){gsFill();sel[GOODS]=gsList[0];top[GOODS]=0;dirty=1;lb_sound(SE_PAGE);}}
+static void gsPick(int k){if(k!=gsTab){gsTab=k;gsFill();sel[GOODS]=gsList[0];top[GOODS]=0;dirty=1;lb_sound(SE_PAGE);}}
+static void gsStep(int d){int at=gsAt();const int o=at;at=MAX(0,MIN(gsN-1,at+d));if(at!=o){sel[GOODS]=gsList[at];dirty=1;lb_sound(SE_MOVE);}}
 static void drawGoods(void){
+    gsFill();
     if(!lb.nItems){onStage(590,paperLeft(PG));scene(@"drawer");text(@"还没有宝物",590,520,KAI,34,HEX(0xf2e4c0,1),C_);{const Ink c=HEX(0xf2e4c0,.8);if(phone)text(@"在市场淘货、寻访遗迹、",590,580,KAI,22,c,C_),text(@"完成委托，都可能得到",590,626,KAI,22,c,C_);else text(@"在市场淘货、寻访遗迹、完成委托，都可能得到宝物",590,570,KAI,22,c,C_);}offStage();onPaper(PG);vellum9(PG);text(@"宝物会记在这一页",(PA+PB)/2,560,KAI,24,SEPIA,C_);offPaper();return;}
     LBItem *q=&lb.items[sel[GOODS]];if(mode==PICK_SHIP){drawMount(q);return;}
     if(mode==PICK_PERSON){                                 // 交给谁：回到船长桌，看各人拿到以后的本事
         LBPerson *p=&lb.people[pick];int k=lb_slot_for(p->id,q->id),v[10],full=0;if(k==6){k=q->kind==2?0:q->kind==3?1:-1;full=k<0;}int ok=lb_can_change(p->id);if(ok&&k>=0)lb_preview(p->id,k,q->id,v);
         crewStage(pick,lb.nPeople,aboard);gear(p,0);const int *u=ok&&k>=0?v:NULL;onPaper(PG);stayed(F(@"给%d",p->id),^{crewSheet(p,u,NULL);of(pick,lb.nPeople);});offPaper();
-        if(!toast)word(!ok?F(@"%@ 的装备眼下不能更换",zh(p->name)):full?F(@"%@ 的饰品格满了，要先选换下哪一件",zh(p->name)):F(@"把「%@」%@交给%@",zh(q->name),effect(q).length?F(@"（%@）",effect(q)):@"",zh(p->name)));return;
+        if(!toast)word(!ok?cantChange(p):full?F(@"%@ 的饰品格满了，要先选换下哪一件",zh(p->name)):F(@"把「%@」%@交给%@",zh(q->name),effect(q).length?F(@"（%@）",effect(q)):@"",zh(p->name)));return;
     }
-    velvet(lb.nItems,sel[GOODS],&top[GOODS],^LBItem*(int i){return &lb.items[i];},HIT_ROW);
+    velvetDrop=phone?0:24;velvet(gsN,gsAt(),&top[GOODS],^LBItem*(int i){return &lb.items[gsList[i]];},HIT_ROW);velvetDrop=0;sortRow(lb.items,lb.nItems,gsTab,SORT_HIT,62,94);
+    static int told=-1;if(told<0)told=getenv("HIT_LOG")!=NULL;if(told)fprintf(stderr,"GOODSORT 类=%d 件=%d 第=%d 号=%d 归=%d 带队=%d\n",gsTab,gsN,gsAt(),q->id,gdKind(q->kind),*q->fleet!=0);      // 走查用
     onPaper(PG);CGFloat y=itemSheet(q);if(q->id>=LB_HEIR){y=para(U(gem_says(q->id-LB_HEIR,q->bonus)),PA,y,PB-PA,300,25,38,LEAF)+24;entry(@"存放",zh(q->holder),PA,PB,y,INK);y+=26;para(zh(q->text),PA,y,PB-PA,952-y,21,32,HEX(0x4a2f1a,1));offPaper();return;}      // 赌场赢来的：只给看，管什么用、放在哪、哪来的
     y=itemFacts(q,PA,PB,y);
-    entry(@"存放",q->owner>=0||*q->holder?zh(q->holder):@"仓库",PA,PB,y,INK);y+=46;if(q->id==lb.owed){entry(@"委托",F(@"要交给%@的行会",zh(lb.owedTo)),PA,PB,y,WINE);y+=46;}entry(@"估价",num(q->value),PA,PB,y,INK);y+=26;if(q->id==LB_DEMON&&q->ship>=0)y=para(F(@"这尊像拆下来就毁了。拆掉它，%@才能再进船厂改造。",zh(q->holder)),PA,y,PB-PA,140,23,34,WINE)+14;para(zh(q->text),PA,y,PB-PA,952-y,21,32,HEX(0x4a2f1a,1));offPaper();
+    entry(q->ship>=0?@"装在":@"存放",q->owner>=0||*q->holder?zh(q->holder):@"仓库",PA,PB,y,INK);y+=46;if(*q->fleet){entry(q->ship>=0?@"船编在":@"带着舰队",zh(q->fleet),PA,PB,y,INK);y+=46;}else if(*q->dock){entry(@"船停在",F(@"%@的船坞",zh(q->dock)),PA,PB,y,INK);y+=46;}if(q->id==lb.owed){entry(@"委托",F(@"要交给%@的行会",zh(lb.owedTo)),PA,PB,y,WINE);y+=46;}entry(@"估价",num(q->value),PA,PB,y,INK);y+=26;if(q->id==LB_DEMON&&q->ship>=0)y=para(F(@"这尊像拆下来就毁了。拆掉它，%@才能再进船厂改造。",zh(q->holder)),PA,y,PB-PA,140,23,34,WINE)+14;if(*q->fleet||*q->dock)y=para(q->ship<0?F(@"%@领着%@在外，东西带在身上。解散这支舰队，才能收回来换给别人。",zh(q->holder),zh(q->fleet)):farFigure(q),PA,y,PB-PA,140,23,34,WINE)+14;para(zh(q->text),PA,y,PB-PA,952-y,21,32,HEX(0x4a2f1a,1));offPaper();
 }

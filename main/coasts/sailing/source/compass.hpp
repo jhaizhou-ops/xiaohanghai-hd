@@ -17,13 +17,18 @@ struct FollowCamera {
     double peek=0,sweep=0;                                  // 还要往别处看几秒；船转得多快
     bool still()const{return fixed||roam;}
     bool hand=false;bool byHand()const{return still()||(hand&&peek>0);}      // 眼下看的方向是玩家自己定的
-    void glance(double to){target=to;peek=4.5;hand=false;}             // 望见了什么，转过去看一眼
-    void touch(double view){target=view;velocity=0;peek=2.2;hand=true;}      // 手指拖的
+    // 自己转去看别的：从船后那个位置偏开 lean，最快每秒 slow，看完照样慢慢回。只由 Pilot::look 叫，许不许看、看多偏的规矩都在那儿
+    double lean=0,slow=0,soft=0;
+    void nudge(double off,double most,double secs){lean=off;slow=most;peek=max(peek,secs);soft=secs+4;hand=false;}
+    void touch(double view){target=view;velocity=0;lean=soft=0;peek=2.2;hand=true;}      // 手指拖的
     // 跟紧：三倍、最快档自己打舵时，镜头和船头一起转，差不出几度（内测 某位玩家：高倍速容易转过头，看着还没转够，船头早过去了）。船头转多快就跟多快，差的那点按 Track 补，补得最多 Mend 这么快：
     // 接手时镜头本来就落着一大截的，慢慢追上，不甩；上手 Catch 秒里接过来。船头稳住，或者松手过了 Long 秒（船自己贴着岸弯来弯去，不跟着晃），Calm 秒里放回原来的跟法
     static constexpr double Track=9,Mend=40*rad,Calm=.6,Long=2.5,Catch=.15;double tight=0,owed=0;Steady::Hand steered;double idle=9;
     void grip(bool allowed,double palm,double rate,double dt){idle=palm;if(!allowed)tight=0;else if(palm<.06)tight=min(1.,tight+dt/Catch);else if(palm>Long||(rate<rad*1.5&&abs(owed)<rad))tight=max(0.,tight-dt/Calm);}      // palm：手离开舵几秒；owed：镜头上一张还差多少
     int aiming=-1;
+    // 出港：船头还在绕，要去哪儿已经定了。镜头直接从近的那边转过去，不追着船头绕远路：追着绕，起锚掉头加上头一个岬角同一个方向一起甩，八秒转三百多度（内测 某位玩家：哈瓦那去牙买加，天旋地转）。NAN 是平常，跟船头
+    double heading=NAN;bool gentle=false;                  // gentle：刚出港的十来秒，镜头从看着城转到船后，常要转大半圈：每秒最多 Ease 度，慢慢绕过去
+    static constexpr double Ease=26*rad;
     void reset(double heading){
         *this=FollowCamera{};
         target=previous=heading;
@@ -36,11 +41,11 @@ struct FollowCamera {
         if(dt<=0)return;
         const double spin=delta(course,previous)/dt;double yawRate=abs(spin);
         sweep+=(clamp(delta(course,previous)/dt,-1.2,1.2)-sweep)*(1-exp(-dt*6.));
-        previous=course;
+        previous=course;const bool lead=!std::isnan(heading);if(lead)sweep=0;
         if(still())return;
-        peek=max(0.,peek-dt);
+        peek=max(0.,peek-dt);soft=max(0.,soft-dt);if(peek<=0)lean=0;const bool leaning=soft>0&&peek>0&&!hand;
         const bool harbour=planned>=0&&(stopped||(autoPilot&&dockDistance<150.));      // 靠着港、快到港：看着城
-        if(!harbour){planned=-1;aiming=-1;if(peek<=0&&!stopped)target=view+delta(course+M_PI/2+aside,view);}
+        if(!harbour){planned=-1;aiming=-1;if((peek<=0&&!stopped)||leaning)target=view+delta((lead?heading:course)+M_PI/2+aside+lean,view);}
         if(!autoPilot && !stopped && abs(delta(order,course))>rad*12.)planned=-1;
         if(planned>=0){
             if(planned!=aiming){
@@ -75,6 +80,8 @@ struct FollowCamera {
             double maxV=(4.+8.*smooth(.38,.94,width))*rad;
             double requested=clamp(err*1.27,-maxV,maxV),push=rad*11.;
             if(chase||gazing){const double low=1-smooth(.15,.55,aloft);requested=(peek>0?0.:sweep)*low+clamp(err*(1.1+1.3*low),-rad*(24+16*low),rad*(24+16*low));push=rad*(45+65*low);}      // 船转多快镜头就转多快，落下的慢慢补
+            if(gentle&&chase&&!hand)requested=clamp(err*1.3,-Ease,Ease),push=rad*40;
+            if(soft>0&&!hand&&!harbour)requested=sweep*(1-smooth(.15,.55,aloft))+clamp(err*1.1,-slow,slow),push=rad*30;
             const bool calm=steadyView&&(chase||gazing)&&!(hand&&peek>0);if(calm)requested=Steady::pace(err),push=Steady::Push;      // 少晃，见 steady.hpp
             double surge=calm&&steered.on?Steady::haul(err,velocity,sweep)*h:clamp(requested-velocity,-push*h,push*h);
             if(chase&&tight>0&&peek<=0&&!steadyView)surge+=tight*(2*Track*h*(spin+clamp(.5*Track*err,-Mend,Mend)-velocity)-surge);

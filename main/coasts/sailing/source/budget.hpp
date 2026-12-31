@@ -19,22 +19,24 @@ struct FrameBudget {
     static constexpr float fine[fineCount]={1,.9f,.8f,.71f,.63f,.55f,.45f,.35f,.26f};      // 末一步比 4K 那档的底（.53 的一半）还低，由 share 托住
     // 长宽各画几成。rows：上屏多少行。后两档的底按行数算：画布大了，几成就得更小
     static float share(unsigned step,bool fight,int look=0,double rows=1080,float floor=steps[count-1]){
-        if(look)return std::max(fine[std::min(step,unsigned(fineCount-1))],float(floor*std::min(1.,1080/std::max(rows,1.))));
+        if(!fast(look))return std::max(fine[std::min(step,unsigned(fineCount-1))],float(floor*std::min(1.,1080/std::max(rows,1.))));
         return fight?std::min(steps[step],battle):steps[step];
     }
+    static constexpr int old=3;static bool fast(int look){return !look||look==old;}      // LOOK_OLD 画多大和性能模式一样，锁三十张，误没误按三十张算
     struct Reach{unsigned from,least;};                       // 头一次从哪一步起、最低到哪一步
     std::atomic<unsigned> stage;
     const int look;const unsigned top,least;const int before;              // top：这片海最大画到哪一步；before：进来以前全程序记着的那一步
-    explicit FrameBudget(Reach r,bool fight=false,int w=0):stage(std::max(fight&&!w?1u:0u,std::min(learned(w).load()<0?r.from:unsigned(learned(w).load()),r.least))),look(w),top(fight&&!w?1:0),least(std::max(top,r.least)),before(learned(w).load()){}
+    explicit FrameBudget(Reach r,bool fight=false,int w=0):stage(std::max(fight&&fast(w)?1u:0u,std::min(learned(w).load()<0?r.from:unsigned(learned(w).load()),r.least))),look(w),top(fight&&fast(w)?1:0),least(std::max(top,r.least)),before(learned(w).load()){}
     // 每片海各有一份，走到哪一步是全程序共用的：从城里出来不必从头摸。海战没缩过，出来就还是进去以前那一步
-    static std::atomic<int>& learned(int w){static std::atomic<int> at[3]{{-1},{-1},{-1}};return at[w];}      // 三档各记各的
+    static std::atomic<int>& learned(int w){static std::atomic<int> at[4]{{-1},{-1},{-1},{-1}};return at[w];}      // 四档各记各的
+    static std::atomic<bool>& crawling(){static std::atomic<bool> on{getenv("SLOW_SAY")!=nullptr};return on;}      // 性能模式画到最小，还连着五段、每段六十张里有四十张过了 28 毫秒：提一句“老电脑”。SLOW_SAY=1 走查
     void sample(double gpu,unsigned drawn,double gap){        // 显卡用了多久；画的是哪一步；和上一张隔了多久
         if(!(gpu>0))return;std::lock_guard<std::mutex> hold(lock);
         if(drawn!=stage.load(std::memory_order_relaxed))return;     // 换步之前交出去的那几格不算
         // 显卡自己很快、只是等别的，画小了也没用
-        const bool late=gap>20&&gpu>11;
-        since++;missed+=late;if(++seen<60)return;
-        const unsigned bad=missed;seen=missed=0;
+        const bool late=look==old?gap>40&&gpu>22:gap>20&&gpu>11;
+        since++;missed+=late;heavy+=gap>28&&gpu>20;if(++seen<60)return;
+        const unsigned bad=missed;crawls=!look&&drawn>=least&&heavy>=40?crawls+1:0;if(crawls>=5)crawling()=true;seen=missed=heavy=0;
         if(bad>=8&&drawn<least){if(trying)rest=std::min(rest*2,14400u);move(drawn+1);return;}
         if(Thrift::own()&&!look&&drawn>=least){stuck=bad>=4?stuck+1:0;if(stuck>=3&&!Thrift::on().exchange(true))fprintf(stderr,"[省] 画到最小还赶不上，船和小船换省的模型\n");}
         if(bad>1)since=0;
@@ -42,6 +44,6 @@ struct FrameBudget {
         if(drawn>top&&since>=rest){move(drawn-1);trying=true;}
     }
 private:
-    std::mutex lock;unsigned stuck=0,seen=0,missed=0,since=0,rest=900;bool trying=false;      // 都按格数：900 是十五秒
+    std::mutex lock;unsigned stuck=0,heavy=0,crawls=0,seen=0,missed=0,since=0,rest=900;bool trying=false;      // 都按格数：900 是十五秒
     void move(unsigned to){stage.store(to,std::memory_order_relaxed);learned(look)=top&&to==top?std::min(before,int(to)):int(to);since=0;trying=false;}
 };

@@ -10,6 +10,7 @@ static void proof_slot_none(void){memset(&proofBk,0,sizeof proofBk);proofHad=0;}
 static void proof_slot_saved(int slot){proofSweep();proofBk.version=1;int any=0;for(int k=0;k<7;k++)any|=proofBk.day[k];side_save("proof",slot,&proofBk,any?sizeof proofBk:0);}
 static void proof_slot_loaded(int slot){                   // 原版那格读完以后叫
     proof_slot_none();ProofBook b;if(side_load("proof",slot,&b,sizeof b)==(long)sizeof b&&b.version==1)proofBk=b;proofHad=proofOwned();for(int k=0;k<7;k++)if(!(proofHad>>k&1)||proofBk.day[k]<0)proofBk.day[k]=0;
+    for(int i=0;i<HEARD_ITEMS;i++)inHand(i);              // 旧存档里剧情白给的宝物，见 gains.h
 }
 static void proofTell(CoreBooks *b){
     int s[7],a[7];const int n=proofs(s,a,-1);for(int k=0;k<7;k++)utf8(b->proof[k].sea,sizeof b->proof[k].sea,areaName(k));

@@ -39,9 +39,9 @@ def shade(name,src,*more):
     return made,air
 def slim(name,which,*more):                                # 捏船那两份、给 A12 的两份，见 forge/trim.py
     made=lib/f'{name}.metallib';note=lib/f'{name}.d';air=lib/f'{name}.air';src=lib/f'{name}.metal'
-    if not (fresh(made,note) and made.stat().st_mtime>(MAIN/'forge/trim.py').stat().st_mtime):sp.run([sys.executable,'-B','forge/trim.py',src,note,which,*M,'metal',least,*(['-DSIM_GPU=1'] if sim else []),'-DVOYAGE97=1','-DFORGE_SHIP=1',*more,*near],cwd=MAIN,check=True);jobs.append((name,[*M,'metal',least,'-O3','-w','-c',str(src),'-o',str(air)]))
+    if not (fresh(made,note) and made.stat().st_mtime>(MAIN/'forge/trim.py').stat().st_mtime):sp.run([sys.executable,'-B','forge/trim.py',src,note,which,*M,'metal',least,*(['-DSIM_GPU=1'] if sim else []),'-DVOYAGE97=1','-DPHONE_SEA=1','-DFORGE_SHIP=1',*more,*near],cwd=MAIN,check=True);jobs.append((name,[*M,'metal',least,'-O3','-w','-c',str(src),'-o',str(air)]))
     return made,air
-L=[shade('ocean','ocean.metal','-DVOYAGE97=1',*near),shade('duel','ocean.metal','-DVOYAGE97=1','-DDUEL_DAMAGE=1',*near),slim('ocean_own','ocean'),slim('duel_own','duel','-DDUEL_DAMAGE=1'),slim('ocean_a12','ocean','-DPLAIN_SUM=1'),slim('duel_a12','duel','-DDUEL_DAMAGE=1','-DPLAIN_SUM=1'),shade('melee','melee/melee.metal')];todo={j[0] for j in jobs};run_all(jobs,MAIN)
+L=[shade('ocean','ocean.metal','-DVOYAGE97=1','-DPHONE_SEA=1',*near),shade('duel','ocean.metal','-DVOYAGE97=1','-DPHONE_SEA=1','-DDUEL_DAMAGE=1',*near),slim('ocean_own','ocean'),slim('duel_own','duel','-DDUEL_DAMAGE=1'),slim('ocean_a12','ocean','-DPLAIN_SUM=1'),slim('duel_a12','duel','-DDUEL_DAMAGE=1','-DPLAIN_SUM=1'),shade('melee','melee/melee.metal')];todo={j[0] for j in jobs};run_all(jobs,MAIN)
 for m,a in L:
     if m.stem in todo:sp.run([*M,'metallib',a,'-o',m],check=True)
 town=lib/'town';sp.run(['zsh',MAIN/'towns/host/shaders.sh'],env=dict(os.environ,SDK=KINDS[kind][0],MIN=least,OUT=str(town)),check=True)

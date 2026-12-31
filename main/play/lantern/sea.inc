@@ -45,6 +45,6 @@ static struct{int port=-1,step=-1;bool time=false,sky=false,open=false,shown=fal
     // 灯在城边那一处岸上。船头背着城的时候它在画面外（内测 某位玩家 就没看见）：亮起来、手也松开了，镜头转过去一回，和来了白鲸、龙卷风一样；视线锁着的、玩家自己又转开的，不再动
     auto &n=sea->nav;const auto &port=n.sea.ports[[self lampPort]];const auto shore=passage::rel(port.town,port.road);const passage::V lit=port.road+shore*(min(LAMP_SHORE,shore.len())/max(1.,shore.len()));
     const CGPoint a=[self spot:lit];const NSSize z=self.sheet;const double fit=min(self.bounds.size.width/1920,self.bounds.size.height/1080);
-    if(!l.shown&&!hand.kind&&!duty.up){l.shown=true;if((a.x<90||a.x>z.width-90)&&!n.berthed&&!n.cameraRig.still()){const double to=passage::delta(passage::rel(lit,n.pos).angle()+M_PI_2,n.view);n.cameraRig.glance(n.view+to+(to<0?.42:-.42));}}
+    if(!l.shown&&!hand.kind&&!duty.up){l.shown=true;if((a.x<90||a.x>z.width-90)&&!n.berthed)n.look(lit);}
     [CATransaction begin];[CATransaction setDisableActions:YES];l.glow.hidden=a.x<0;if(static const bool tell=getenv("STREAM_LOG");tell)if(static int beat;++beat%60==0)fprintf(stderr,"GLOW %.0f %.0f\n",a.x,a.y);l.glow.position=CGPointMake(a.x*fit,self.bounds.size.height-a.y*fit);[CATransaction commit];
 }

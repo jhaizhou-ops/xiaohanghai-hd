@@ -7,7 +7,7 @@
 // 以前评出来的（这本账还没有 mark）：真江户没到过也没打听过，或者那样货真江户不卖，才认作大本营；别的认不准，照旧写江户。账和档对不上、拿最近一份顶上时也照这样重认。
 #pragma once
 enum{HW_LOTS=11,HW_GOODS=0x69,HW_MARK=1};
-typedef struct{uint8_t mark,stake,from[14],to[14];struct{uint8_t good,n,cost[3];}lot[HW_LOTS];}HomeRoads;      // stake：在家投过资，见 play/shells/door.h
+typedef struct{uint8_t mark,stake,from[14],to[14];struct{uint8_t good,n,cost[3];}lot[HW_LOTS];}HomeRoads;      // stake：在家投过资（盖出船厂的不看它，都算），见 play/shells/door.h
 _Static_assert(sizeof(HomeMore)+sizeof(HomeRoads)<=sizeof hpMore&&sizeof(HomeRoads)==85,"大本营的账放不下，或者变了样子");
 #define HW ((HomeRoads*)(hpMore+sizeof hpMore-sizeof(HomeRoads)))
 static int hwSells(int home,int good){const uint8_t *f=!home==!hp.on?hpFix(hp.city):hp.fix;for(int k=0;k<5;k++)if(f[0x3c+k*6]==good)return 1;return 0;}      // 大本营（真江户）卖不卖这样货
