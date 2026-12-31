@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把编译要的东西铺进代码仓：铺资源.py [放资源包的夹子]，不写就看仓库根目录和根目录下的 最终资源包/。哪个系统都能跑，不用装别的。重铺一遍也行，改过的代码不会被盖掉。
 认两套，有哪套用哪套：
-  几个“小航海时代-…资源包.zip”（美术、游戏，还有分开放的几份）：先合成一整套，逐个核指纹，缺哪个、在哪个包里都会说，再铺。同时得到玩家导入用的 .hailu，放在仓库根目录。合一次要空出十来个 GB，用完自己清掉。
+  “小航海时代-美术资源包.zip”（分了卷的是 .001、.002，不用先合卷）和“小航海时代-游戏资源包.zip”：先合成一整套，逐个核指纹，缺哪个、在哪个包里都会说，再铺。同时得到玩家导入用的 .hailu，放在仓库根目录。合一次要空出十来个 GB，用完自己清掉。
   “小航海时代-编译用零件.zip” 和 .hailu：早先单独给的那两样，照旧认。要编 Mac、iPhone 的把 苹果/ 也放在根目录。
 铺好的文件时刻都记成“刚才”，这样编译脚本才知道素材比代码新，不会去重新生成它们。"""
 import hashlib,os,shutil,sys,time,zipfile
@@ -28,7 +28,7 @@ def apple(ap,pick):
     for l in (ap/'快捷方式.txt').read_text(encoding='utf-8').splitlines():
         n,to=l.split('\t');q=ROOT/n;q.parent.mkdir(parents=True,exist_ok=True);q.unlink(missing_ok=True);q.symlink_to(to)
     print('编 Mac、iPhone 用的',len(L),'个，另从资源包和素材里取',len(K),'个')
-where=next((d for d in(*A,ROOT/'最终资源包',ROOT) if d.is_dir() and any((d/n).is_file() for n in 两包.名.values())),None)
+where=next((d for d in(*A,ROOT/'最终资源包',ROOT) if d.is_dir() and any(True for n in(两包.美,两包.游) for _ in d.glob(n+'*'))),None)
 if where:
     T=ROOT/'.合.noindex';shutil.rmtree(T,ignore_errors=True)
     try:
@@ -43,7 +43,7 @@ def find(tail,what):
     if len(L)>1:sys.exit(f'{what}有 {len(L)} 份，把要用的那份写在后面：'+'、'.join(p.name for p in L))
     return L[0] if L else None
 bag=find('.zip','零件');res=find('.hailu','资源包')
-if not bag:sys.exit(f'没找到资源包：把“{两包.名[两包.游]}”和“{两包.名[两包.美]}”放到 {ROOT}，或者把放它们的夹子写在后面')
+if not bag:sys.exit(f'没找到资源包：把“{两包.游}”和“{两包.美}”（分了卷的，几卷都要）放到 {ROOT}，或者把放它们的夹子写在后面')
 with zipfile.ZipFile(bag) as z:
     L=[i.filename for i in z.infolist() if not i.is_dir()]
     if '素材/res.txt' not in L or not all(n.startswith(('编译/','素材/')) for n in L):sys.exit(f'{bag.name} 不是编译用零件')

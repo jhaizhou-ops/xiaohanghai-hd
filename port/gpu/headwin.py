@@ -18,14 +18,14 @@ def 开(名,档=None,**e):
     def 说(*w,s=.9):
         z=time.time()+8
         while (d/'remote.txt').exists() and time.time()<z:time.sleep(.01)
-        (d/'q.tmp').write_text('\\n'.join(w)+'\\n');os.replace(d/'q.tmp',d/'remote.txt');time.sleep(s)
+        (d/'q.tmp').write_text('\n'.join(w)+'\n');os.replace(d/'q.tmp',d/'remote.txt');time.sleep(s)
     return g,说
 def 读档(g):
     t=time.time()
-    while not re.search(r'\\[账本\\] (起来|上街)',g.log()) and time.time()-t<120 and g.p.poll() is None:'[存档] 载入' in g.log() or g.tap('A',.4);time.sleep(.3)
+    while not re.search(r'\[账本\] (起来|上街)',g.log()) and time.time()-t<120 and g.p.poll() is None:'[存档] 载入' in g.log() or g.tap('A',.4);time.sleep(.3)
     time.sleep(3)
 def 收(g,名):
-    runwin_.snap(g.p.pid,O/f'{名}末.png');红=[l[:130] for l in g.log().splitlines() if re.search(r'\\[RED\\]|\\[崩\\]|三秒没做完|\\[掉线\\]',l)];ok(g.p.poll() is None and not 红,f'{名}：没停、没红字 {红[:2]}');g.p.kill();g.p.wait()
+    runwin_.snap(g.p.pid,O/f'{名}末.png');红=[l[:130] for l in g.log().splitlines() if re.search(r'\[RED\]|\[崩\]|三秒没做完|\[掉线\]',l)];ok(g.p.poll() is None and not 红,f'{名}：没停、没红字 {红[:2]}');g.p.kill();g.p.wait()
 海=dict(ORIGIN='18',TITLE_FIRST='1',OPENING='0',AT_ANCHOR='',TOWN_TEST='',HP_TEST='',HOUR='11',RATE='1')
 做=(sys.argv[2] if len(sys.argv)>2 else '残片,登岸,雾,换档').split(',')
 try:
@@ -34,16 +34,15 @@ try:
         g,说=开('残片',GEAR='0',RATE='0')      # 雅加达、马六甲来回四趟，账也一并对
         try:T.trips(g,2)
         except BaseException as e:print(repr(e)[:200],flush=True)
-        R=[tuple(map(int,x)) for x in re.findall(r'\\[古地图\\] 进城：倒数 (-?\\d+)→(-?\\d+)，得过 (\\d+) 块',g.log())];print('   ',R);ok(len(R)>=3 and all(b[0]==a[1]-1 for a,b in zip(R[-3:],R[-2:])),'残片：进一回港，倒数减一');收(g,'残片')
+        R=[tuple(map(int,x)) for x in re.findall(r'\[古地图\] 进城：倒数 (-?\d+)→(-?\d+)，得过 (\d+) 块',g.log())];print('   ',R);ok(len(R)>=3 and all(b[0]==a[1]-1 for a,b in zip(R[-3:],R[-2:])),'残片：进一回港，倒数减一');收(g,'残片')
     if '登岸' in 做:
         for 用 in ('鼠标','手柄'):
-            g,说=开('登岸-'+用,'prep/岸6/save',**海,PAD_FILE=str(柄),HAND='-1',VIEW_FREE='1');读档(g);说('key 8 .08');z=time.time()      # C 换成自由视角，镜头不自己转回去
-            while time.time()-z<12:g.tap('B',.5) if 0 else time.sleep(.5)
-            说('turn .2 .6 .95 .6 .8',s=1.6);说('turn .2 .6 .95 .6 .8',s=1.6);runwin_.snap(g.p.pid,O/f'登岸-{用}-转过去.png');m=len(g.log())
+            g,说=开('登岸-'+用,'prep/岸6/save',GEAR='0',**海,PAD_FILE=str(柄),HAND='-1',VIEW_FREE='1');读档(g);说('key 8 .08',s=.3);runwin_.snap(g.p.pid,O/f'登岸-{用}-先前.png')      # C 换成自由视角，镜头不自己转回去；别等，船会漂开
+            说('turn .2 .6 .95 .6 .5',s=.8);说('turn .2 .6 .95 .6 .5',s=.8);runwin_.snap(g.p.pid,O/f'登岸-{用}-转过去.png');m=len(g.log())
             if 用=='鼠标':
                 for x in (.086,.914):说(f'click {x} .46',s=2)
             else:xb(0x1000);time.sleep(.15);xb();time.sleep(2)
-            time.sleep(3);runwin_.snap(g.p.pid,O/f'登岸-{用}-以后.png');y=g.log()[m:];print('   ',[l[:140] for l in y.splitlines() if re.search('登|艇|宝|TROVE|LAND|DIG|页 [1-9]',l) and not l.startswith(('LOFT','NAV'))][:5]);ok(bool(re.search(r'\\[寻宝\\]|登岸|TROVE|LANDING|小艇',y)),f'登岸 {用}：在身后也放得下小艇');收(g,'登岸-'+用)
+            time.sleep(3);runwin_.snap(g.p.pid,O/f'登岸-{用}-以后.png');y=g.log()[m:];print('   ',[l[:140] for l in y.splitlines() if re.search('登|艇|宝|TROVE|LAND|DIG|页 [1-9]',l) and not l.startswith(('LOFT','NAV'))][:5]);ok(bool(re.search(r'\[寻宝\]|登岸|TROVE|LANDING|小艇',y)),f'登岸 {用}：在身后也放得下小艇');收(g,'登岸-'+用)
     if '雾' in 做:
         g,说=开('雾','csN/档/捏旧',**海);读档(g);说('key 77 .08',s=2.5)
         for i in range(9):runwin_.snap(g.p.pid,O/f'图{i}.png');说('key 69 .08',s=1.6)

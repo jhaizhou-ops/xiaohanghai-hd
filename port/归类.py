@@ -1,7 +1,13 @@
-"""最后两个资源包的归类表：每个文件归哪一份、哪来的。只此一处，拆包、合包、来源表都读它。白名单：说得清来路、又能公开的才进美术包，没写到的一律不进。
+"""最后两个资源包的归类表：每个文件归哪一份、哪来的。只此一处，拆包、合包、来源说明都读它。前三份（自己做的、照原版重画的、模型许可有地域限制的）合成美术资源包，第四份是游戏资源包。
+白名单：说得清来路的才进美术包，没写到的一律归游戏包。
 归类.py 单子…   单子每行：大小<TAB>路径（带 编译/ 素材/ 资源包/ 苹果/ 开头），打印各归哪份、多大"""
 import re
-美,重,域,游='美术','待定·照原版重画','待定·模型许可有地域限制','游戏'
+# 从原版取出来的台词和表，25 份：公开的代码里不收（快照.py），全归游戏资源包。来历见 交接/公开版的数字和台词.md
+HELD=('main/talk119.inc','main/roster105.h','main/coasts/sailing/source/seaflow.inc','main/coasts/sailing/source/tradewind.inc','main/model/sails34.h','main/model/stockrig.h','main/model/hd41.json',
+    'main/model/stocktab.h','main/model/complements.h','main/model/complements.json','main/model/compartments.json','main/model/sockets34.json','main/coasts/reference/atlas/sites.csv','main/coasts/sailing/assets/ports.tsv','main/coasts/sailing/assets/edges.tsv',
+    'main/coasts/sailing/source/shore_sites.json','main/ui/logbook/dues.inc','main/ui/logbook/retold.h','main/play/tavern/ending.inc','main/towns/ports/atlas/ports.csv',
+    'main/coasts/reference/atlas/game.csv','main/coasts/reference/atlas/ports.js','main/coasts/atlas/ports.js','main/towns/ports/atlas/products.json','main/towns/ports/atlas/survey.json')
+美,重,域,游='美术','美术·照原版重画','美术·模型授权有地域限制','游戏'
 S='(?:编译|素材|资源包|苹果)/';A=S+'main/ui/logbook/art/';C=S+'main/coasts/sailing/assets/'
 # 从上往下，先中先算。每行：路径、归哪份、来路
 R=[(re.compile(r),b,w) for r,b,w in (
@@ -16,7 +22,7 @@ R=[(re.compile(r),b,w) for r,b,w in (
  (S+r'main/(story|portraits|ui|towns)/romfs/',游,'原版格式的图包；重画的那些段另拆'),
  (C+r'(world|itineraries|patches|direct|leeway|inlets|landforms|straits|canal\d|district-relief|edges|courses)\b',游,'海图、航线：由原版世界地图和航线转成，或者拿它算的'),
  (C+r'chart\.png$|'+S+r'main/coasts/sailing/build/(fairways|tracks|tables)',游,'拿原版世界地图算出来的'),
- (A+r'scene/logo|'+S+r'main/ui/logbook/art/scene/title',游,'标题 logo，照原 logo 做的'),
+ (A+r'scene/logo',重,'标题 logo：照原版 logo 的样子重做'),
  # ---- 声音 ----
  (S+r'main/melee/sfx/(plank\d|stab|squelch)\.wav$',美,'Freesound，CC0'),
  (S+r'.*\.(wav|m4a|pcm|mp3|caf)$|'+S+r'.*(sounds|afloat)\.pack$',游,'原作录音、Sonniss 录音，或者来路没追完'),
@@ -60,6 +66,7 @@ R=[(re.compile(r),b,w) for r,b,w in (
 )]
 NO=re.compile(r'__pycache__|\.DS_Store$|\.pyc$')      # 不是素材，哪份都不收
 def 归(p):
+    if p.split('/',1)[-1] in HELD:return 游,'从原版取出来的台词和表'
     for r,b,w in R:
         if r.match(p):return b,w
     return 游,'来路没追清，先不收'
