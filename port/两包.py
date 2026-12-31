@@ -26,8 +26,11 @@ def find(d,name):
     if (d/name).is_file():return zipfile.ZipFile(d/name)
     L=sorted(p for p in d.glob(name+'.*') if p.suffix[1:].isdigit())
     if not L:return None
-    try:return zipfile.ZipFile(io.BufferedReader(Volumes(L),1<<20))
-    except zipfile.BadZipFile:raise SystemExit(f'{name} 的几卷没下全，或者坏了：眼下有 {"、".join(p.name for p in L)}')
+    had={int(p.suffix[1:]) for p in L};gone=[k for k in range(1,max(had)+1) if k not in had]
+    try:
+        if gone:raise zipfile.BadZipFile
+        return zipfile.ZipFile(io.BufferedReader(Volumes(L),1<<20))
+    except zipfile.BadZipFile:raise SystemExit(f'缺 {"、".join(f"{name}.{k:03}" for k in gone or [max(had)+1])}'+('' if gone else f'（要是一共就 {max(had)} 卷，那是有一卷没下完或者坏了，照 说明.md 核一下大小）'))
 STORE=('.pack','.webp','.jpg','.png','.avif','.mov','.m4a','.mp3','.hailu','.z','.spell','.apk','.so')
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def shaf(p):
